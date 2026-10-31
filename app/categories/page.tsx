@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { categories, toolsInCategory, TOOL_COUNT } from "@/lib/registry";
+import { CategoryCard } from "@/components/category-card";
+
+export const metadata: Metadata = {
+  title: "All categories",
+  description: `Explore ${categories.length} tool categories on Toolhaus — image, PDF, video, audio, data, SEO, design and more.`,
+};
+
+export default function CategoriesPage() {
+  return (
+    <div className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <div className="max-w-3xl">
+        <p className="mono-label text-muted">
+          Atlas / {categories.length} categories
+        </p>
+        <h1 className="serif mt-4 text-5xl leading-[0.9] tracking-[-0.04em] sm:text-7xl">
+          A place for
+          <br />
+          <span className="italic">every small job.</span>
+        </h1>
+        <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-muted">
+          {TOOL_COUNT} tools, sorted into {categories.length} practical
+          categories. No “miscellaneous” junk drawer — every category earns its
+          place.
+        </p>
+      </div>
+
+      <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {categories.map((category) => (
+          <CategoryCard
+            key={category.slug}
+            category={category}
+            count={toolsInCategory(category.slug).length}
+          />
+        ))}
+      </div>
+
+      <div className="mt-16 flex flex-col items-start justify-between gap-4 rounded-2xl border border-ink/10 bg-card p-6 sm:flex-row sm:items-center">
+        <div>
+          <p className="mono-label text-muted">Can’t decide?</p>
+          <p className="mt-2 text-lg font-medium">
+            Search the whole shelf instead.
+          </p>
+        </div>
+        <Link
+          href="/tools"
+          className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-xs font-medium text-paper"
+        >
+          Browse all tools <ArrowUpRight className="h-3.5 w-3.5 text-lime" />
+        </Link>
+      </div>
+    </div>
+  );
+}

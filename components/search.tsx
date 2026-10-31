@@ -1,0 +1,287 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CategoryIcon } from "./icon";
+import { ArrowUpRight, Search, X } from "lucide-react";
+import {
+  CATEGORY_COUNT,
+  TOOL_COUNT,
+  searchTools,
+  categoryBySlug,
+  type Tool,
+} from "@/lib/registry";
+import { cn } from "@/lib/utils";
+
+const QUICK = [
+  "image resize",
+  "pdf merge",
+  "json format",
+  "color contrast",
+  "compress image",
+  "srt to vtt",
+];
+
+export function SearchCommand() {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [active, setActive] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const results = useMemo(() => searchTools(query, query ? 18 : 10), [query]);
+
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setOpen((value) => !value);
+      }
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("open-search", onOpen);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("open-search", onOpen);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (open) {
+      setQuery("");
+      setActive(0);
+      setTimeout(() => inputRef.current?.focus(), 30);
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  useEffect(() => setActive(0), [query]);
+
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActive((index) => Math.min(index + 1, results.length - 1));
+    }
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActive((index) => Math.max(index - 1, 0));
+    }
+    if (event.key === "Enter" && results[active]) {
+      window.location.href = `/tools/${results[active].slug}`;
+    }
+  };
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[100] flex items-start justify-center px-4 pt-[10vh] sm:pt-[14vh]"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search all tools"
+    >
+      <button
+        className="absolute inset-0 bg-ink/35 backdrop-blur-[3px]"
+        onClick={() => setOpen(false)}
+        aria-label="Close search"
+      />
+      <div className="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-ink/15 bg-card shadow-[0_40px_100px_-20px_rgba(20,21,15,0.45)]">
+        <div className="flex items-center gap-3 border-b border-line px-4 py-3.5">
+          <Search className="h-4 w-4 shrink-0 text-muted" />
+          <input
+            ref={inputRef}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder={`Search ${TOOL_COUNT} tools…`}
+            className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted/70"
+            aria-label="Search tools"
+          />
+          <button
+            onClick={() => setOpen(false)}
+            className="rounded-md p-1.5 text-muted hover:bg-paper-2 hover:text-ink"
+            aria-label="Close"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        {!query && (
+          <div className="flex flex-wrap gap-2 border-b border-line bg-paper/60 px-4 py-3">
+            <span className="mono-label py-1 text-muted">Try</span>
+            {QUICK.map((item) => (
+              <button
+                key={item}
+                onClick={() => setQuery(item)}
+                className="rounded-full border border-line bg-card px-2.5 py-1 text-xs text-muted hover:border-ink/30 hover:text-ink"
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="max-h-[52vh] overflow-y-auto p-2">
+          {results.length ? (
+            results.map((tool, index) => (
+              <Link
+                key={tool.slug}
+                href={`/tools/${tool.slug}`}
+                onClick={() => setOpen(false)}
+                onMouseEnter={() => setActive(index)}
+                className={cn(
+                  "flex items-center gap-3 rounded-xl px-3 py-2.5",
+                  active === index ? "bg-ink text-paper" : "hover:bg-paper-2",
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border",
+                    active === index
+                      ? "border-white/15 bg-white/10"
+                      : "border-line bg-paper",
+                  )}
+                >
+                  <CategoryIcon
+                    name={categoryBySlug.get(tool.category)?.icon ?? "Sparkles"}
+                    className="h-4 w-4"
+                  />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium">
+                    {tool.name}
+                  </span>
+                  <span
+                    className={cn(
+                      "block truncate text-xs",
+                      active === index ? "text-paper/60" : "text-muted",
+                    )}
+                  >
+                    {categoryBySlug.get(tool.category)?.name} ·{" "}
+                    {tool.description}
+                  </span>
+                </span>
+                <ArrowUpRight
+                  className={cn(
+                    "h-4 w-4 shrink-0",
+                    active === index ? "text-lime" : "text-muted",
+                  )}
+                />
+              </Link>
+            ))
+          ) : (
+            <div className="px-4 py-10 text-center text-sm text-muted">
+              No tools match “{query}”. Try a broader word, or{" "}
+              <Link
+                href="/tools"
+                className="underline decoration-lime decoration-2 underline-offset-4"
+                onClick={() => setOpen(false)}
+              >
+                browse all {TOOL_COUNT}
+              </Link>
+              .
+            </div>
+          )}
+        </div>
+        <div className="flex items-center justify-between border-t border-line bg-paper/60 px-4 py-2.5 text-[11px] text-muted">
+          <span>↑↓ to navigate · ↵ to open</span>
+          <span>{CATEGORY_COUNT} categories · runs in your browser</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function openSearch() {
+  if (typeof window !== "undefined")
+    window.dispatchEvent(new Event("open-search"));
+}
+
+export function SearchButton({
+  variant = "header",
+}: {
+  variant?: "header" | "hero";
+}) {
+  if (variant === "hero") {
+    return (
+      <button
+        onClick={openSearch}
+        className="group flex w-full items-center gap-3 rounded-xl border border-ink/15 bg-card px-4 py-3.5 text-left shadow-sm hover:border-ink/35"
+      >
+        <Search className="h-5 w-5 text-muted" />
+        <span className="flex-1 text-sm text-muted">
+          Search {TOOL_COUNT} tools — resize, convert, calculate…
+        </span>
+        <kbd className="hidden rounded-md border border-line bg-paper px-1.5 py-0.5 font-mono text-[10px] text-muted sm:block">
+          ⌘ K
+        </kbd>
+      </button>
+    );
+  }
+  return (
+    <button
+      onClick={openSearch}
+      className="flex items-center gap-2 rounded-full border border-ink/15 bg-card px-3 py-1.5 text-xs text-muted transition hover:border-ink/35 hover:text-ink"
+      aria-label="Search tools"
+    >
+      <Search className="h-3.5 w-3.5" />
+      <span className="hidden sm:inline">Search tools</span>
+      <kbd className="hidden rounded border border-line bg-paper px-1 font-mono text-[10px] md:inline">
+        ⌘K
+      </kbd>
+    </button>
+  );
+}
+
+export function ToolSearchInline({ tools }: { tools: Tool[] }) {
+  const [query, setQuery] = useState("");
+  const results = useMemo(
+    () =>
+      searchTools(query, 8).filter((tool) =>
+        tools.some((item) => item.slug === tool.slug),
+      ),
+    [query, tools],
+  );
+  return (
+    <div className="relative w-full max-w-xl">
+      <div className="flex items-center gap-3 rounded-xl border border-ink/15 bg-card px-4 py-3.5 shadow-sm focus-within:border-ink/40">
+        <Search className="h-5 w-5 text-muted" />
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={`Search ${TOOL_COUNT} tools…`}
+          className="w-full bg-transparent text-sm outline-none placeholder:text-muted/70"
+        />
+        <kbd className="hidden rounded-md border border-line bg-paper px-1.5 py-0.5 font-mono text-[10px] text-muted sm:block">
+          ⌘ K
+        </kbd>
+      </div>
+      {query && (
+        <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-line bg-card p-1.5 shadow-xl">
+          {results.length ? (
+            results.map((tool) => (
+              <Link
+                key={tool.slug}
+                href={`/tools/${tool.slug}`}
+                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-paper-2"
+              >
+                <span className="text-muted">
+                  {categoryBySlug.get(tool.category)?.name}
+                </span>
+                <span className="font-medium">{tool.name}</span>
+              </Link>
+            ))
+          ) : (
+            <p className="px-3 py-4 text-sm text-muted">
+              No match. Try another word.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
