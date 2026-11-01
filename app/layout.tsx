@@ -3,6 +3,7 @@ import "@fontsource-variable/instrument-sans";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SearchCommand } from "@/components/search";
@@ -61,6 +62,7 @@ export default function RootLayout({
         <main id="main">{children}</main>
         <SiteFooter />
         <SearchCommand />
+        <Analytics />
       </body>
     </html>
   );
