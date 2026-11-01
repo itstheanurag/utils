@@ -320,7 +320,7 @@ const rows: Record<string, Row[]> = {
     [
       "image-resizer",
       "Image Resizer",
-      "Resize any image to exact pixel dimensions with aspect-ratio locking.",
+      "Drag handles or pick a scale preset to resize any image in the browser.",
       "image",
       "resize",
     ],
@@ -343,7 +343,7 @@ const rows: Record<string, Row[]> = {
     [
       "image-cropper",
       "Image Cropper",
-      "Crop to free or preset aspect ratios directly in your browser.",
+      "Drag a freeform box or snap a preset aspect ratio, straight in your browser.",
       "image",
       "crop",
     ],
@@ -596,7 +596,7 @@ const rows: Record<string, Row[]> = {
     [
       "video-trimmer",
       "Video Trimmer",
-      "Trim a video by timestamp and export a WebM clip in the browser.",
+      "Drag in and out points on the filmstrip and export a WebM clip in the browser.",
       "video",
       "trim",
       { badge: "popular" },
@@ -611,7 +611,7 @@ const rows: Record<string, Row[]> = {
     [
       "video-to-gif",
       "Video to GIF",
-      "Turn a video section into an optimised animated GIF.",
+      "Select a range on the filmstrip and turn it into an optimised animated GIF.",
       "video",
       "gif",
     ],
@@ -625,7 +625,7 @@ const rows: Record<string, Row[]> = {
     [
       "video-frame-extractor",
       "Video Frame Extractor",
-      "Grab a full-resolution still at any timestamp.",
+      "Scrub the filmstrip and grab a full-resolution still at any moment.",
       "video",
       "frame",
     ],
@@ -639,7 +639,7 @@ const rows: Record<string, Row[]> = {
     [
       "video-resizer",
       "Video Resizer",
-      "Resize video to 720p, 1080p or custom dimensions.",
+      "Pick a 1080p, 720p, 480p or 360p target while keeping the aspect ratio.",
       "video",
       "resize",
     ],
@@ -667,7 +667,7 @@ const rows: Record<string, Row[]> = {
     [
       "video-thumbnail-maker",
       "Video Thumbnail Maker",
-      "Capture a great-looking thumbnail frame from any video.",
+      "Scrub to a great-looking frame and save it as a thumbnail.",
       "video",
       "thumbnail",
     ],

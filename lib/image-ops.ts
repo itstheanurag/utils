@@ -102,34 +102,7 @@ function wrapText(
 }
 
 export const imageFields: Record<string, Field[]> = {
-  resize: [
-    {
-      key: "width",
-      label: "Width",
-      type: "number",
-      defaultValue: 1200,
-      min: 1,
-      suffix: "px",
-    },
-    {
-      key: "height",
-      label: "Height",
-      type: "number",
-      defaultValue: 0,
-      min: 0,
-      suffix: "px",
-      help: "Leave 0 to keep the aspect ratio",
-    },
-    {
-      key: "percent",
-      label: "Or scale by",
-      type: "number",
-      defaultValue: 0,
-      min: 0,
-      max: 800,
-      suffix: "%",
-    },
-  ],
+  resize: [],
   compress: [
     {
       key: "format",
@@ -182,56 +155,7 @@ export const imageFields: Record<string, Field[]> = {
       step: 0.01,
     },
   ],
-  crop: [
-    {
-      key: "aspect",
-      label: "Aspect ratio",
-      type: "select",
-      defaultValue: "free",
-      options: [
-        { value: "free", label: "Free / custom" },
-        { value: "1:1", label: "Square 1:1" },
-        { value: "4:3", label: "4:3" },
-        { value: "16:9", label: "16:9" },
-        { value: "9:16", label: "9:16" },
-        { value: "3:2", label: "3:2" },
-      ],
-    },
-    {
-      key: "x",
-      label: "X offset",
-      type: "number",
-      defaultValue: 0,
-      min: 0,
-      suffix: "px",
-    },
-    {
-      key: "y",
-      label: "Y offset",
-      type: "number",
-      defaultValue: 0,
-      min: 0,
-      suffix: "px",
-    },
-    {
-      key: "width",
-      label: "Crop width",
-      type: "number",
-      defaultValue: 0,
-      min: 0,
-      suffix: "px",
-      help: "0 = automatic",
-    },
-    {
-      key: "height",
-      label: "Crop height",
-      type: "number",
-      defaultValue: 0,
-      min: 0,
-      suffix: "px",
-      help: "0 = automatic",
-    },
-  ],
+  crop: [],
   rotate: [
     {
       key: "angle",

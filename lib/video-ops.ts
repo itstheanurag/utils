@@ -15,37 +15,7 @@ export type VideoOutput = {
 type Options = Record<string, string | number | boolean | undefined>;
 
 export const videoFields: Record<string, Field[]> = {
-  trim: [
-    {
-      key: "start",
-      label: "Start",
-      type: "number",
-      defaultValue: 0,
-      min: 0,
-      step: 0.1,
-      suffix: "sec",
-    },
-    {
-      key: "end",
-      label: "End",
-      type: "number",
-      defaultValue: 10,
-      min: 0.1,
-      step: 0.1,
-      suffix: "sec",
-    },
-    {
-      key: "fps",
-      label: "Frame rate",
-      type: "select",
-      defaultValue: "30",
-      options: [
-        { value: "24", label: "24 fps" },
-        { value: "30", label: "30 fps" },
-        { value: "60", label: "60 fps" },
-      ],
-    },
-  ],
+  trim: [],
   compress: [
     {
       key: "maxWidth",
@@ -71,49 +41,7 @@ export const videoFields: Record<string, Field[]> = {
       ],
     },
   ],
-  gif: [
-    {
-      key: "start",
-      label: "Start",
-      type: "number",
-      defaultValue: 0,
-      min: 0,
-      step: 0.1,
-      suffix: "sec",
-    },
-    {
-      key: "duration",
-      label: "Duration",
-      type: "number",
-      defaultValue: 4,
-      min: 0.5,
-      max: 15,
-      step: 0.5,
-      suffix: "sec",
-    },
-    {
-      key: "fps",
-      label: "Frame rate",
-      type: "select",
-      defaultValue: "10",
-      options: [
-        { value: "8", label: "8 fps" },
-        { value: "10", label: "10 fps" },
-        { value: "15", label: "15 fps" },
-      ],
-    },
-    {
-      key: "width",
-      label: "Width",
-      type: "select",
-      defaultValue: "480",
-      options: [
-        { value: "320", label: "320 px" },
-        { value: "480", label: "480 px" },
-        { value: "640", label: "640 px" },
-      ],
-    },
-  ],
+  gif: [],
   frames: [
     {
       key: "count",
@@ -133,47 +61,10 @@ export const videoFields: Record<string, Field[]> = {
       suffix: "px",
     },
   ],
-  frame: [
-    {
-      key: "time",
-      label: "Timestamp",
-      type: "number",
-      defaultValue: 1,
-      min: 0,
-      step: 0.1,
-      suffix: "sec",
-    },
-  ],
-  thumbnail: [
-    {
-      key: "time",
-      label: "Timestamp",
-      type: "number",
-      defaultValue: 1,
-      min: 0,
-      step: 0.1,
-      suffix: "sec",
-    },
-  ],
+  frame: [],
+  thumbnail: [],
   audio: [],
-  resize: [
-    {
-      key: "width",
-      label: "Width",
-      type: "number",
-      defaultValue: 1280,
-      min: 120,
-      suffix: "px",
-    },
-    {
-      key: "height",
-      label: "Height",
-      type: "number",
-      defaultValue: 720,
-      min: 120,
-      suffix: "px",
-    },
-  ],
+  resize: [],
   rotate: [
     {
       key: "angle",

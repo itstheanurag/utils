@@ -143,6 +143,7 @@ export function FileDrop({
   label = "Drop a file here",
   hint,
   compact = false,
+  hideDropZone = false,
 }: {
   files: File[];
   onFiles: (files: File[]) => void;
@@ -151,6 +152,7 @@ export function FileDrop({
   label?: string;
   hint?: string;
   compact?: boolean;
+  hideDropZone?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -163,7 +165,16 @@ export function FileDrop({
 
   return (
     <div className="space-y-2">
-      <div
+      <input
+        ref={inputRef}
+        type="file"
+        accept={accept}
+        multiple={multiple}
+        onChange={(event) => addFiles(event.target.files)}
+        className="sr-only"
+      />
+      {!(hideDropZone && files.length > 0) && (
+        <div
         onDragOver={(event) => {
           event.preventDefault();
           setDragging(true);
@@ -182,14 +193,6 @@ export function FileDrop({
             : "border-ink/20 bg-paper/60 hover:border-ink/40 hover:bg-paper",
         )}
       >
-        <input
-          ref={inputRef}
-          type="file"
-          accept={accept}
-          multiple={multiple}
-          onChange={(event) => addFiles(event.target.files)}
-          className="sr-only"
-        />
         <span className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/10 bg-card">
           <Upload className="h-4 w-4" />
         </span>
@@ -210,7 +213,8 @@ export function FileDrop({
             You can add more than one.
           </p>
         )}
-      </div>
+        </div>
+      )}
       {files.length > 0 && (
         <div className="space-y-1.5">
           {files.map((file, index) => (
@@ -223,6 +227,15 @@ export function FileDrop({
               <span className="shrink-0 font-mono text-[10px] text-muted">
                 {formatBytes(file.size)}
               </span>
+              {hideDropZone && (
+                <button
+                  type="button"
+                  onClick={() => inputRef.current?.click()}
+                  className="shrink-0 text-[10px] text-muted underline decoration-line underline-offset-2 hover:text-ink"
+                >
+                  Replace
+                </button>
+              )}
               <button
                 onClick={() =>
                   onFiles(files.filter((_, itemIndex) => itemIndex !== index))
