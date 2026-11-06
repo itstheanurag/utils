@@ -1,0 +1,223 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { Clapperboard, RefreshCw, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { StudioAssetInfo } from "@/lib/studio";
+
+export function StudioShell({
+  label,
+  actionLabel,
+  hint,
+  asset,
+  onReplace,
+  onClear,
+  stage,
+  rail,
+  inspector,
+  output,
+  variant = "embedded",
+}: {
+  label: string;
+  actionLabel?: string;
+  hint?: string;
+  asset?: StudioAssetInfo | null;
+  onReplace?: () => void;
+  onClear?: () => void;
+  stage: ReactNode;
+  rail: ReactNode;
+  inspector: ReactNode;
+  output?: ReactNode;
+  variant?: "embedded" | "page";
+}) {
+  const isPage = variant === "page";
+  return (
+    <div
+      className={cn(
+        "relative flex flex-col overflow-hidden bg-paper text-ink",
+        isPage
+          ? "min-h-[calc(100vh-3.5rem)]"
+          : "rounded-2xl border border-ink/10 shadow-[0_28px_80px_-48px_rgba(20,21,15,0.4)]",
+      )}
+    >
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-card/80 px-3 py-2.5 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-lime text-ink">
+            <Clapperboard className="h-3.5 w-3.5" />
+          </span>
+          <div className="min-w-0">
+            <p className="mono-label text-muted/80">{label}</p>
+            {asset ? (
+              <p className="mt-0.5 flex min-w-0 items-baseline gap-2 text-[11px]">
+                <span className="truncate font-medium text-ink">
+                  {asset.name}
+                </span>
+                {asset.detail && (
+                  <span className="hidden shrink-0 font-mono text-[10px] text-muted sm:inline">
+                    {asset.detail}
+                  </span>
+                )}
+              </p>
+            ) : (
+              <p className="mt-0.5 text-[11px] text-muted">
+                {hint ?? "Drop a file to begin."}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          {actionLabel && (
+            <span className="hidden items-center gap-1.5 rounded-full border border-line bg-paper/60 px-2.5 py-1 text-[10px] font-medium text-muted sm:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-lime-deep" />
+              {actionLabel}
+            </span>
+          )}
+          {asset && onReplace && (
+            <button
+              type="button"
+              onClick={onReplace}
+              className="inline-flex items-center gap-1 rounded-full border border-line bg-paper/60 px-2.5 py-1 text-[10px] font-medium text-muted transition hover:border-ink/30 hover:text-ink"
+            >
+              <RefreshCw className="h-3 w-3" /> Replace
+            </button>
+          )}
+          {asset && onClear && (
+            <button
+              type="button"
+              onClick={onClear}
+              className="inline-flex items-center gap-1 rounded-full border border-line bg-paper/60 px-2.5 py-1 text-[10px] font-medium text-muted transition hover:border-coral/50 hover:text-ink"
+            >
+              <X className="h-3 w-3" /> Clear
+            </button>
+          )}
+        </div>
+      </header>
+
+      <div
+        className={cn(
+          "studio-canvas grid gap-2 p-2 sm:p-3",
+          isPage && "flex-1",
+          isPage && "min-h-0 lg:min-h-[calc(100vh-8.5rem)]",
+          "lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.42fr)] xl:grid-cols-[184px_minmax(0,1fr)_minmax(300px,0.4fr)]",
+        )}
+      >        <div className="order-1 min-w-0 lg:col-span-2 lg:row-start-1 xl:col-span-1 xl:col-start-1 xl:row-start-1">
+          {rail}
+        </div>
+        <div
+          className={cn(
+            "order-2 min-w-0 space-y-3 lg:col-start-1 lg:row-start-2 xl:col-start-2 xl:row-start-1",
+            isPage && "flex min-h-0 flex-col",
+          )}
+        >
+          {stage}
+        </div>
+        <div
+          className={cn(
+            "order-3 min-w-0 space-y-3 lg:col-start-2 lg:row-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1",
+            isPage && "flex flex-col [&>*]:flex-1",
+          )}
+        >
+          {inspector}
+        </div>
+        {output && (
+          <div className="order-4 min-w-0 lg:col-start-1 lg:row-start-3 xl:col-start-2 xl:row-start-2">
+            {output}
+          </div>
+        )}
+      </div>
+
+      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted/70">
+        <span>Local session · nothing uploaded</span>
+        <span>{asset ? "Ready" : "Waiting for a file"}</span>
+      </footer>
+    </div>
+  );
+}
+
+export function StudioPanel({
+  title,
+  eyebrow,
+  description,
+  children,
+  className,
+  actions,
+}: {
+  title: string;
+  eyebrow?: string;
+  description?: string;
+  children: ReactNode;
+  className?: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <section
+      className={cn(
+        "rounded-2xl border border-ink/10 bg-card p-4",
+        className,
+      )}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          {eyebrow && <p className="mono-label text-muted/80">{eyebrow}</p>}
+          <h2 className="mt-1 text-sm font-medium tracking-[-0.01em]">{title}</h2>
+          {description && (
+            <p className="mt-1 text-[11px] leading-relaxed text-muted">
+              {description}
+            </p>
+          )}
+        </div>
+        {actions}
+      </div>
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+export function StudioEmpty({
+  icon,
+  title,
+  hint,
+  children,
+}: {
+  icon?: ReactNode;
+  title: string;
+  hint?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="flex min-h-[260px] items-center justify-center rounded-2xl border border-dashed border-ink/15 bg-paper/40 p-6">
+      <div className="text-center">
+        {icon && (
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-ink/10 bg-card text-muted">
+            {icon}
+          </div>
+        )}
+        <p className="mt-3 text-xs text-muted">{title}</p>
+        {hint && <p className="mt-1 text-[10px] text-muted/70">{hint}</p>}
+        {children && <div className="mt-4">{children}</div>}
+      </div>
+    </div>
+  );
+}
+
+export function StudioHint({
+  children,
+  tone = "neutral",
+}: {
+  children: ReactNode;
+  tone?: "neutral" | "warn";
+}) {
+  return (
+    <p
+      className={cn(
+        "rounded-lg border px-3 py-2 text-[10px] leading-relaxed",
+        tone === "warn"
+          ? "border-coral/30 bg-coral/10 text-ink"
+          : "border-line bg-paper/60 text-muted",
+      )}
+    >
+      {children}
+    </p>
+  );
+}

@@ -489,6 +489,17 @@ export async function processVideo(
   const file = files[0];
   const video = await loadVideoFile(file);
 
+  // The studio keeps one in/out range for the loaded asset. Any re-encoding
+  // op can use it, so switching action never forces a re-upload.
+  const range = {
+    start:
+      options.start === undefined ? undefined : toNumber(options.start, 0),
+    end:
+      options.end === undefined
+        ? undefined
+        : toNumber(options.end, video.duration),
+  };
+
   if (op === "metadata") {
     return {
       text: `File: ${file.name}\nContainer: ${file.type || "unknown"}\nFile size: ${formatBytes(file.size)}\nDuration: ${video.duration.toFixed(2)} sec\nResolution: ${video.videoWidth}×${video.videoHeight}\nAspect ratio: ${(video.videoWidth / video.videoHeight).toFixed(2)}\nOrientation: ${video.videoWidth >= video.videoHeight ? "Landscape" : "Portrait"}\nAudio: ${options.hasAudio === false ? "No track detected" : "Track may be present"}\nMegapixels: ${((video.videoWidth * video.videoHeight) / 1_000_000).toFixed(2)} MP`,
@@ -650,6 +661,7 @@ export async function processVideo(
       width: Math.round(video.videoWidth * scale),
       height: Math.round(video.videoHeight * scale),
       bitrate: toNumber(options.bitrate, 1_500_000),
+      ...range,
     });
     return {
       blob,
@@ -662,7 +674,11 @@ export async function processVideo(
   if (op === "resize") {
     const width = clamp(toNumber(options.width, 1280), 120, 3840);
     const height = clamp(toNumber(options.height, 720), 120, 2160);
-    const { blob, meta } = await recordCanvasVideo(video, { width, height });
+    const { blob, meta } = await recordCanvasVideo(video, {
+      width,
+      height,
+      ...range,
+    });
     return {
       blob,
       filename: `${file.name.replace(/\.[^.]+$/, "")}-${width}x${height}.webm`,
@@ -673,7 +689,7 @@ export async function processVideo(
 
   if (op === "rotate") {
     const angle = toNumber(options.angle, 90);
-    const { blob, meta } = await recordCanvasVideo(video, { angle });
+    const { blob, meta } = await recordCanvasVideo(video, { angle, ...range });
     return {
       blob,
       filename: `${file.name.replace(/\.[^.]+$/, "")}-rotated.webm`,
@@ -683,7 +699,10 @@ export async function processVideo(
   }
 
   if (op === "mute") {
-    const { blob, meta } = await recordCanvasVideo(video, { mute: true });
+    const { blob, meta } = await recordCanvasVideo(video, {
+      mute: true,
+      ...range,
+    });
     return {
       blob,
       filename: `${file.name.replace(/\.[^.]+$/, "")}-muted.webm`,
@@ -694,7 +713,7 @@ export async function processVideo(
 
   if (op === "speed") {
     const rate = clamp(toNumber(options.rate, 1.5), 0.25, 4);
-    const { blob, meta } = await recordCanvasVideo(video, { rate });
+    const { blob, meta } = await recordCanvasVideo(video, { rate, ...range });
     return {
       blob,
       filename: `${file.name.replace(/\.[^.]+$/, "")}-${rate}x.webm`,
@@ -711,6 +730,7 @@ export async function processVideo(
         color: String(options.color ?? "#ffffff"),
         size: toNumber(options.size, 36),
       },
+      ...range,
     });
     return {
       blob,
@@ -723,6 +743,7 @@ export async function processVideo(
   if (op === "webm") {
     const { blob, meta } = await recordCanvasVideo(video, {
       fps: toNumber(options.fps, 30),
+      ...range,
     });
     return {
       blob,
