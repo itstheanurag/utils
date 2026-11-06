@@ -23,10 +23,10 @@ export const qrFields: Record<string, Field[]> = {
   wifi: [text("ssid", "Network name (SSID)", "My Network"), text("password", "Password", "supersecret123"), { key: "security", label: "Security", type: "select", defaultValue: "WPA", options: [{ value: "WPA", label: "WPA/WPA2/WPA3" }, { value: "WEP", label: "WEP" }, { value: "nopass", label: "Open network" }] }, check("hidden", "Hidden network"), ...appearance],
   vcard: [text("name", "Full name", "Alex Morgan"), text("phone", "Phone", "+1 555 0100"), text("email", "Email", "alex@example.com"), text("org", "Company", "Studio North"), text("title", "Job title", "Product Designer"), text("site", "Website", "https://example.com", { full: true }), ...appearance],
   email: [text("to", "To", "hello@example.com"), text("subject", "Subject", "Hello there"), area("body", "Message", "I would love to connect.", { full: true }), ...appearance],
-  sms: [text("phone", "Phone", "+15550100"), area("message", "Message", "Hello from Toolhaus", { full: true }), ...appearance],
+  sms: [text("phone", "Phone", "+15550100"), area("message", "Message", "Hello from utils", { full: true }), ...appearance],
   phone: [text("phone", "Phone number", "+15550100", { full: true }), ...appearance],
   whatsapp: [text("phone", "Phone (with country code)", "15550100"), area("message", "Message", "Hi! I found you via your QR code.", { full: true }), ...appearance],
-  barcode: [text("value", "Barcode value", "TOOLHAUS-2026", { full: true }), { key: "format", label: "Format", type: "select", defaultValue: "CODE128", options: [{ value: "CODE128", label: "Code 128" }, { value: "EAN13", label: "EAN-13" }, { value: "UPC", label: "UPC-A" }, { value: "CODE39", label: "Code 39" }, { value: "ITF14", label: "ITF-14" }] }, num("width", "Bar width", 2, { min: 1, max: 6 }), num("height", "Height", 100, { min: 40, max: 300, suffix: "px" }), check("displayValue", "Show value", true)],
+  barcode: [text("value", "Barcode value", "UTILS-2026", { full: true }), { key: "format", label: "Format", type: "select", defaultValue: "CODE128", options: [{ value: "CODE128", label: "Code 128" }, { value: "EAN13", label: "EAN-13" }, { value: "UPC", label: "UPC-A" }, { value: "CODE39", label: "Code 39" }, { value: "ITF14", label: "ITF-14" }] }, num("width", "Bar width", 2, { min: 1, max: 6 }), num("height", "Height", 100, { min: 40, max: 300, suffix: "px" }), check("displayValue", "Show value", true)],
   scanner: [],
 };
 

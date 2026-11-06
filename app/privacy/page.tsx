@@ -6,7 +6,7 @@ import { TOOL_COUNT } from "@/lib/registry";
 export const metadata: Metadata = {
   title: "Privacy",
   description:
-    "Toolhaus is built around local browser processing. Read what that means for your files and data.",
+    "utils is built around local browser processing. Read what that means for your files and data.",
 };
 
 export default function PrivacyPage() {
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
         Your files stay yours.
       </h1>
       <p className="mt-6 text-[15px] leading-relaxed text-muted">
-        The short version: Toolhaus does not upload your files, create profiles
+        The short version: utils does not upload your files, create profiles
         from your inputs, or require an account. {TOOL_COUNT} tools run using
         browser APIs on your device.
       </p>
@@ -85,10 +85,10 @@ export default function PrivacyPage() {
       </div>
 
       <Link
-        href="/tools"
+        href="/categories"
         className="mt-8 inline-flex items-center gap-2 text-xs font-medium underline decoration-lime decoration-2 underline-offset-4"
       >
-        Browse the toolbox <ArrowUpRight className="h-3.5 w-3.5" />
+        Browse the categories <ArrowUpRight className="h-3.5 w-3.5" />
       </Link>
     </div>
   );

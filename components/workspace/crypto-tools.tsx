@@ -108,7 +108,7 @@ export function RegexTool() {
   const [pattern, setPattern] = useState("\\b[A-Z][a-z]+\\b");
   const [flags, setFlags] = useState("g");
   const [text, setText] = useState(
-    "Alex met Sam in Berlin. They discussed Toolhaus, JavaScript and the weather.",
+    "Alex met Sam in Berlin. They discussed utils, JavaScript and the weather.",
   );
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
@@ -333,7 +333,7 @@ export function AesTool({ mode }: { mode: "encrypt" | "decrypt" }) {
         const parsed = JSON.parse(text);
         if (!parsed.salt || !parsed.iv || !parsed.data)
           throw new Error(
-            "That does not look like a Toolhaus encrypted payload.",
+            "That does not look like a utils encrypted payload.",
           );
         const key = await deriveKey(password, base64ToBytes(parsed.salt));
         const plain = await crypto.subtle.decrypt(

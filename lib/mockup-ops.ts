@@ -24,12 +24,12 @@ const social = [
 ];
 const print = [
   ...scene,
-  text("brand", "Brand / caption", "TOOLHAUS"),
+  text("brand", "Brand / caption", "UTILS"),
   range("grain", "Texture", 0.25),
 ];
 
 export const mockupFields: Record<string, Field[]> = {
-  browser: [...scene, text("url", "Address bar", "toolhaus.example"), color("chrome", "Chrome colour", "#f5f3ec")],
+  browser: [...scene, text("url", "Address bar", "utils.sbs"), color("chrome", "Chrome colour", "#f5f3ec")],
   laptop: [...scene, color("device", "Device finish", "#20211c")],
   phone: [...scene, color("device", "Device finish", "#171812"), text("time", "Status bar time", "9:41")],
   tablet: [...scene, color("device", "Device finish", "#20211c")],
@@ -46,9 +46,9 @@ export const mockupFields: Record<string, Field[]> = {
   "business-card": [...print, text("name", "Name", "Alex Morgan"), text("role", "Role", "Product Designer"), text("contact", "Contact", "alex@example.com")],
   tshirt: [...scene, color("shirt", "Shirt colour", "#f1ede2"), range("grain", "Fabric texture", 0.3)],
   tote: [...scene, color("bag", "Bag colour", "#ede5d3"), range("grain", "Fabric texture", 0.25)],
-  book: [...scene, color("cover", "Cover colour", "#14150f"), text("title", "Book title", "TOOLHAUS"), text("author", "Author", "Alex Morgan")],
-  box: [...scene, color("box", "Box colour", "#d9c8ff"), text("brand", "Brand", "TOOLHAUS"), text("caption", "Product", "The browser toolbox")],
-  billboard: [...scene, text("caption", "Campaign line", "EVERY TOOL. ONE TAB."), text("url", "URL", "toolhaus.example")],
+  book: [...scene, color("cover", "Cover colour", "#14150f"), text("title", "Book title", "UTILS"), text("author", "Author", "Alex Morgan")],
+  box: [...scene, color("box", "Box colour", "#d9c8ff"), text("brand", "Brand", "UTILS"), text("caption", "Product", "The browser toolbox")],
+  billboard: [...scene, text("caption", "Campaign line", "EVERY TOOL. ONE TAB."), text("url", "URL", "utils.sbs")],
 };
 
 const W = 1600;
@@ -164,7 +164,7 @@ function drawBrowser(context: CanvasRenderingContext2D, image: HTMLImageElement,
   context.fill();
   context.fillStyle = "rgba(20,21,15,0.45)";
   context.font = "500 16px system-ui, sans-serif";
-  context.fillText(`⌂  ${String(values.url ?? "toolhaus.example")}`, x + 180, y + 38);
+  context.fillText(`⌂  ${String(values.url ?? "utils.sbs")}`, x + 180, y + 38);
   // Screen
   context.save();
   roundRect(context, x + 18, y + 82, w - 36, h - 100, 12);

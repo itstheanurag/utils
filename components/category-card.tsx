@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { CategoryIcon } from "./icon";
+import { categoryTheme } from "@/lib/category-theme";
 import type { ToolCategory } from "@/lib/registry";
 
 export function CategoryCard({
@@ -10,33 +11,30 @@ export function CategoryCard({
   category: ToolCategory;
   count: number;
 }) {
+  const theme = categoryTheme(category.slug);
   return (
     <Link
       href={`/category/${category.slug}`}
-      className="card-lift group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-ink/10 bg-card p-5"
+      aria-label={`${category.name}, ${count} tools`}
+      className="group relative flex flex-col rounded-[1.35rem] border border-ink/[0.035] p-5 transition duration-200 hover:-translate-y-1 hover:shadow-[0_22px_45px_-28px_rgba(56,30,120,0.4)]"
+      style={{ backgroundColor: theme.card }}
     >
-      <div
-        className="absolute -right-8 -top-8 h-28 w-28 rounded-full opacity-30 transition group-hover:scale-125"
-        style={{ background: category.accent }}
-      />
-      <div className="relative flex items-start justify-between">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-ink/10 bg-paper">
-          <CategoryIcon name={category.icon} className="h-[18px] w-[18px]" />
-        </span>
-        <span className="rounded-full border border-line bg-paper px-2 py-0.5 font-mono text-[10px] text-muted">
-          {String(count).padStart(2, "0")} tools
-        </span>
-      </div>
-      <div className="relative mt-8">
-        <h3 className="text-lg font-medium tracking-[-0.02em]">
-          {category.name}
-        </h3>
-        <p className="mt-1 text-[13px] text-muted">{category.tagline}</p>
-        <span className="mt-4 inline-flex items-center gap-1 text-[11px] font-medium text-ink/70 transition group-hover:text-ink">
-          Explore category{" "}
-          <ArrowUpRight className="h-3 w-3 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-        </span>
-      </div>
+      <span
+        className="flex h-12 w-12 items-center justify-center rounded-[0.9rem] text-white"
+        style={{
+          background: theme.tile,
+          boxShadow: `0 10px 20px -12px ${theme.shadow}`,
+        }}
+      >
+        <CategoryIcon name={category.icon} className="h-6 w-6" />
+      </span>
+      <h3 className="mt-4 flex items-center gap-1.5 text-[16px] font-semibold tracking-[-0.02em]">
+        {category.name}
+        <ArrowRight className="h-4 w-4 text-brand transition duration-200 group-hover:translate-x-1" />
+      </h3>
+      <p className="mt-1.5 line-clamp-3 text-[12.5px] leading-relaxed text-ink/55">
+        {category.description}
+      </p>
     </Link>
   );
 }

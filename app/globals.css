@@ -5,20 +5,23 @@
         "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
     --font-serif: "Instrument Serif", Georgia, serif;
     --font-mono: "SFMono-Regular", ui-monospace, "Cascadia Code", monospace;
-    --color-paper: #f4f1e8;
-    --color-paper-2: #eeeade;
-    --color-card: #fbfaf5;
-    --color-ink: #14150f;
-    --color-ink-soft: #2c2e25;
-    --color-muted: #6d6f63;
-    --color-line: #d7d3c5;
-    --color-lime: #c9f45b;
-    --color-lime-deep: #a8d92e;
-    --color-coral: #ff6b45;
-    --color-sky: #b9d9ff;
-    --color-lilac: #d9c8ff;
-    --color-mint: #bcebd4;
-    --color-sand: #f2dfb6;
+    --color-paper: #fbf8f3;
+    --color-paper-2: #f4ede4;
+    --color-card: #ffffff;
+    --color-ink: #1c1813;
+    --color-ink-soft: #2f2820;
+    --color-muted: #746c61;
+    --color-line: #e8e0d5;
+    --color-lime: #f4cf6a;
+    --color-lime-deep: #d9a521;
+    --color-coral: #e11d48;
+    --color-sky: #dbeafe;
+    --color-lilac: #fbe3d4;
+    --color-mint: #d9f5e8;
+    --color-sand: #fdeccd;
+    --color-brand: #c2410c;
+    --color-brand-deep: #9a3412;
+    --color-brand-soft: #ffedd5;
     --radius-card: 1.25rem;
 }
 
@@ -42,7 +45,7 @@ body {
 }
 
 ::selection {
-    background: var(--color-lime);
+    background: #fbd7bd;
     color: var(--color-ink);
 }
 
@@ -88,14 +91,14 @@ select:focus-visible,
 
 .paper-grid {
     background-image:
-        linear-gradient(to right, rgba(20, 21, 15, 0.055) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(20, 21, 15, 0.055) 1px, transparent 1px);
+        linear-gradient(to right, rgba(28, 24, 19, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(28, 24, 19, 0.055) 1px, transparent 1px);
     background-size: 44px 44px;
 }
 
 .dot-grid {
     background-image: radial-gradient(
-        rgba(20, 21, 15, 0.16) 1px,
+        rgba(28, 24, 19, 0.16) 1px,
         transparent 1px
     );
     background-size: 18px 18px;
@@ -205,6 +208,26 @@ input[type="color"]::-webkit-color-swatch {
         0 9px,
         9px -9px,
         -9px 0px;
+}
+
+/* Editor canvas: a quiet paper surface that separates the working stage from
+   the panels around it while staying inside the utils palette. */
+.studio-canvas {
+    background-color: #f4ede4;
+    background-image: radial-gradient(
+        rgba(28, 24, 19, 0.09) 1px,
+        transparent 1px
+    );
+    background-size: 22px 22px;
+}
+
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+}
+
+.bg-ink :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline-color: var(--color-lime);
 }
 
 @media (prefers-reduced-motion: reduce) {

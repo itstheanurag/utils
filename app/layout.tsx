@@ -4,17 +4,16 @@ import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { SiteChrome } from "@/components/site-chrome";
 import { SearchCommand } from "@/components/search";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://toolhaus.example";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Toolhaus — every tool in one tab",
-    template: "%s · Toolhaus",
+    default: "utils.sbs — tools for everything",
+    template: "%s · utils.sbs",
   },
   description:
     "584 free browser-based tools across 29 categories: images, PDFs, video, audio, data, SEO, design, mockups and more. Nothing is uploaded.",
@@ -28,20 +27,20 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     type: "website",
-    siteName: "Toolhaus",
-    title: "Toolhaus — every tool in one tab",
+    siteName: "utils.sbs",
+    title: "utils.sbs — tools for everything",
     description: "584 private, browser-based tools. No uploads, no accounts.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Toolhaus — every tool in one tab",
+    title: "utils.sbs — tools for everything",
     description: "584 private, browser-based tools. No uploads, no accounts.",
   },
   robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f4f1e8",
+  themeColor: "#fbf8f3",
   width: "device-width",
   initialScale: 1,
 };
@@ -58,9 +57,7 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <SiteHeader />
-        <main id="main">{children}</main>
-        <SiteFooter />
+        <SiteChrome>{children}</SiteChrome>
         <SearchCommand />
         <Analytics />
       </body>

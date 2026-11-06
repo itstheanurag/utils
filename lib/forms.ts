@@ -554,7 +554,7 @@ export const formSchemas: Record<string, FormSchema> = {
         key: "title",
         label: "Page title",
         type: "text",
-        defaultValue: "Toolhaus — every tool in one tab",
+        defaultValue: "utils — every tool in one tab",
         full: true,
       },
       {
@@ -644,7 +644,7 @@ export const formSchemas: Record<string, FormSchema> = {
       },
     ],
     contentLabel: "FAQ questions (optional, one per line)",
-    contentPlaceholder: "What is Toolhaus?\nIs it free?",
+    contentPlaceholder: "What is utils?\nIs it free?",
     submitLabel: "Generate JSON-LD",
   },
   "open-graph": {
@@ -653,7 +653,7 @@ export const formSchemas: Record<string, FormSchema> = {
         key: "title",
         label: "og:title",
         type: "text",
-        defaultValue: "Toolhaus — every tool in one tab",
+        defaultValue: "utils — every tool in one tab",
         full: true,
       },
       {
@@ -690,7 +690,7 @@ export const formSchemas: Record<string, FormSchema> = {
         key: "site",
         label: "og:site_name",
         type: "text",
-        defaultValue: "Toolhaus",
+        defaultValue: "utils",
       },
     ],
     submitLabel: "Generate Open Graph tags",
@@ -701,7 +701,7 @@ export const formSchemas: Record<string, FormSchema> = {
         key: "title",
         label: "Card title",
         type: "text",
-        defaultValue: "Toolhaus — every tool in one tab",
+        defaultValue: "utils — every tool in one tab",
         full: true,
       },
       {
@@ -743,14 +743,14 @@ export const formSchemas: Record<string, FormSchema> = {
         key: "title",
         label: "Title",
         type: "text",
-        defaultValue: "500+ free browser tools — Toolhaus",
+        defaultValue: "500+ free browser tools — utils",
         full: true,
       },
       {
         key: "url",
         label: "URL",
         type: "url",
-        defaultValue: "https://toolhaus.example/tools",
+        defaultValue: "https://utils.sbs/tools",
       },
       {
         key: "description",
@@ -814,7 +814,7 @@ export const formSchemas: Record<string, FormSchema> = {
     fields: [],
     contentLabel: "Questions and answers",
     contentPlaceholder:
-      "What is Toolhaus?\nA browser-based toolbox with 500+ utilities.\n\nIs it free?\nYes, every tool is free to use.",
+      "What is utils?\nA browser-based toolbox with 500+ utilities.\n\nIs it free?\nYes, every tool is free to use.",
     contentRows: 10,
     submitLabel: "Generate FAQ schema",
   },

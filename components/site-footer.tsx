@@ -1,78 +1,62 @@
 import Link from "next/link";
+import Image from "next/image";
+import mascot from "@/public/mascot.png";
 import { categories, TOOL_COUNT } from "@/lib/registry";
 import { ArrowUpRight } from "lucide-react";
 
 export function SiteFooter() {
   const columns = [
-    categories.slice(0, 7),
-    categories.slice(7, 14),
-    categories.slice(14, 21),
-    categories.slice(21),
+    categories.slice(0, 8),
+    categories.slice(8, 16),
+    categories.slice(16, 23),
+    categories.slice(23),
   ];
   return (
-    <footer className="relative overflow-hidden border-t border-ink/15 bg-ink text-paper">
-      <div
-        className="absolute inset-0 opacity-[0.16] paper-grid"
-        aria-hidden="true"
-      />
-      <div className="relative mx-auto max-w-[1400px] px-4 pb-8 pt-16 sm:px-6 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
+    <footer className="border-t border-line bg-white">
+      <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-14 sm:px-6 lg:px-8">
+        <div className="grid gap-12 lg:grid-cols-[1.1fr_2fr]">
           <div>
             <Link href="/" className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-lime text-ink">
-                <svg
-                  viewBox="0 0 32 32"
-                  className="h-5 w-5"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M16 3v26M3 16h26M6.8 6.8l18.4 18.4M25.2 6.8 6.8 25.2"
-                    stroke="currentColor"
-                    strokeWidth="2.6"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </span>
-              <span className="text-xl font-semibold tracking-[-0.03em]">
-                toolhaus.
+              <Image
+                src={mascot}
+                alt=""
+                width={44}
+                height={44}
+                className="h-10 w-10 object-contain"
+              />
+              <span className="text-xl font-bold tracking-[-0.045em]">
+                utils<span className="text-brand">.sbs</span>
               </span>
             </Link>
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-paper/55">
-              {TOOL_COUNT} useful tools across {categories.length} categories.
-              No uploads, no accounts, no nonsense — just the work, done in your
-              browser.
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
+              {TOOL_COUNT} browser-native tools across {categories.length}{" "}
+              categories. No uploads, no accounts, no server round-trip.
             </p>
-            <div className="mt-8 flex flex-wrap gap-2">
-              <span className="rounded-full border border-white/15 px-3 py-1.5 text-[11px] text-paper/70">
+            <div className="mt-6 flex flex-wrap gap-2">
+              <span className="rounded-full border border-line bg-paper px-3 py-1.5 text-[11px] text-muted">
                 100% client-side
               </span>
-              <span className="rounded-full border border-white/15 px-3 py-1.5 text-[11px] text-paper/70">
+              <span className="rounded-full border border-line bg-paper px-3 py-1.5 text-[11px] text-muted">
                 No tracking
               </span>
-              <span className="rounded-full border border-white/15 px-3 py-1.5 text-[11px] text-paper/70">
-                Free forever
+              <span className="rounded-full border border-line bg-paper px-3 py-1.5 text-[11px] text-muted">
+                Free to use
               </span>
             </div>
           </div>
+
           <div className="grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-4">
             {columns.map((column, index) => (
               <div key={index}>
-                <p className="mono-label mb-4 text-paper/35">
-                  {index === 0
-                    ? "Make"
-                    : index === 1
-                      ? "Work"
-                      : index === 2
-                        ? "Decide"
-                        : "Everyday"}
+                <p className="mono-label mb-4 text-muted/60">
+                  {["Make", "Work", "Decide", "Everyday"][index]}
                 </p>
                 <ul className="space-y-2.5">
                   {column.map((category) => (
                     <li key={category.slug}>
                       <Link
                         href={`/category/${category.slug}`}
-                        className="text-[13px] text-paper/65 transition hover:text-lime"
+                        className="text-[13px] text-muted transition hover:text-brand"
                       >
                         {category.name}
                       </Link>
@@ -84,22 +68,24 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-16 border-t border-white/12 pt-6">
-          <div className="flex flex-col items-start justify-between gap-4 text-xs text-paper/40 sm:flex-row sm:items-center">
-            <p>© {new Date().getFullYear()} Toolhaus. Built for the browser.</p>
-            <div className="flex items-center gap-5">
-              <Link href="/about" className="hover:text-paper">
+        <div className="mt-14 border-t border-line pt-6">
+          <div className="flex flex-col items-start justify-between gap-4 text-xs text-muted sm:flex-row sm:items-center">
+            <p>
+              © {new Date().getFullYear()} utils.sbs. Built for the browser.
+            </p>
+            <div className="flex flex-wrap items-center gap-5">
+              <Link href="/about" className="transition hover:text-ink">
                 About
               </Link>
-              <Link href="/privacy" className="hover:text-paper">
+              <Link href="/privacy" className="transition hover:text-ink">
                 Privacy
               </Link>
-              <Link href="/sitemap.xml" className="hover:text-paper">
+              <Link href="/sitemap.xml" className="transition hover:text-ink">
                 Sitemap
               </Link>
               <Link
-                href="/tools"
-                className="inline-flex items-center gap-1 text-lime hover:text-lime/80"
+                href="/categories"
+                className="inline-flex items-center gap-1 font-medium text-brand hover:text-brand-deep"
               >
                 Start exploring <ArrowUpRight className="h-3 w-3" />
               </Link>

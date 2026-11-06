@@ -6,7 +6,7 @@ import { CategoryCard } from "@/components/category-card";
 
 export const metadata: Metadata = {
   title: "All categories",
-  description: `Explore ${categories.length} tool categories on Toolhaus — image, PDF, video, audio, data, SEO, design and more.`,
+  description: `Explore ${categories.length} tool categories on utils — image, PDF, video, audio, data, SEO, design and more.`,
 };
 
 export default function CategoriesPage() {
@@ -28,7 +28,7 @@ export default function CategoriesPage() {
         </p>
       </div>
 
-      <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {categories.map((category) => (
           <CategoryCard
             key={category.slug}
@@ -38,18 +38,18 @@ export default function CategoriesPage() {
         ))}
       </div>
 
-      <div className="mt-16 flex flex-col items-start justify-between gap-4 rounded-2xl border border-ink/10 bg-card p-6 sm:flex-row sm:items-center">
+      <div className="mt-16 flex flex-col items-start justify-between gap-4 rounded-[1.5rem] border border-line bg-white p-6 sm:flex-row sm:items-center">
         <div>
-          <p className="mono-label text-muted">Can’t decide?</p>
-          <p className="mt-2 text-lg font-medium">
-            Search the whole shelf instead.
+          <p className="mono-label text-brand">Can’t decide?</p>
+          <p className="mt-2 text-lg font-semibold">
+            Search the whole shelf from the homepage.
           </p>
         </div>
         <Link
-          href="/tools"
-          className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-xs font-medium text-paper"
+          href="/"
+          className="inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-brand-deep"
         >
-          Browse all tools <ArrowUpRight className="h-3.5 w-3.5 text-lime" />
+          Back to search <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
       </div>
     </div>

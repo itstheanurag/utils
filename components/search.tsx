@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CategoryIcon } from "./icon";
-import { ArrowUpRight, Search, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Search, X } from "lucide-react";
 import {
   CATEGORY_COUNT,
   TOOL_COUNT,
@@ -73,7 +73,7 @@ export function SearchCommand() {
       setActive((index) => Math.max(index - 1, 0));
     }
     if (event.key === "Enter" && results[active]) {
-      window.location.href = `/tools/${results[active].slug}`;
+      window.location.href = `/category/${results[active].category}`;
     }
   };
 
@@ -130,7 +130,7 @@ export function SearchCommand() {
             results.map((tool, index) => (
               <Link
                 key={tool.slug}
-                href={`/tools/${tool.slug}`}
+                href={`/category/${tool.category}`}
                 onClick={() => setOpen(false)}
                 onMouseEnter={() => setActive(index)}
                 className={cn(
@@ -177,11 +177,11 @@ export function SearchCommand() {
             <div className="px-4 py-10 text-center text-sm text-muted">
               No tools match “{query}”. Try a broader word, or{" "}
               <Link
-                href="/tools"
+                href="/categories"
                 className="underline decoration-lime decoration-2 underline-offset-4"
                 onClick={() => setOpen(false)}
               >
-                browse all {TOOL_COUNT}
+                browse all categories
               </Link>
               .
             </div>
@@ -210,15 +210,16 @@ export function SearchButton({
     return (
       <button
         onClick={openSearch}
-        className="group flex w-full items-center gap-3 rounded-xl border border-ink/15 bg-card px-4 py-3.5 text-left shadow-sm hover:border-ink/35"
+        className="group flex w-full items-center gap-1.5 rounded-full border border-line bg-white p-1.5 text-left shadow-[0_18px_45px_-30px_rgba(28,24,19,0.5)] transition hover:border-brand/40"
       >
-        <Search className="h-5 w-5 text-muted" />
-        <span className="flex-1 text-sm text-muted">
-          Search {TOOL_COUNT} tools — resize, convert, calculate…
+        <Search className="ml-3.5 h-5 w-5 shrink-0 text-muted" />
+        <span className="h-11 min-w-0 flex-1 truncate px-1 py-3 text-sm text-muted/65">
+          Search for tools… (e.g. image compressor)
         </span>
-        <kbd className="hidden rounded-md border border-line bg-paper px-1.5 py-0.5 font-mono text-[10px] text-muted sm:block">
-          ⌘ K
-        </kbd>
+        <span className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-white transition group-hover:bg-brand-deep">
+          Search
+          <ArrowRight className="h-4 w-4" />
+        </span>
       </button>
     );
   }
@@ -266,7 +267,7 @@ export function ToolSearchInline({ tools }: { tools: Tool[] }) {
             results.map((tool) => (
               <Link
                 key={tool.slug}
-                href={`/tools/${tool.slug}`}
+                href={`/category/${tool.category}`}
                 className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-paper-2"
               >
                 <span className="text-muted">

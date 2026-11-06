@@ -1,4 +1,4 @@
-# Toolhaus
+# utils
 
 **584 browser-native tools across 29 categories.** No uploads, no accounts, no API keys.
 
@@ -32,13 +32,16 @@ bun run count   # print the tool/category count from the registry
 ```
 app/
   page.tsx                  landing page
-  tools/page.tsx            searchable directory
-  tools/[slug]/page.tsx     static tool page + workspace
+  categories/page.tsx       category index
   category/[slug]/page.tsx  category pages
   about/, privacy/          editorial pages
   sitemap.ts, robots.ts
 components/
   tool-workspace.tsx        switches a tool to its UI engine
+  studio/                   asset-first media studios
+    studio-shell.tsx        header, stage, action rail, inspector, output
+    action-rail.tsx         grouped actions for the loaded asset
+    studio-output.tsx       shared preview / download / keep-editing card
   workspace/*.tsx           text, image, pdf, audio, video, data, subtitle,
                             colour, calculator, generator, QR, mockup, special UIs
 lib/
@@ -59,6 +62,29 @@ lib/
 
 The registry maps each tool to a `ui` renderer and an `op` handler. Shared engines keep the site small and make adding tools a matter of adding a registry row plus, when needed, one operation.
 
+> **Current routing note:** the global `/tools` and `/studio` routes have been intentionally removed while those experiences are rebuilt as category-scoped pages on each category subdomain (for example `image.utils.sbs/tools` and `image.utils.sbs/studio`). The tool and studio engines remain in place for that work.
+
+## Studios
+
+Media tools are asset-first: one uploaded file stays on a stage and every action
+in the rail works on that same source. `components/studio/studio-shell.tsx`
+provides the shared frame (asset header, stage, grouped action rail, inspector,
+output card) and `lib/studio.ts` defines the shared output shape and the set of
+range-aware operations.
+
+The image/photo, video and PDF tools share that editor chrome: a full-page app
+frame in the utils palette with an asset toolbar, a grouped action rail, a
+large working canvas and a contextual inspector. The dedicated full-page editors
+are being rebuilt for category subdomains, for example `image.utils.sbs/studio`
+and `pdf.utils.sbs/studio`; category tool routes will render the same editor with
+an action preselected, so one upload can be cropped, graded, trimmed, rotated or
+converted without re-uploading. The PDF studio renders a page canvas with
+click-to-select thumbnails and page-level actions.
+
+Recorder, slideshow, collage, Base64-input and text-to-PDF tools still use their
+dedicated creation UI because they do not start from an existing single asset.
+The same shell is the intended home for audio and document editors next.
+
 ## Adding a tool
 
 1. Add a row in `lib/registry.ts` under the right category.
@@ -75,7 +101,7 @@ Files are read with browser APIs and are never uploaded. There is no upload endp
 - Audio exports WAV, not MP3.
 - Some browser APIs (BarcodeDetector, SpeechRecognition) are browser-dependent.
 - PDF rendering uses a worker copied from `pdfjs-dist` to `public/pdf.worker.min.mjs`.
-- The `https://toolhaus.example` domain is a placeholder for metadata/sitemap; replace it when deploying.
+- The production domain is `https://utils.sbs`; metadata, sitemap and robots default to it (override with `NEXT_PUBLIC_SITE_URL`).
 
 ## Verification
 

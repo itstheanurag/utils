@@ -1,4 +1,4 @@
-# Toolhaus — build plan
+# utils — build plan
 
 ## Goal
 
@@ -31,6 +31,17 @@ Editorial utility OS: warm bone background, near-black ink, acid-lime highlight,
 Image, Photo, Video, Audio, Subtitles, PDF, Documents, Text, Developer, Data, JSON, Color & Design, SEO, Social, Generators, Converters, Calculators, Finance, Health, Time & Date, Security, Writing, Web & CSS, Math, Encoding, Random, QR & Barcode, Mockups, Utilities.
 
 ## Engine architecture
+
+Two layers sit on top of the shared ops engines:
+
+1. **Studio shell** (`components/studio/`) — asset-first media editors with an
+   asset toolbar, grouped action rail, working canvas and contextual inspector.
+   Image, photo, video and PDF tools share it; each media type supplies its own
+   stage renderer and action list. Published as full-page routes under
+   `/studio/images`, `/studio/video` and `/studio/pdf`, and also rendered at the
+   matching media tool URLs.
+2. **Tool registry** — maps each URL to a `ui` + `op` pair and, for media, an
+   initial studio action.
 
 A declarative registry maps each tool to a `ui` + `op` pair. Shared engines execute operations:
 

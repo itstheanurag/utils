@@ -14,10 +14,10 @@ export default function NotFound() {
       </p>
       <div className="mt-8 flex gap-3">
         <Link
-          href="/tools"
+          href="/categories"
           className="rounded-full bg-ink px-5 py-3 text-xs font-medium text-paper"
         >
-          Browse all tools
+          Browse categories
         </Link>
         <Link
           href="/"

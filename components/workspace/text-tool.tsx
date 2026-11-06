@@ -10,10 +10,10 @@ import { downloadBlob, downloadText } from "@/lib/utils";
 
 const SAMPLE_PARAGRAPH = `A good tool should feel like a clear desk: everything you need is within reach, and nothing else is competing for attention.
 
-That is the idea behind Toolhaus. Instead of sending your files to a server, the work happens right here in your browser — fast, private and predictable. Open a tool, use it, and get back to the rest of your day.`;
+That is the idea behind utils. Instead of sending your files to a server, the work happens right here in your browser — fast, private and predictable. Open a tool, use it, and get back to the rest of your day.`;
 
 const SAMPLE_JSON = `{
-  "name": "toolhaus",
+  "name": "utils",
   "version": 1,
   "private": true,
   "tools": 584,
@@ -26,7 +26,7 @@ const SAMPLE_JSON = `{
 
 const SAMPLE_MARKDOWN = `# A quieter toolbox
 
-Good tools should get out of the way. **Toolhaus** is a collection of small utilities that run entirely in your browser.
+Good tools should get out of the way. **utils** is a collection of small utilities that run entirely in your browser.
 
 ## Why local-first?
 
@@ -195,14 +195,14 @@ export function TextTool({ tool }: { tool: Tool }) {
 
   useEffect(() => {
     if (tool.op !== "notepad") return;
-    const saved = localStorage.getItem("toolhaus:notepad");
+    const saved = localStorage.getItem("utils:notepad");
     if (saved) setInput(saved);
     setNotepadReady(true);
   }, [tool.op]);
 
   useEffect(() => {
     if (tool.op === "notepad" && notepadReady)
-      localStorage.setItem("toolhaus:notepad", input);
+      localStorage.setItem("utils:notepad", input);
   }, [input, tool.op, notepadReady]);
 
   const execute = useCallback(async () => {
@@ -351,7 +351,7 @@ export function TextTool({ tool }: { tool: Tool }) {
           <button
             onClick={() => {
               setInput("");
-              localStorage.removeItem("toolhaus:notepad");
+              localStorage.removeItem("utils:notepad");
             }}
             className="inline-flex items-center gap-1.5 text-[11px] text-muted hover:text-ink"
           >

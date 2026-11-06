@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { categories, categoryBySlug, toolsInCategory } from "@/lib/registry";
 import { CategoryIcon } from "@/components/icon";
 import { ToolCard } from "@/components/tool-card";
@@ -74,13 +74,7 @@ export default async function CategoryPage({
                 {category.description}
               </p>
             </div>
-            <Link
-              href={`/tools?category=${category.slug}`}
-              className="inline-flex w-fit items-center gap-2 rounded-full border border-ink/20 bg-card px-4 py-2.5 text-xs font-medium hover:border-ink/40"
-            >
-              Search within {category.name}{" "}
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
+
           </div>
         </div>
       </section>

@@ -13,7 +13,7 @@ import { categories, TOOL_COUNT } from "@/lib/registry";
 export const metadata: Metadata = {
   title: "Why local",
   description:
-    "How Toolhaus runs {TOOL_COUNT} tools entirely in your browser without uploading files or requiring an account.",
+    "How utils runs {TOOL_COUNT} tools entirely in your browser without uploading files or requiring an account.",
 };
 
 export default function AboutPage() {
@@ -24,7 +24,7 @@ export default function AboutPage() {
         Tools should be <span className="italic">private by default.</span>
       </h1>
       <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-muted">
-        Toolhaus is a working shelf of {TOOL_COUNT} utilities across{" "}
+        utils is a working shelf of {TOOL_COUNT} utilities across{" "}
         {categories.length} categories. Every one runs in your browser. That is
         not a marketing line — it is the architecture.
       </p>
@@ -124,10 +124,10 @@ export default function AboutPage() {
           Go find the tool you needed five minutes ago.
         </h2>
         <Link
-          href="/tools"
+          href="/categories"
           className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-xs font-medium text-paper"
         >
-          Browse all {TOOL_COUNT} tools{" "}
+          Browse {categories.length} categories{" "}
           <ArrowUpRight className="h-3.5 w-3.5 text-lime" />
         </Link>
       </div>
