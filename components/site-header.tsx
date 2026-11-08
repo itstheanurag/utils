@@ -9,7 +9,6 @@ import { SearchButton } from "./search";
 
 const links = [
   ["/categories", "Categories"],
-  ["/about", "About"],
 ];
 
 export function SiteHeader() {
@@ -71,7 +70,6 @@ export function SiteHeader() {
           <div className="flex flex-col gap-1">
             {[
               ["/categories", "Categories"],
-              ["/about", "About"],
               ["/privacy", "Privacy"],
             ].map(([href, label]) => (
               <Link

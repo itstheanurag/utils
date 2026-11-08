@@ -74,9 +74,6 @@ export function SiteFooter() {
               © {new Date().getFullYear()} utils.sbs. Built for the browser.
             </p>
             <div className="flex flex-wrap items-center gap-5">
-              <Link href="/about" className="transition hover:text-ink">
-                About
-              </Link>
               <Link href="/privacy" className="transition hover:text-ink">
                 Privacy
               </Link>
