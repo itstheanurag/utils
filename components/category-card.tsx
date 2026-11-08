@@ -16,7 +16,7 @@ export function CategoryCard({
     <Link
       href={`/category/${category.slug}`}
       aria-label={`${category.name}, ${count} tools`}
-      className="group relative flex flex-col rounded-[1.35rem] border border-ink/[0.035] p-5 transition duration-200 hover:-translate-y-1 hover:shadow-[0_22px_45px_-28px_rgba(56,30,120,0.4)]"
+      className="depth-card depth-card-hover group relative flex flex-col rounded-[1.35rem] border border-ink/[0.035] p-5 transition duration-200 hover:-translate-y-1"
       style={{ backgroundColor: theme.card }}
     >
       <span

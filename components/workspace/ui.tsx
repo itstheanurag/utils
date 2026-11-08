@@ -186,7 +186,7 @@ export function FileDrop({
           addFiles(event.dataTransfer.files);
         }}
         className={cn(
-          "relative flex flex-col items-center justify-center rounded-xl border border-dashed text-center transition",
+          "depth-inset relative flex flex-col items-center justify-center rounded-xl border border-dashed text-center transition",
           compact ? "px-4 py-5" : "px-5 py-10",
           dragging
             ? "border-ink bg-lime/20"
@@ -278,7 +278,7 @@ export function CopyButton({
           setTimeout(() => setCopied(false), 1600);
         }
       }}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-[11px] font-medium transition hover:border-ink/30 disabled:opacity-50"
+      className="depth-raised inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-[11px] font-medium transition hover:border-ink/30 disabled:opacity-50"
       disabled={!text}
     >
       {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
@@ -300,7 +300,7 @@ export function DownloadTextButton({
     <button
       onClick={() => downloadText(text, filename, mime)}
       disabled={!text}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-[11px] font-medium transition hover:border-ink/30 disabled:opacity-50"
+      className="depth-raised inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-[11px] font-medium transition hover:border-ink/30 disabled:opacity-50"
     >
       <Download className="h-3 w-3" /> Download
     </button>
@@ -330,7 +330,7 @@ export function OutputPanel({
 }) {
   const [tab, setTab] = useState<"text" | "preview">("text");
   return (
-    <div className="overflow-hidden rounded-xl border border-ink/10 bg-card">
+    <div className="depth-card overflow-hidden rounded-xl border border-ink/10 bg-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper/60 px-3 py-2">
         <div className="flex items-center gap-2">
           <span className="mono-label text-muted">{label}</span>
@@ -373,7 +373,7 @@ export function OutputPanel({
           rows={rows}
           placeholder={placeholder}
           spellCheck={false}
-          className="tool-output block w-full resize-y bg-card px-4 py-3 font-mono text-[12px] leading-relaxed text-ink/85 outline-none placeholder:font-sans placeholder:text-muted/50"
+          className="tool-output depth-inset block w-full resize-y bg-card px-4 py-3 font-mono text-[12px] leading-relaxed text-ink/85 outline-none placeholder:font-sans placeholder:text-muted/50"
         />
       )}
     </div>
@@ -430,7 +430,7 @@ export function RunButton({
       type="button"
       onClick={onClick}
       disabled={loading || disabled}
-      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-medium text-paper transition hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-50"
+      className="depth-ink inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-medium text-paper hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-50"
     >
       {loading && <Loader2 className="h-4 w-4 animate-spin" />}
       {children}
@@ -452,7 +452,7 @@ export function ToolPanel({
   return (
     <section
       className={cn(
-        "rounded-2xl border border-ink/10 bg-card p-4 sm:p-5",
+        "depth-card rounded-2xl border border-ink/10 bg-card p-4 sm:p-5",
         className,
       )}
     >

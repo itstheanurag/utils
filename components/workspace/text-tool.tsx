@@ -329,7 +329,7 @@ export function TextTool({ tool }: { tool: Tool }) {
             ? "Paste the text you want to change…"
             : "Paste or type your text here…"
         }
-        className="tool-output w-full resize-y rounded-xl border border-ink/15 bg-card px-4 py-3 font-mono text-[12px] leading-relaxed outline-none transition placeholder:font-sans placeholder:text-muted/50 focus:border-ink/40"
+        className="tool-output depth-inset w-full resize-y rounded-xl border border-ink/15 bg-card px-4 py-3 font-mono text-[12px] leading-relaxed outline-none transition placeholder:font-sans placeholder:text-muted/50 focus:border-ink/40"
       />
       <div className="flex items-center justify-between font-mono text-[10px] text-muted">
         <span>

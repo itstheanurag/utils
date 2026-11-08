@@ -15,7 +15,7 @@ export function ToolCard({
 }) {
   const category = categoryBySlug.get(tool.category);
   const className = cn(
-    "relative flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-card",
+    "depth-card relative flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-card",
     compact ? "p-4" : "p-5",
     href && "card-lift group",
   );
