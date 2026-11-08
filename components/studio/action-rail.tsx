@@ -51,15 +51,15 @@ export function ActionRail({
   return (
     <nav
       aria-label="Studio actions"
-      className="min-w-0 rounded-2xl border border-ink/10 bg-card p-1.5 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:self-start xl:overflow-y-auto"
+      className="depth-card min-w-0 rounded-2xl border border-ink/10 bg-card p-1.5 @7xl:sticky @7xl:top-4 @7xl:max-h-[calc(100vh-2rem)] @7xl:self-start @7xl:overflow-y-auto"
     >
-      <div className="flex min-w-0 gap-2 overflow-x-auto pb-1 xl:flex-col xl:overflow-visible xl:pb-0">
+      <div className="flex min-w-0 gap-2 overflow-x-auto pb-1 @7xl:flex-col @7xl:overflow-visible @7xl:pb-0">
         {groups.map(([group, items]) => (
-          <div key={group} className="flex shrink-0 gap-1 xl:flex-col xl:shrink">
-            <p className="mono-label hidden px-2 pb-1 pt-2 text-muted/70 xl:block">
+          <div key={group} className="flex shrink-0 gap-1 @7xl:flex-col @7xl:shrink">
+            <p className="mono-label hidden px-2 pb-1 pt-2 text-muted/70 @7xl:block">
               {group}
             </p>
-            <div className="flex gap-1 xl:flex-col">
+            <div className="flex gap-1 @7xl:flex-col">
               {items.map((action) => {
                 const Icon = action.icon;
                 const isActive = action.id === active;
@@ -72,9 +72,9 @@ export function ActionRail({
                     onClick={() => onSelect(action.id)}
                     aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "group flex shrink-0 items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[11px] font-medium transition xl:w-full",
+                      "group flex shrink-0 items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[11px] font-medium transition @7xl:w-full",
                       isActive
-                        ? "bg-ink text-paper shadow-[0_8px_20px_-14px_rgba(20,21,15,0.7)]"
+                        ? "depth-ink bg-ink text-paper"
                         : "text-muted hover:bg-paper-2 hover:text-ink",
                       action.disabled && "cursor-not-allowed opacity-40",
                     )}
@@ -85,7 +85,7 @@ export function ActionRail({
                         isActive ? "text-lime" : "text-muted/80",
                       )}
                     />
-                    <span className="whitespace-nowrap xl:whitespace-normal">
+                    <span className="whitespace-nowrap @7xl:whitespace-normal">
                       {action.label}
                     </span>
                   </button>

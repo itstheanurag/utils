@@ -4,14 +4,45 @@ import { ArrowUpRight } from "lucide-react";
 import { categories, toolsInCategory, TOOL_COUNT } from "@/lib/registry";
 import { CategoryCard } from "@/components/category-card";
 
+const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
+
 export const metadata: Metadata = {
   title: "All categories",
   description: `Explore ${categories.length} tool categories on utils — image, PDF, video, audio, data, SEO, design and more.`,
+  alternates: { canonical: "/categories" },
+  openGraph: {
+    type: "website",
+    title: "All tool categories · utils.sbs",
+    description: `${TOOL_COUNT} browser tools across ${categories.length} practical categories.`,
+    url: `${BASE}/categories`,
+  },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "All tool categories",
+  url: `${BASE}/categories`,
+  mainEntity: {
+    "@type": "ItemList",
+    numberOfItems: categories.length,
+    itemListElement: categories.map((category, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: category.name,
+      description: category.description,
+      url: `${BASE}/category/${category.slug}`,
+    })),
+  },
 };
 
 export default function CategoriesPage() {
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <div className="max-w-3xl">
         <p className="mono-label text-muted">
           Atlas / {categories.length} categories

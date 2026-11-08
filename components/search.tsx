@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CategoryIcon } from "./icon";
 import { ArrowRight, ArrowUpRight, Search, X } from "lucide-react";
@@ -23,6 +24,7 @@ const QUICK = [
 ];
 
 export function SearchCommand() {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -73,7 +75,8 @@ export function SearchCommand() {
       setActive((index) => Math.max(index - 1, 0));
     }
     if (event.key === "Enter" && results[active]) {
-      window.location.href = `/category/${results[active].category}`;
+      setOpen(false);
+      router.push(`/tools/${results[active].slug}`);
     }
   };
 
@@ -130,7 +133,7 @@ export function SearchCommand() {
             results.map((tool, index) => (
               <Link
                 key={tool.slug}
-                href={`/category/${tool.category}`}
+                href={`/tools/${tool.slug}`}
                 onClick={() => setOpen(false)}
                 onMouseEnter={() => setActive(index)}
                 className={cn(
@@ -203,20 +206,31 @@ export function openSearch() {
 
 export function SearchButton({
   variant = "header",
+  square = false,
 }: {
   variant?: "header" | "hero";
+  /** Dashed, softly rounded variant used in the workbench. */
+  square?: boolean;
 }) {
   if (variant === "hero") {
     return (
       <button
         onClick={openSearch}
-        className="group flex w-full items-center gap-1.5 rounded-full border border-line bg-white p-1.5 text-left shadow-[0_18px_45px_-30px_rgba(28,24,19,0.5)] transition hover:border-brand/40"
+        className={`depth-raised group flex w-full items-center gap-1.5 border bg-white p-1.5 text-left transition hover:border-brand/40 ${
+          square
+            ? "rounded-xl border-dashed border-ink/25"
+            : "rounded-full border-line shadow-[0_18px_45px_-30px_rgba(28,24,19,0.5)]"
+        }`}
       >
         <Search className="ml-3.5 h-5 w-5 shrink-0 text-muted" />
         <span className="h-11 min-w-0 flex-1 truncate px-1 py-3 text-sm text-muted/65">
           Search for tools… (e.g. image compressor)
         </span>
-        <span className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-white transition group-hover:bg-brand-deep">
+        <span
+          className={`depth-brand flex h-11 shrink-0 items-center gap-2 bg-brand px-5 text-sm font-semibold text-white transition group-hover:bg-brand-deep ${
+            square ? "rounded-lg" : "rounded-full"
+          }`}
+        >
           Search
           <ArrowRight className="h-4 w-4" />
         </span>
@@ -226,12 +240,20 @@ export function SearchButton({
   return (
     <button
       onClick={openSearch}
-      className="flex items-center gap-2 rounded-full border border-ink/15 bg-card px-3 py-1.5 text-xs text-muted transition hover:border-ink/35 hover:text-ink"
+      className={`depth-raised flex items-center gap-2 border bg-card px-3 py-1.5 text-xs text-muted transition hover:border-ink/35 hover:text-ink ${
+        square
+          ? "rounded-lg border-dashed border-ink/25"
+          : "rounded-full border-ink/15"
+      }`}
       aria-label="Search tools"
     >
       <Search className="h-3.5 w-3.5" />
       <span className="hidden sm:inline">Search tools</span>
-      <kbd className="hidden rounded border border-line bg-paper px-1 font-mono text-[10px] md:inline">
+      <kbd
+        className={`hidden border border-line bg-paper px-1 font-mono text-[10px] md:inline ${
+          square ? "rounded-sm border-dashed" : "rounded"
+        }`}
+      >
         ⌘K
       </kbd>
     </button>
@@ -267,7 +289,7 @@ export function ToolSearchInline({ tools }: { tools: Tool[] }) {
             results.map((tool) => (
               <Link
                 key={tool.slug}
-                href={`/category/${tool.category}`}
+                href={`/tools/${tool.slug}`}
                 className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-paper-2"
               >
                 <span className="text-muted">

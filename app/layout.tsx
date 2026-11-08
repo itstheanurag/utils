@@ -9,6 +9,30 @@ import { SearchCommand } from "@/components/search";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
 
+const siteJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}#website`,
+      name: "utils.sbs",
+      url: siteUrl,
+      description:
+        "Free browser-based tools for images, PDFs, video, audio, text, data, SEO, design and everyday calculations.",
+      inLanguage: "en",
+      isAccessibleForFree: true,
+    },
+    {
+      "@type": "Organization",
+      "@id": `${siteUrl}#organization`,
+      name: "utils.sbs",
+      url: siteUrl,
+      description:
+        "A catalogue of local-first browser utilities with no uploads, no accounts and no install.",
+    },
+  ],
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -51,6 +75,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
+        />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"

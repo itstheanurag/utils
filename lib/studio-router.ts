@@ -15,11 +15,15 @@ const IMAGE_LEGACY_OPS = new Set(["color-picker", "from-base64", "collage"]);
 const VIDEO_LEGACY_OPS = new Set(["record", "screen-record", "slideshow"]);
 const PDF_LEGACY_OPS = new Set(["images-to-pdf", "text-to-pdf", "from-base64"]);
 
-export function studioKindForTool(tool: Tool): StudioKind | null {
-  if (tool.category === "image" || tool.category === "photo") return "images";
-  if (tool.category === "video") return "video";
-  if (tool.category === "pdf") return "pdf";
+export function studioKindForCategory(slug: string): StudioKind | null {
+  if (slug === "image" || slug === "photo") return "images";
+  if (slug === "video") return "video";
+  if (slug === "pdf") return "pdf";
   return null;
+}
+
+export function studioKindForTool(tool: Tool): StudioKind | null {
+  return studioKindForCategory(tool.category);
 }
 
 export function usesStudio(tool: Tool): boolean {

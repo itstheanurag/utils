@@ -14,8 +14,12 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       ? toolBySlug.get(segments[2])
       : undefined;
   const studio = pathname.startsWith("/studio") || Boolean(tool && usesStudio(tool));
+  const workbench =
+    pathname === "/" ||
+    pathname.startsWith("/category/") ||
+    pathname.startsWith("/tools/");
 
-  if (studio) return <>{children}</>;
+  if (studio || workbench) return <>{children}</>;
 
   return (
     <>

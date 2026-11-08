@@ -28,6 +28,19 @@ const IMAGE_LEGACY_OPS = new Set(["color-picker", "from-base64", "collage"]);
 // PDF, so they keep the dedicated input UI.
 const PDF_LEGACY_OPS = new Set(["images-to-pdf", "text-to-pdf", "from-base64"]);
 
+export function SingleToolWorkspace({ tool }: { tool: Tool }) {
+  switch (tool.ui) {
+    case "image":
+      return <ImageTool tool={tool} />;
+    case "pdf":
+      return <PdfTool tool={tool} />;
+    case "video":
+      return <VideoTool tool={tool} />;
+    default:
+      return <ToolWorkspace tool={tool} />;
+  }
+}
+
 export function ToolWorkspace({ tool }: { tool: Tool }) {
   switch (tool.ui) {
     case "text": return <TextTool tool={tool} />;

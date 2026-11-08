@@ -1,0 +1,292 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, ArrowUpRight, ShieldCheck, Sparkles } from "lucide-react";
+import { CategoryIcon } from "@/components/icon";
+import {
+  categories,
+  categoryBySlug,
+  toolsInCategory,
+} from "@/lib/registry";
+import { categoryTheme } from "@/lib/category-theme";
+import { studioKindForCategory } from "@/lib/studio-router";
+
+type Params = { slug: string };
+
+const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
+
+export function generateStaticParams() {
+  return categories.map((category) => ({ slug: category.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<Params>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const category = categoryBySlug.get(slug);
+  if (!category) return {};
+  const count = toolsInCategory(slug).length;
+  const title = `${category.name} tools — ${count} free browser tools`;
+  const description = `${category.description} ${count} free ${category.name.toLowerCase()} tools that run entirely in your browser. No uploads, no account, no install.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/category/${slug}` },
+    openGraph: {
+      type: "website",
+      title,
+      description,
+      url: `${BASE}/category/${slug}`,
+    },
+    twitter: { card: "summary", title, description },
+  };
+}
+
+export default async function CategoryPage({
+  params,
+}: {
+  params: Promise<Params>;
+}) {
+  const { slug } = await params;
+  const category = categoryBySlug.get(slug);
+  if (!category) notFound();
+
+  const items = toolsInCategory(slug);
+  const theme = categoryTheme(slug);
+  const studioKind = studioKindForCategory(slug);
+  const others = categories.filter((item) => item.slug !== slug).slice(0, 6);
+  const reviewed = new Date().toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: `${category.name} tools`,
+    description: category.description,
+    url: `${BASE}/category/${slug}`,
+    isPartOf: { "@type": "WebSite", name: "utils.sbs", url: BASE },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: items.length,
+      itemListElement: items.map((tool, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: tool.name,
+        description: tool.description,
+        url: `${BASE}/tools/${tool.slug}`,
+      })),
+    },
+    breadcrumb: {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: BASE },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Categories",
+          item: `${BASE}/categories`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: category.name,
+          item: `${BASE}/category/${slug}`,
+        },
+      ],
+    },
+  };
+
+  return (
+    <article className="fade-up">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      <header className="relative overflow-hidden border-b border-dashed border-ink/20">
+        <div
+          className="absolute -right-20 -top-24 h-64 w-64 rounded-full opacity-30 blur-[70px]"
+          style={{ background: category.accent }}
+          aria-hidden="true"
+        />
+        <div className="relative px-5 py-8 sm:px-8 lg:px-10">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-2 text-[11px] text-muted"
+          >
+            <Link href="/" className="hover:text-ink">
+              Home
+            </Link>
+            <span className="text-muted/30">/</span>
+            <Link href="/categories" className="hover:text-ink">
+              Categories
+            </Link>
+            <span className="text-muted/30">/</span>
+            <span className="text-ink">{category.name}</span>
+          </nav>
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-ink/15"
+                style={{ background: category.accent }}
+              >
+                <CategoryIcon name={category.icon} className="h-5 w-5" />
+              </span>
+              <h1 className="serif text-5xl leading-[0.9] tracking-[-0.04em] sm:text-6xl">
+                {category.name}
+              </h1>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="depth-raised inline-flex items-center gap-1.5 rounded-lg border border-dashed border-ink/25 bg-white px-2.5 py-1.5 text-[10.5px] text-muted">
+                <ShieldCheck className="h-3 w-3 text-brand" />
+                Runs on-device
+              </span>
+              {studioKind && (
+                <Link
+                  href={`/studio/${studioKind}`}
+                  className="depth-ink inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-[10.5px] font-medium text-paper hover:bg-ink-soft"
+                >
+                  <Sparkles className="h-3 w-3 text-lime" />
+                  Open studio
+                </Link>
+              )}
+            </div>
+          </div>
+
+          <p className="mt-4 max-w-2xl text-[14px] leading-relaxed text-muted">
+            {category.description}
+          </p>
+          <p className="mt-3 max-w-2xl text-[12px] leading-relaxed text-muted/80">
+            {items.length} free {category.name.toLowerCase()} tools. Every tool
+            runs in your browser, works without an account, and processes files
+            locally whenever the browser allows it.
+          </p>
+          <p className="mt-3 text-[10.5px] text-muted/70">
+            By the utils.sbs team · Reviewed {reviewed}
+          </p>
+        </div>
+      </header>
+
+      <section
+        aria-labelledby="tools-heading"
+        className="px-5 py-6 sm:px-8 lg:px-10"
+      >
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <div>
+            <p className="mono-label text-brand">The shelf</p>
+            <h2
+              id="tools-heading"
+              className="serif mt-1 text-3xl leading-none tracking-[-0.03em]"
+            >
+              All {category.name.toLowerCase()} tools
+            </h2>
+          </div>
+          <p className="text-[11px] text-muted">
+            {items.length} tools · updated for {new Date().getFullYear()}
+          </p>
+        </div>
+
+        <ul className="mt-4 grid list-none gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+          {items.map((tool) => (
+            <li key={tool.slug}>
+              <Link
+                href={`/tools/${tool.slug}`}
+                className="depth-card depth-card-hover group flex h-full flex-col rounded-xl border border-dashed border-ink/20 bg-white p-3.5 text-left transition-colors hover:border-ink/45 hover:bg-paper-2/30"
+              >
+                <span className="flex w-full items-start justify-between gap-2">
+                  <span
+                    className="flex h-8 w-8 items-center justify-center rounded-lg"
+                    style={{ background: theme.card }}
+                  >
+                    <CategoryIcon
+                      name={category.icon}
+                      className="h-4 w-4 text-ink"
+                    />
+                  </span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-muted/40 transition group-hover:text-ink" />
+                </span>
+                <span className="mt-3 flex items-baseline gap-2">
+                  <span className="text-[13px] font-medium">{tool.name}</span>
+                  {tool.badge && (
+                    <span className="rounded-full bg-paper-2 px-1.5 py-px font-mono text-[8px] uppercase tracking-[0.1em] text-muted">
+                      {tool.badge}
+                    </span>
+                  )}
+                </span>
+                <span className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted">
+                  {tool.description}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section
+        aria-labelledby="about-heading"
+        className="border-t border-dashed border-ink/20 px-5 py-8 sm:px-8 lg:px-10"
+      >
+        <div className="max-w-3xl">
+          <p className="mono-label text-brand">How this shelf works</p>
+          <h2
+            id="about-heading"
+            className="serif mt-2 text-3xl leading-none tracking-[-0.03em]"
+          >
+            About {category.name.toLowerCase()} tools
+          </h2>
+          <div className="mt-4 space-y-3 text-[13px] leading-relaxed text-muted">
+            <p>
+              {category.name} tools handle the small, repeatable jobs that show
+              up between real work: {category.tagline.toLowerCase()}. They are
+              built as focused utilities, so each page does one job without
+              asking you to create an account or install software.
+            </p>
+            <p>
+              Open a tool, add your input, adjust the settings, and download the
+              result. Processing happens in the browser using the platform APIs
+              available for that file type. Files are not uploaded to a server,
+              so the tool keeps working offline once the page has loaded.
+            </p>
+            <p>
+              Looking for something else? Browse the full{" "}
+              <Link
+                href="/categories"
+                className="font-medium text-ink underline decoration-line underline-offset-2 hover:decoration-ink"
+              >
+                category index
+              </Link>{" "}
+              or search the catalogue from the{" "}
+              <Link
+                href="/"
+                className="font-medium text-ink underline decoration-line underline-offset-2 hover:decoration-ink"
+              >
+                homepage
+              </Link>
+              .
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-8 border-t border-dashed border-ink/15 pt-6">
+          <h2 className="serif text-2xl tracking-[-0.03em]">Keep wandering</h2>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {others.map((other) => (
+              <Link
+                key={other.slug}
+                href={`/category/${other.slug}`}
+                className="depth-raised rounded-full border border-line bg-card px-3 py-2 text-xs text-muted transition hover:border-ink/30 hover:text-ink"
+              >
+                {other.name}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+    </article>
+  );
+}

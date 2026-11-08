@@ -1,0 +1,431 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Clock3,
+  ShieldCheck,
+  Sparkles,
+  Wand2,
+} from "lucide-react";
+import { CategoryIcon } from "@/components/icon";
+import { SingleToolWorkspace } from "@/components/tool-workspace";
+import {
+  categoryBySlug,
+  toolBySlug,
+  tools,
+  TOOL_COUNT,
+} from "@/lib/registry";
+import { categoryTheme } from "@/lib/category-theme";
+import { studioKindForCategory } from "@/lib/studio-router";
+import {
+  buildToolContent,
+  relatedToolLinks,
+} from "@/lib/tool-content";
+
+type Params = { slug: string };
+
+const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
+
+export function generateStaticParams() {
+  return tools.map((tool) => ({ slug: tool.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<Params>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const tool = toolBySlug.get(slug);
+  if (!tool) return {};
+  const category = categoryBySlug.get(tool.category);
+  const categoryName = category?.name ?? "Browser";
+  const title = `${tool.name} — free online ${categoryName.toLowerCase()} tool`;
+  const description = `${tool.description} Free, no sign-up, and processed in your browser.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/tools/${slug}` },
+    openGraph: {
+      type: "website",
+      title,
+      description,
+      url: `${BASE}/tools/${slug}`,
+    },
+    twitter: { card: "summary", title, description },
+    robots: { index: true, follow: true },
+  };
+}
+
+export default async function ToolPage({
+  params,
+}: {
+  params: Promise<Params>;
+}) {
+  const { slug } = await params;
+  const tool = toolBySlug.get(slug);
+  if (!tool) notFound();
+
+  const category = categoryBySlug.get(tool.category);
+  if (!category) notFound();
+
+  const content = buildToolContent(tool);
+  const related = relatedToolLinks(tool, 6);
+  const theme = categoryTheme(tool.category);
+  const studioKind = studioKindForCategory(tool.category);
+  const reviewed = new Date().toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
+  const toolUrl = `${BASE}/tools/${tool.slug}`;
+  const categoryUrl = `${BASE}/category/${tool.category}`;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": `${toolUrl}#app`,
+        name: tool.name,
+        description: tool.description,
+        url: toolUrl,
+        applicationCategory: "UtilitiesApplication",
+        operatingSystem: "Any modern web browser",
+        browserRequirements: "Requires JavaScript",
+        isAccessibleForFree: true,
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+        },
+        featureList: [
+          "Runs in the browser",
+          "No sign-up required",
+          "No file uploads",
+          content.formula ? "Shows the calculation used" : "Instant local result",
+        ],
+        isPartOf: { "@type": "WebSite", name: "utils.sbs", url: BASE },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${toolUrl}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: BASE },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: category.name,
+            item: categoryUrl,
+          },
+          { "@type": "ListItem", position: 3, name: tool.name, item: toolUrl },
+        ],
+      },
+      {
+        "@type": "HowTo",
+        "@id": `${toolUrl}#howto`,
+        name: `How to use ${tool.name}`,
+        description: content.what,
+        totalTime: "PT1M",
+        step: content.steps.map((step, index) => ({
+          "@type": "HowToStep",
+          position: index + 1,
+          text: step,
+        })),
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${toolUrl}#faq`,
+        mainEntity: content.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })),
+      },
+    ],
+  };
+
+  return (
+    <article className="fade-up">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      <header className="relative overflow-hidden border-b border-dashed border-ink/20 px-5 py-6 sm:px-8 lg:px-10">
+        <div className="relative">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted"
+          >
+            <Link href="/" className="hover:text-ink">
+              Home
+            </Link>
+            <span className="text-muted/30">/</span>
+            <Link
+              href={`/category/${tool.category}`}
+              className="hover:text-ink"
+            >
+              {category.name}
+            </Link>
+            <span className="text-muted/30">/</span>
+            <span className="truncate text-ink">{tool.name}</span>
+          </nav>
+
+          <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="mono-label text-brand">{category.name} tool</p>
+              <h1 className="serif mt-2 text-4xl leading-[0.95] tracking-[-0.03em] sm:text-5xl">
+                {tool.name}
+              </h1>
+              <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-muted">
+                {tool.description}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-[10.5px] text-muted">
+                <span className="depth-raised inline-flex items-center gap-1.5 rounded-lg border border-dashed border-ink/25 bg-white px-2.5 py-1.5">
+                  <ShieldCheck className="h-3 w-3 text-brand" />
+                  Runs on-device
+                </span>
+                <span className="depth-raised inline-flex items-center gap-1.5 rounded-lg border border-dashed border-ink/25 bg-white px-2.5 py-1.5">
+                  <Clock3 className="h-3 w-3 text-brand" />
+                  No sign-up
+                </span>
+                <span className="depth-raised inline-flex items-center gap-1.5 rounded-lg border border-dashed border-ink/25 bg-white px-2.5 py-1.5">
+                  Free
+                </span>
+              </div>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              {studioKind && (
+                <Link
+                  href={`/studio/${studioKind}`}
+                  className="depth-ink inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-2 text-[11px] font-medium text-paper hover:bg-ink-soft"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-lime" />
+                  Open studio
+                </Link>
+              )}
+              <Link
+                href={`/category/${tool.category}`}
+                className="depth-raised inline-flex items-center gap-1.5 rounded-full border border-dashed border-ink/25 bg-white px-3 py-2 text-[11px] font-medium text-muted transition hover:border-ink/40 hover:text-ink"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                All {category.name.toLowerCase()} tools
+              </Link>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section
+        aria-labelledby="workspace-heading"
+        className="px-5 py-6 sm:px-8 lg:px-10"
+      >
+        <h2 id="workspace-heading" className="sr-only">
+          {tool.name} workspace
+        </h2>
+        <div className="depth-card overflow-hidden rounded-2xl border border-ink/10 bg-card">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-ink/15 bg-paper/60 px-4 py-3">
+            <div className="flex items-center gap-2.5">
+              <span className="depth-raised flex h-7 w-7 items-center justify-center rounded-lg bg-lime text-ink">
+                <Wand2 className="h-3.5 w-3.5" />
+              </span>
+              <div>
+                <p className="mono-label text-[9px] text-muted/60">
+                  Workspace
+                </p>
+                <p className="text-[12px] font-medium">{tool.name}</p>
+              </div>
+            </div>
+            <span className="depth-raised inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1 text-[10px] text-muted">
+              <span className="h-1.5 w-1.5 rounded-full bg-lime-deep" />
+              Runs locally
+            </span>
+          </div>
+          <div className="bg-paper-2/30 p-3 sm:p-4">
+            <SingleToolWorkspace key={tool.slug} tool={tool} />
+          </div>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="about-heading"
+        className="border-t border-dashed border-ink/20 px-5 py-8 sm:px-8 lg:px-10"
+      >
+        <div className="max-w-3xl">
+          <p className="mono-label text-brand">The guide</p>
+          <p className="mt-3 text-[10.5px] text-muted/70">
+            By the utils.sbs team · Reviewed {reviewed}
+          </p>
+          <h2
+            id="about-heading"
+            className="serif mt-2 text-3xl leading-none tracking-[-0.03em]"
+          >
+            What is {tool.name}?
+          </h2>
+          <p className="mt-4 text-[13.5px] leading-relaxed text-muted">
+            {content.what}
+          </p>
+
+          <h2 className="serif mt-9 text-3xl leading-none tracking-[-0.03em]">
+            How {tool.name} works
+          </h2>
+          <p className="mt-4 text-[13.5px] leading-relaxed text-muted">
+            {content.how}
+          </p>
+
+          <h2 className="serif mt-9 text-3xl leading-none tracking-[-0.03em]">
+            How to use {tool.name}
+          </h2>
+          <ol className="mt-4 space-y-3">
+            {content.steps.map((step, index) => (
+              <li key={step} className="flex gap-3 text-[13px] leading-relaxed text-muted">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ink font-mono text-[9px] text-paper">
+                  {index + 1}
+                </span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+
+          {content.inputs.length > 0 && (
+            <>
+              <h2 className="serif mt-9 text-3xl leading-none tracking-[-0.03em]">
+                Inputs and options
+              </h2>
+              <dl className="mt-4 grid gap-2 sm:grid-cols-2">
+                {content.inputs.map((input) => (
+                  <div
+                    key={input.label}
+                    className="border border-dashed border-ink/20 bg-white p-3"
+                  >
+                    <dt className="text-[12px] font-medium">{input.label}</dt>
+                    <dd className="mt-1 text-[11px] leading-relaxed text-muted">
+                      {input.help}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          )}
+
+          {content.formula && (
+            <>
+              <h2 className="serif mt-9 text-3xl leading-none tracking-[-0.03em]">
+                How the calculation works
+              </h2>
+              <p className="depth-inset mt-4 rounded-xl border border-dashed border-ink/20 bg-white p-4 font-mono text-[12px] leading-relaxed text-ink/80">
+                {content.formula}
+              </p>
+              <p className="mt-3 text-[12px] leading-relaxed text-muted">
+                The result is calculated from the values you enter and displayed
+                immediately. It is a reference calculation, not financial,
+                medical or legal advice.
+              </p>
+            </>
+          )}
+
+          <h2 className="serif mt-9 text-3xl leading-none tracking-[-0.03em]">
+            Privacy and accuracy
+          </h2>
+          <p className="mt-4 text-[13.5px] leading-relaxed text-muted">
+            {tool.name} processes its input in the browser whenever the platform
+            API allows it. Files and values are not uploaded to a server for
+            processing, and the tool does not require an account. For
+            calculations, use the result as a reference and verify important
+            decisions against the source formula or a qualified professional.
+          </p>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="faq-heading"
+        className="border-t border-dashed border-ink/20 px-5 py-8 sm:px-8 lg:px-10"
+      >
+        <div className="max-w-3xl">
+          <p className="mono-label text-brand">FAQ</p>
+          <h2
+            id="faq-heading"
+            className="serif mt-2 text-3xl leading-none tracking-[-0.03em]"
+          >
+            {tool.name} questions
+          </h2>
+          <div className="mt-4 divide-y divide-dashed divide-ink/15 border-y border-dashed border-ink/15">
+            {content.faqs.map((faq) => (
+              <div key={faq.question} className="py-4">
+                <h3 className="text-[13px] font-medium">{faq.question}</h3>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">
+                  {faq.answer}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-dashed border-ink/20 px-5 py-8 sm:px-8 lg:px-10">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <p className="mono-label text-brand">Keep going</p>
+            <h2 className="serif mt-1 text-3xl leading-none tracking-[-0.03em]">
+              Related {category.name.toLowerCase()} tools
+            </h2>
+          </div>
+          <Link
+            href={`/category/${tool.category}`}
+            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink hover:text-brand"
+          >
+            All {category.name.toLowerCase()} tools
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <ul className="mt-4 grid list-none gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+          {related.map((item) => (
+            <li key={item.slug}>
+              <Link
+                href={`/tools/${item.slug}`}
+                className="depth-card depth-card-hover group flex h-full flex-col rounded-xl border border-dashed border-ink/20 bg-white p-3.5 transition-colors hover:border-ink/45 hover:bg-paper-2/30"
+              >
+                <span className="flex items-start justify-between gap-2">
+                  <span
+                    className="flex h-8 w-8 items-center justify-center rounded-lg"
+                    style={{ background: theme.card }}
+                  >
+                    <CategoryIcon
+                      name={category.icon}
+                      className="h-4 w-4 text-ink"
+                    />
+                  </span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-muted/40 transition group-hover:text-ink" />
+                </span>
+                <span className="mt-3 text-[13px] font-medium">
+                  {item.name}
+                </span>
+                <span className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted">
+                  {item.description}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <p className="mt-8 text-[11px] text-muted">
+          {tool.name} is one of {TOOL_COUNT} browser tools on utils.sbs. Browse
+          the full{" "}
+          <Link
+            href="/categories"
+            className="underline decoration-line underline-offset-2 hover:decoration-ink"
+          >
+            category index
+          </Link>{" "}
+          to find another job to finish.
+        </p>
+      </section>
+    </article>
+  );
+}

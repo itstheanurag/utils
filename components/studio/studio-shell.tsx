@@ -34,7 +34,7 @@ export function StudioShell({
   return (
     <div
       className={cn(
-        "relative flex flex-col overflow-hidden bg-paper text-ink",
+        "@container relative flex flex-col overflow-hidden bg-paper text-ink",
         isPage
           ? "min-h-[calc(100vh-3.5rem)]"
           : "rounded-2xl border border-ink/10 shadow-[0_28px_80px_-48px_rgba(20,21,15,0.4)]",
@@ -99,14 +99,14 @@ export function StudioShell({
           "studio-canvas grid gap-2 p-2 sm:p-3",
           isPage && "flex-1",
           isPage && "min-h-0 lg:min-h-[calc(100vh-8.5rem)]",
-          "lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.42fr)] xl:grid-cols-[184px_minmax(0,1fr)_minmax(300px,0.4fr)]",
+          "@5xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.42fr)] @7xl:grid-cols-[184px_minmax(0,1fr)_minmax(300px,0.4fr)]",
         )}
-      >        <div className="order-1 min-w-0 lg:col-span-2 lg:row-start-1 xl:col-span-1 xl:col-start-1 xl:row-start-1">
+      >        <div className="order-1 min-w-0 @5xl:col-span-2 @5xl:row-start-1 @7xl:col-span-1 @7xl:col-start-1 @7xl:row-start-1">
           {rail}
         </div>
         <div
           className={cn(
-            "order-2 min-w-0 space-y-3 lg:col-start-1 lg:row-start-2 xl:col-start-2 xl:row-start-1",
+            "order-2 min-w-0 space-y-3 @5xl:col-start-1 @5xl:row-start-2 @7xl:col-start-2 @7xl:row-start-1",
             isPage && "flex min-h-0 flex-col",
           )}
         >
@@ -114,14 +114,14 @@ export function StudioShell({
         </div>
         <div
           className={cn(
-            "order-3 min-w-0 space-y-3 lg:col-start-2 lg:row-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1",
+            "order-3 min-w-0 space-y-3 @5xl:col-start-2 @5xl:row-start-2 @7xl:col-start-3 @7xl:row-span-2 @7xl:row-start-1",
             isPage && "flex flex-col [&>*]:flex-1",
           )}
         >
           {inspector}
         </div>
         {output && (
-          <div className="order-4 min-w-0 lg:col-start-1 lg:row-start-3 xl:col-start-2 xl:row-start-2">
+          <div className="order-4 min-w-0 @5xl:col-start-1 @5xl:row-start-3 @7xl:col-start-2 @7xl:row-start-2">
             {output}
           </div>
         )}
