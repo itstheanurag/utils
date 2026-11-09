@@ -179,6 +179,90 @@ export const audioFields: Record<string, Field[]> = {
       suffix: "dB",
     },
   ],
+  "noise-reduction": [
+    {
+      key: "threshold",
+      label: "Noise threshold",
+      type: "range",
+      defaultValue: 0.02,
+      min: 0.001,
+      max: 0.15,
+      step: 0.001,
+    },
+    {
+      key: "amount",
+      label: "Reduction amount",
+      type: "range",
+      defaultValue: 0.8,
+      min: 0.1,
+      max: 1,
+      step: 0.05,
+    },
+    {
+      key: "highpass",
+      label: "High-pass filter",
+      type: "range",
+      defaultValue: 80,
+      min: 20,
+      max: 500,
+      step: 10,
+      suffix: "Hz",
+    },
+  ],
+  "hum-removal": [
+    {
+      key: "frequency",
+      label: "Hum frequency",
+      type: "select",
+      defaultValue: "50",
+      options: [
+        { value: "50", label: "50 Hz (Europe / Asia)" },
+        { value: "60", label: "60 Hz (Americas)" },
+      ],
+    },
+  ],
+  compressor: [
+    {
+      key: "threshold",
+      label: "Threshold",
+      type: "range",
+      defaultValue: -24,
+      min: -60,
+      max: 0,
+      step: 1,
+      suffix: "dB",
+    },
+    {
+      key: "ratio",
+      label: "Ratio",
+      type: "range",
+      defaultValue: 4,
+      min: 1,
+      max: 20,
+      step: 0.5,
+      suffix: ":1",
+    },
+    {
+      key: "attack",
+      label: "Attack",
+      type: "range",
+      defaultValue: 0.01,
+      min: 0.001,
+      max: 0.3,
+      step: 0.001,
+      suffix: "sec",
+    },
+    {
+      key: "release",
+      label: "Release",
+      type: "range",
+      defaultValue: 0.25,
+      min: 0.05,
+      max: 1,
+      step: 0.05,
+      suffix: "sec",
+    },
+  ],
   waveform: [
     {
       key: "color",
@@ -523,6 +607,100 @@ export async function processAudio(
       filename: makeFilename(file, op === "pitch" ? "pitch" : "speed"),
       previewUrl: URL.createObjectURL(blob),
       meta: `${rate.toFixed(2)}× speed`,
+    };
+  }
+
+  if (op === "noise-reduction") {
+    const threshold = clamp(
+      toNumber(options.threshold, 0.02),
+      0.0005,
+      0.4,
+    );
+    const amount = clamp(toNumber(options.amount, 0.8), 0, 1);
+    const highpass = clamp(toNumber(options.highpass, 80), 20, 600);
+    const gated = new AudioBuffer({
+      length: buffer.length,
+      numberOfChannels: buffer.numberOfChannels,
+      sampleRate: buffer.sampleRate,
+    });
+    const attack = Math.exp(-1 / Math.max(1, buffer.sampleRate * 0.008));
+    const release = Math.exp(-1 / Math.max(1, buffer.sampleRate * 0.12));
+    for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+      const source = buffer.getChannelData(channel);
+      const target = gated.getChannelData(channel);
+      let gain = 1;
+      for (let index = 0; index < source.length; index++) {
+        const level = Math.abs(source[index]);
+        const targetGain = level >= threshold ? 1 : 1 - amount;
+        const coefficient = targetGain < gain ? release : attack;
+        gain = targetGain + (gain - targetGain) * coefficient;
+        target[index] = source[index] * gain;
+      }
+    }
+    const output = await render(gated, (context, source) => {
+      const filter = context.createBiquadFilter();
+      filter.type = "highpass";
+      filter.frequency.value = highpass;
+      source.connect(filter).connect(context.destination);
+    });
+    const blob = encodeWav(output);
+    return {
+      blob,
+      filename: makeFilename(file, "denoised"),
+      previewUrl: URL.createObjectURL(blob),
+      meta: `${Math.round(amount * 100)}% reduction`,
+    };
+  }
+
+  if (op === "hum-removal") {
+    const fundamental = String(options.frequency ?? "50") === "60" ? 60 : 50;
+    const output = await render(buffer, (context, source) => {
+      let last: AudioNode = source;
+      for (const frequency of [fundamental, fundamental * 2, fundamental * 3]) {
+        const notch = context.createBiquadFilter();
+        notch.type = "notch";
+        notch.frequency.value = frequency;
+        notch.Q.value = 30;
+        last = last.connect(notch);
+      }
+      last.connect(context.destination);
+    });
+    const blob = encodeWav(output);
+    return {
+      blob,
+      filename: makeFilename(file, "hum-removed"),
+      previewUrl: URL.createObjectURL(blob),
+      meta: `${fundamental} Hz`,
+    };
+  }
+
+  if (op === "compressor") {
+    const output = await render(buffer, (context, source) => {
+      const compressor = context.createDynamicsCompressor();
+      compressor.threshold.value = clamp(
+        toNumber(options.threshold, -24),
+        -100,
+        0,
+      );
+      compressor.ratio.value = clamp(toNumber(options.ratio, 4), 1, 20);
+      compressor.attack.value = clamp(
+        toNumber(options.attack, 0.01),
+        0,
+        1,
+      );
+      compressor.release.value = clamp(
+        toNumber(options.release, 0.25),
+        0,
+        1,
+      );
+      compressor.knee.value = 12;
+      source.connect(compressor).connect(context.destination);
+    });
+    const blob = encodeWav(output);
+    return {
+      blob,
+      filename: makeFilename(file, "compressed"),
+      previewUrl: URL.createObjectURL(blob),
     };
   }
 
