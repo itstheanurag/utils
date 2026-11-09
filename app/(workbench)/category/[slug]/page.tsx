@@ -33,6 +33,15 @@ export async function generateMetadata({
   return {
     title,
     description,
+    keywords: [
+      `${category.name} tools`,
+      "free online tools",
+      "browser tools",
+      "no upload",
+      category.name,
+    ],
+    authors: [{ name: "utils.sbs" }],
+    category: category.name,
     alternates: { canonical: `/category/${slug}` },
     openGraph: {
       type: "website",
@@ -41,6 +50,17 @@ export async function generateMetadata({
       url: `${BASE}/category/${slug}`,
     },
     twitter: { card: "summary", title, description },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
   };
 }
 
@@ -62,42 +82,77 @@ export default async function CategoryPage({
     year: "numeric",
   });
 
+  const faqs = [
+    {
+      question: `Are ${category.name.toLowerCase()} tools free?`,
+      answer: `Yes. Every ${category.name.toLowerCase()} tool on utils.sbs is free, requires no account, and has no per-file or per-use charge.`,
+    },
+    {
+      question: `Are my files uploaded when I use a ${category.name.toLowerCase()} tool?`,
+      answer: `No. The tools are designed to process input in the browser whenever the platform API allows it. Files are not uploaded to a server for processing.`,
+    },
+    {
+      question: `Do I need to install anything to use these tools?`,
+      answer: `No. Everything runs in a modern web browser. Open a tool page, use the workspace, and download the result.`,
+    },
+    {
+      question: `How do I choose the right ${category.name.toLowerCase()} tool?`,
+      answer: `Each tool page describes what it does, its input and output formats, the engine it uses, and its limitations. Start with the description that matches your job, then open the tool page for the workspace and step-by-step guide.`,
+    },
+  ];
+
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    name: `${category.name} tools`,
-    description: category.description,
-    url: `${BASE}/category/${slug}`,
-    isPartOf: { "@type": "WebSite", name: "utils.sbs", url: BASE },
-    mainEntity: {
-      "@type": "ItemList",
-      numberOfItems: items.length,
-      itemListElement: items.map((tool, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        name: tool.name,
-        description: tool.description,
-        url: `${BASE}/tools/${tool.slug}`,
-      })),
-    },
-    breadcrumb: {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: BASE },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Categories",
-          item: `${BASE}/categories`,
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${BASE}/category/${slug}#page`,
+        name: `${category.name} tools`,
+        description: category.description,
+        url: `${BASE}/category/${slug}`,
+        isPartOf: { "@id": `${BASE}#website` },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: items.length,
+          itemListElement: items.map((tool, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: tool.name,
+            description: tool.description,
+            url: `${BASE}/tools/${tool.slug}`,
+          })),
         },
-        {
-          "@type": "ListItem",
-          position: 3,
-          name: category.name,
-          item: `${BASE}/category/${slug}`,
-        },
-      ],
-    },
+        breadcrumb: { "@id": `${BASE}/category/${slug}#breadcrumb` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${BASE}/category/${slug}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: BASE },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Categories",
+            item: `${BASE}/categories`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: category.name,
+            item: `${BASE}/category/${slug}`,
+          },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${BASE}/category/${slug}#faq`,
+        mainEntity: faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      },
+    ],
   };
 
   return (
@@ -269,6 +324,25 @@ export default async function CategoryPage({
               </Link>
               .
             </p>
+          </div>
+        </div>
+
+        <div id="faq" className="mt-8 border-t border-dashed border-ink/15 pt-6">
+          <h2 className="serif text-3xl tracking-[-0.03em]">
+            {category.name} tool questions
+          </h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {faqs.map((faq) => (
+              <div
+                key={faq.question}
+                className="depth-card rounded-lg border border-dashed border-ink/20 bg-white p-4"
+              >
+                <h3 className="text-[12.5px] font-medium">{faq.question}</h3>
+                <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">
+                  {faq.answer}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
 

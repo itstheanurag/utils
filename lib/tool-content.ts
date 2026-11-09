@@ -151,6 +151,152 @@ export type ToolContent = {
   formula?: string;
   steps: string[];
   faqs: Array<{ question: string; answer: string }>;
+  engine: string;
+  quickAnswer: string;
+  inputFormats: string;
+  outputFormats: string;
+  useCases: string[];
+  limitations: string;
+};
+
+const ENGINE: Record<ToolUI, string> = {
+  image: "the Canvas API",
+  pdf: "pdf-lib",
+  video: "canvas, MediaRecorder and WebCodecs",
+  audio: "the Web Audio API",
+  data: "JavaScript",
+  subtitle: "JavaScript text parsing",
+  calc: "JavaScript arithmetic",
+  color: "JavaScript and Canvas colour conversions",
+  generator: "JavaScript and Canvas",
+  qr: "a local QR encoder",
+  mockup: "Canvas composition",
+  text: "JavaScript",
+  special: "browser APIs",
+};
+
+const INPUT_FORMATS: Record<ToolUI, string> = {
+  image: "PNG, JPEG, WebP or another browser-decodable image",
+  pdf: "PDF, or images for image-to-PDF operations",
+  video: "MP4, WebM or another browser-decodable video",
+  audio: "MP3, WAV, OGG, M4A or another browser-decodable audio file",
+  data: "CSV, TSV, JSON or plain text",
+  subtitle: "SRT, VTT or plain subtitle text",
+  calc: "Numbers and the options shown on this page",
+  color: "HEX, RGB or HSL values, or an image for colour sampling",
+  generator: "Text prompts and the options shown on this page",
+  qr: "Text, URLs or contact fields",
+  mockup: "Image files and the selected device or scene",
+  text: "Plain text, code, markup or JSON",
+  special: "Depends on the tool; usually browser input or a file",
+};
+
+const OUTPUT_FORMATS: Record<ToolUI, string> = {
+  image: "A processed image or archive in the selected output format",
+  pdf: "A PDF, extracted text or archive, depending on the operation",
+  video: "A video, GIF or frame image",
+  audio: "A WAV or converted audio file",
+  data: "A CSV, TSV, JSON or plain-text file",
+  subtitle: "An adjusted SRT, VTT or plain-text subtitle file",
+  calc: "A formatted result with intermediate values where relevant",
+  color: "CSS, JSON or a generated colour palette",
+  generator: "Generated text, a list or an image",
+  qr: "A PNG, SVG or data-URL QR code",
+  mockup: "A rendered mockup image",
+  text: "A downloadable text or code file",
+  special: "A result shown in the page or downloaded as a file",
+};
+
+const USE_CASES: Record<ToolUI, string[]> = {
+  image: [
+    "Prepare an image for a website, email or social post.",
+    "Convert between modern image formats without a desktop editor.",
+    "Reduce file size or crop a screenshot before sharing it.",
+  ],
+  pdf: [
+    "Organise, split or combine pages before sending a document.",
+    "Extract text or convert a PDF for another workflow.",
+    "Add a signature, watermark or page numbers to a document.",
+  ],
+  video: [
+    "Trim a clip or remove a section before publishing.",
+    "Convert a recording into a format that is easier to share.",
+    "Export a frame, GIF or compressed version for the web.",
+  ],
+  audio: [
+    "Trim, fade or join recordings into one clean file.",
+    "Normalise volume or change the speed of a clip.",
+    "Convert audio to WAV for editing or archiving.",
+  ],
+  data: [
+    "Clean up a CSV before importing it into another tool.",
+    "Convert between tabular formats such as CSV, TSV and JSON.",
+    "Inspect or reshape a dataset without a spreadsheet app.",
+  ],
+  subtitle: [
+    "Convert subtitle files between SRT, VTT and plain text.",
+    "Shift or retime captions after editing a video.",
+    "Clean duplicate cues and line breaks before uploading captions.",
+  ],
+  calc: [
+    "Check a calculation before making a decision.",
+    "Work through a homework or reference problem with visible steps.",
+    "Sanity-check a financial, health or geometry estimate.",
+  ],
+  color: [
+    "Build a palette for a website or design system.",
+    "Convert colour values between HEX, RGB and HSL.",
+    "Check contrast or sample colours from an image.",
+  ],
+  generator: [
+    "Create placeholder content for a design or prototype.",
+    "Generate a list, name or sample data set quickly.",
+    "Explore variations before writing the final copy.",
+  ],
+  qr: [
+    "Create a QR code for a URL, menu, event or contact card.",
+    "Generate a code for print, packaging or a presentation.",
+    "Download a scalable SVG or a ready-to-use PNG.",
+  ],
+  mockup: [
+    "Preview artwork on a device or scene before publishing.",
+    "Create a presentation image for a design portfolio.",
+    "Export a mockup without opening a full design suite.",
+  ],
+  text: [
+    "Clean, transform or compare text before using it elsewhere.",
+    "Convert markup, JSON or structured text between formats.",
+    "Count, format or inspect content quickly in the browser.",
+  ],
+  special: [
+    "Handle a quick browser or system task without installing an app.",
+    "Inspect or test something directly in the current tab.",
+    "Get a focused utility result without a sign-up flow.",
+  ],
+};
+
+const LIMITATIONS: Record<ToolUI, string> = {
+  image:
+    "Very large images can hit the device's memory limit, and output quality depends on the browser's canvas encoder.",
+  pdf: "Scanned PDFs may not expose selectable text, and very large documents can be slow on low-memory devices.",
+  video:
+    "Encoding speed and supported codecs depend on the browser and device. Long or high-resolution videos may be limited by available memory.",
+  audio:
+    "Browser codec support varies. WAV is used for export where predictable, uncompressed output matters.",
+  data: "Malformed CSV, unusual delimiters or inconsistent columns may need cleanup before processing.",
+  subtitle:
+    "Overlapping cues or unusual text encodings may require manual cleanup after conversion.",
+  calc: "Results are reference calculations. Verify financial, medical, legal or safety-critical decisions independently.",
+  color:
+    "Screen colour and colour-space differences can change how values appear on other devices.",
+  generator:
+    "Generated output should be reviewed before publishing, and random results differ between runs.",
+  qr: "Test-scan QR codes before printing, especially at small sizes or on low-contrast materials.",
+  mockup:
+    "Output resolution is limited by the source image and the browser's maximum canvas size.",
+  text: "Very large inputs may be limited by the browser's available memory.",
+  special:
+    "Capabilities depend on the browser APIs available on the current device.",
 };
 
 export function buildToolContent(tool: Tool): ToolContent {
@@ -158,7 +304,6 @@ export function buildToolContent(tool: Tool): ToolContent {
   const categoryName = category?.name ?? "Utility";
   const fields = fieldsForTool(tool);
   const formula = FORMULAS[tool.op];
-  const lower = tool.name.toLowerCase();
 
   const inputs = fields.map((field) => ({
     label: field.label,
@@ -245,6 +390,12 @@ export function buildToolContent(tool: Tool): ToolContent {
     formula,
     steps,
     faqs,
+    engine: ENGINE[tool.ui],
+    quickAnswer: `${tool.name} is a free browser-based ${categoryName.toLowerCase()} tool. ${tool.description} It runs with ${ENGINE[tool.ui]} locally, requires no account and does not upload your files. Open the page, add your input, adjust any options and download the result.`,
+    inputFormats: INPUT_FORMATS[tool.ui],
+    outputFormats: OUTPUT_FORMATS[tool.ui],
+    useCases: USE_CASES[tool.ui],
+    limitations: LIMITATIONS[tool.ui],
   };
 }
 

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   ArrowUpRight,
+  Check,
   Clock3,
   ShieldCheck,
   Sparkles,
@@ -47,6 +48,17 @@ export async function generateMetadata({
   return {
     title,
     description,
+    keywords: [
+      tool.name,
+      ...tool.keywords,
+      "free",
+      "online",
+      "browser tool",
+      "no upload",
+      "no signup",
+    ],
+    authors: [{ name: "utils.sbs" }],
+    category: categoryName,
     alternates: { canonical: `/tools/${slug}` },
     openGraph: {
       type: "website",
@@ -55,7 +67,17 @@ export async function generateMetadata({
       url: `${BASE}/tools/${slug}`,
     },
     twitter: { card: "summary", title, description },
-    robots: { index: true, follow: true },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
   };
 }
 
@@ -79,6 +101,7 @@ export default async function ToolPage({
     month: "long",
     year: "numeric",
   });
+  const dateModified = new Date().toISOString();
   const toolUrl = `${BASE}/tools/${tool.slug}`;
   const categoryUrl = `${BASE}/category/${tool.category}`;
 
@@ -94,7 +117,21 @@ export default async function ToolPage({
         applicationCategory: "UtilitiesApplication",
         operatingSystem: "Any modern web browser",
         browserRequirements: "Requires JavaScript",
+        inLanguage: "en",
         isAccessibleForFree: true,
+        isFamilyFriendly: true,
+        datePublished: dateModified,
+        dateModified,
+        keywords: [
+          tool.name,
+          ...tool.keywords,
+          "free",
+          "online",
+          "browser",
+          "no upload",
+        ].join(", "),
+        author: { "@id": `${BASE}#organization` },
+        publisher: { "@id": `${BASE}#organization` },
         offers: {
           "@type": "Offer",
           price: "0",
@@ -104,9 +141,27 @@ export default async function ToolPage({
           "Runs in the browser",
           "No sign-up required",
           "No file uploads",
+          `Engine: ${content.engine}`,
           content.formula ? "Shows the calculation used" : "Instant local result",
         ],
-        isPartOf: { "@type": "WebSite", name: "utils.sbs", url: BASE },
+        isPartOf: { "@id": `${BASE}#website` },
+      },
+      {
+        "@type": "WebPage",
+        "@id": toolUrl,
+        url: toolUrl,
+        name: `${tool.name} — free online ${category.name.toLowerCase()} tool`,
+        description: tool.description,
+        inLanguage: "en",
+        datePublished: dateModified,
+        dateModified,
+        isPartOf: { "@id": `${BASE}#website` },
+        breadcrumb: { "@id": `${toolUrl}#breadcrumb` },
+        mainEntity: { "@id": `${toolUrl}#app` },
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["#quick-answer", "#faq"],
+        },
       },
       {
         "@type": "BreadcrumbList",
@@ -259,17 +314,74 @@ export default async function ToolPage({
         <div className="max-w-3xl">
           <p className="mono-label text-brand">The guide</p>
           <p className="mt-3 text-[10.5px] text-muted/70">
-            By the utils.sbs team · Reviewed {reviewed}
+            By the utils.sbs team · Reviewed {reviewed} ·{" "}
+            <Link
+              href="/methodology"
+              className="underline decoration-line underline-offset-2 hover:decoration-ink"
+            >
+              How we build and review tools
+            </Link>
           </p>
+
+          <div
+            id="quick-answer"
+            className="depth-raised mt-4 rounded-xl border border-dashed border-ink/20 bg-white p-4"
+          >
+            <h2 className="mono-label text-brand">Quick answer</h2>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-ink/80">
+              {content.quickAnswer}
+            </p>
+          </div>
+
           <h2
             id="about-heading"
-            className="serif mt-2 text-3xl leading-none tracking-[-0.03em]"
+            className="serif mt-9 text-3xl leading-none tracking-[-0.03em]"
           >
             What is {tool.name}?
           </h2>
           <p className="mt-4 text-[13.5px] leading-relaxed text-muted">
             {content.what}
           </p>
+
+          <h2 className="serif mt-9 text-3xl leading-none tracking-[-0.03em]">
+            At a glance
+          </h2>
+          <div className="depth-card mt-4 overflow-hidden rounded-xl border border-dashed border-ink/20 bg-white">
+            <table className="w-full text-left text-[12px]">
+              <tbody className="divide-y divide-dashed divide-ink/15">
+                {[
+                  [
+                    "Category",
+                    <Link
+                      key="category"
+                      href={`/category/${tool.category}`}
+                      className="underline decoration-line underline-offset-2 hover:decoration-ink"
+                    >
+                      {category.name}
+                    </Link>,
+                  ],
+                  ["Input", content.inputFormats],
+                  ["Output", content.outputFormats],
+                  ["Engine", content.engine],
+                  ["Processing", "In your browser"],
+                  ["Price", "Free"],
+                  ["Account", "Not required"],
+                ].map(([label, value]) => (
+                  <tr key={String(label)}>
+                    <th
+                      scope="row"
+                      className="w-28 bg-paper/50 px-3 py-2.5 align-top font-medium text-ink/70"
+                    >
+                      {label}
+                    </th>
+                    <td className="px-3 py-2.5 align-top text-muted">
+                      {value}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           <h2 className="serif mt-9 text-3xl leading-none tracking-[-0.03em]">
             How {tool.name} works
@@ -292,6 +404,21 @@ export default async function ToolPage({
             ))}
           </ol>
 
+          <h2 className="serif mt-9 text-3xl leading-none tracking-[-0.03em]">
+            When to use {tool.name}
+          </h2>
+          <ul className="mt-4 space-y-2">
+            {content.useCases.map((useCase) => (
+              <li
+                key={useCase}
+                className="flex gap-2 text-[13px] leading-relaxed text-muted"
+              >
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-lime-deep" />
+                <span>{useCase}</span>
+              </li>
+            ))}
+          </ul>
+
           {content.inputs.length > 0 && (
             <>
               <h2 className="serif mt-9 text-3xl leading-none tracking-[-0.03em]">
@@ -301,7 +428,7 @@ export default async function ToolPage({
                 {content.inputs.map((input) => (
                   <div
                     key={input.label}
-                    className="border border-dashed border-ink/20 bg-white p-3"
+                    className="depth-card rounded-lg border border-dashed border-ink/20 bg-white p-3"
                   >
                     <dt className="text-[12px] font-medium">{input.label}</dt>
                     <dd className="mt-1 text-[11px] leading-relaxed text-muted">
@@ -330,6 +457,13 @@ export default async function ToolPage({
           )}
 
           <h2 className="serif mt-9 text-3xl leading-none tracking-[-0.03em]">
+            Limitations
+          </h2>
+          <p className="mt-4 text-[13.5px] leading-relaxed text-muted">
+            {content.limitations}
+          </p>
+
+          <h2 className="serif mt-9 text-3xl leading-none tracking-[-0.03em]">
             Privacy and accuracy
           </h2>
           <p className="mt-4 text-[13.5px] leading-relaxed text-muted">
@@ -337,12 +471,20 @@ export default async function ToolPage({
             API allows it. Files and values are not uploaded to a server for
             processing, and the tool does not require an account. For
             calculations, use the result as a reference and verify important
-            decisions against the source formula or a qualified professional.
+            decisions against the source formula or a qualified professional.{" "}
+            <Link
+              href="/methodology"
+              className="font-medium text-ink underline decoration-line underline-offset-2 hover:decoration-ink"
+            >
+              Read our methodology
+            </Link>
+            .
           </p>
         </div>
       </section>
 
       <section
+        id="faq"
         aria-labelledby="faq-heading"
         className="border-t border-dashed border-ink/20 px-5 py-8 sm:px-8 lg:px-10"
       >

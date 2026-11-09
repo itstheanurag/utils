@@ -60,7 +60,17 @@ export const metadata: Metadata = {
     title: "utils.sbs — tools for everything",
     description: "584 private, browser-based tools. No uploads, no accounts.",
   },
-  robots: { index: true, follow: true },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
 };
 
 export const viewport: Viewport = {
