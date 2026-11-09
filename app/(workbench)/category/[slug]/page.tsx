@@ -49,7 +49,7 @@ export async function generateMetadata({
       description,
       url: `${BASE}/category/${slug}`,
     },
-    twitter: { card: "summary", title, description },
+    twitter: { card: "summary_large_image", title, description },
     robots: {
       index: true,
       follow: true,
