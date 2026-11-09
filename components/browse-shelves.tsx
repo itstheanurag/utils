@@ -8,6 +8,7 @@ import { CategoryIcon } from "./icon";
 import { GridFillers } from "./grid-fillers";
 import { LandingCatalog, type CatalogItem } from "./landing-catalog";
 import { categoryTheme } from "@/lib/category-theme";
+import { STUDIOS_ENABLED } from "@/lib/studio-access";
 import { cn, hexToRgba } from "@/lib/utils";
 
 type Mode = "shelves" | "studios";
@@ -204,6 +205,7 @@ export function BrowseShelves({
 }) {
   const [mode, setMode] = useState<Mode>("shelves");
   const reduce = useReducedMotion();
+  const showStudios = STUDIOS_ENABLED && mode === "studios";
 
   return (
     <section id="shelf" className="scroll-mt-4">
@@ -213,10 +215,11 @@ export function BrowseShelves({
           <div>
             <p className="mono-label text-brand">The catalogue</p>
             <h2 className="serif mt-2 text-3xl leading-none tracking-[-0.03em] sm:text-4xl">
-              {mode === "shelves" ? "Browse the shelves" : "Open a studio"}
+              {showStudios ? "Open a studio" : "Browse the shelves"}
             </h2>
           </div>
 
+          {STUDIOS_ENABLED && (
           <div
             className="depth-inset inline-flex w-fit shrink-0 items-center rounded-lg border border-dashed border-ink/25 bg-white p-0.5"
             role="tablist"
@@ -261,17 +264,18 @@ export function BrowseShelves({
               );
             })}
           </div>
+          )}
         </div>
 
         <p className="mt-3 max-w-xl text-[12px] leading-relaxed text-muted">
-          {mode === "shelves"
-            ? "Every shelf is a self-contained set of tools, sorted by the job rather than the file type."
-            : "Bigger jobs get a full-page workspace. Pick a studio to open its editor outside this catalogue."}
+          {showStudios
+            ? "Bigger jobs get a full-page workspace. Pick a studio to open its editor outside this catalogue."
+            : "Every shelf is a self-contained set of tools, sorted by the job rather than the file type."}
         </p>
       </div>
 
       <AnimatePresence mode="wait" initial={false}>
-        {mode === "shelves" ? (
+        {!showStudios ? (
           <motion.div
             key="shelves"
             initial={reduce ? false : { opacity: 0, y: 6 }}

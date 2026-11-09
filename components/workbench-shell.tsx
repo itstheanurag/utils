@@ -15,6 +15,7 @@ import {
   toolsInCategory,
 } from "@/lib/registry";
 import { categoryTheme } from "@/lib/category-theme";
+import { STUDIOS_ENABLED } from "@/lib/studio-access";
 import { studioKindForCategory, type StudioKind } from "@/lib/studio-router";
 import { SidebarCategories } from "./sidebar-categories";
 import { ToolsSidebar } from "./tools-sidebar";
@@ -209,7 +210,11 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
                       onClose={() => {
                         setRailDismissed(true);
                       }}
-                      studioHref={studioKind ? `/studio/${studioKind}` : null}
+                      studioHref={
+                        STUDIOS_ENABLED && studioKind
+                          ? `/studio/${studioKind}`
+                          : null
+                      }
                     />
                   </motion.div>
                 )}

@@ -8,6 +8,7 @@ import { ArrowUpRight, LockKeyhole } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toolBySlug } from "@/lib/registry";
 import { studioKindForTool, type StudioKind } from "@/lib/studio-router";
+import { STUDIOS_ENABLED } from "@/lib/studio-access";
 
 const TABS: Array<{ href: string; label: string; kind: StudioKind }> = [
   { href: "/studio/images", label: "Images", kind: "images" },
@@ -65,7 +66,7 @@ export function StudioNav() {
         <span className="mono-label hidden text-muted md:block">Studio</span>
 
         <nav className="flex min-w-0 items-center gap-1 overflow-x-auto">
-          {TABS.map((tab) => {
+          {STUDIOS_ENABLED && TABS.map((tab) => {
             const active = currentKind === tab.kind;
             return (
               <Link
