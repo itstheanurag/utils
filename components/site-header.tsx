@@ -4,11 +4,10 @@ import Link from "next/link";
 import Image from "next/image";
 import mascot from "@/public/mascot.png";
 import { useState } from "react";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { SearchButton } from "./search";
 
 const links = [
-  ["/categories", "Categories"],
   ["/tools", "All tools"],
   ["/methodology", "Methodology"],
   ["/faq", "FAQ"],
@@ -47,13 +46,6 @@ export function SiteHeader() {
 
         <div className="ml-auto flex items-center gap-2.5">
           <SearchButton />
-          <Link
-            href="/categories"
-            className="hidden items-center gap-1.5 rounded-full bg-brand px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-brand-deep sm:flex"
-          >
-            Browse categories
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
           <button
             onClick={() => setMobileOpen((value) => !value)}
             className="rounded-full border border-line bg-white p-2 md:hidden"
@@ -72,7 +64,6 @@ export function SiteHeader() {
         <div className="border-t border-line bg-white px-4 pb-5 pt-3 md:hidden">
           <div className="flex flex-col gap-1">
             {[
-              ["/categories", "Categories"],
               ["/tools", "All tools"],
               ["/methodology", "Methodology"],
               ["/faq", "FAQ"],

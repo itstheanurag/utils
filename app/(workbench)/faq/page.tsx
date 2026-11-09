@@ -117,12 +117,9 @@ export default function FaqPage() {
         </p>
       </div>
 
-      <div
-        id="faq"
-        className="mt-10 divide-y divide-dashed divide-ink/15 border-y border-dashed border-ink/15"
-      >
+      <div id="faq" className="mt-10 space-y-1">
         {faqs.map((faq, index) => (
-          <section key={faq.question} className="py-5">
+          <section key={faq.question} className="py-4">
             <h2 className="flex items-start gap-3 text-[15px] font-medium">
               <span className="mt-0.5 font-mono text-[10px] text-muted/50">
                 {String(index + 1).padStart(2, "0")}

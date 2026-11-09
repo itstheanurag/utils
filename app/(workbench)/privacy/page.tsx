@@ -85,10 +85,10 @@ export default function PrivacyPage() {
       </div>
 
       <Link
-        href="/categories"
+        href="/tools"
         className="mt-8 inline-flex items-center gap-2 text-xs font-medium underline decoration-lime decoration-2 underline-offset-4"
       >
-        Browse the categories <ArrowUpRight className="h-3.5 w-3.5" />
+        Browse all tools <ArrowUpRight className="h-3.5 w-3.5" />
       </Link>
     </div>
   );

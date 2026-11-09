@@ -59,10 +59,6 @@ Every tool has a page at ${BASE}/tools/{slug}. Each page includes:
 - FAQ content
 - A working browser workspace
 
-## All categories
-
-See ${BASE}/categories for the full category index.
-
 ## All tools
 
 See ${BASE}/tools for the complete index of every tool, grouped by category.

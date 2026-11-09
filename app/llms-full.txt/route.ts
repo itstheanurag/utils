@@ -35,7 +35,6 @@ ${shelves}
 
 - Home: ${BASE}
 - All tools: ${BASE}/tools
-- Category index: ${BASE}/categories
 - Methodology: ${BASE}/methodology
 - FAQ: ${BASE}/faq
 - Privacy: ${BASE}/privacy

@@ -90,7 +90,7 @@ export function SiteFooter() {
                 Sitemap
               </Link>
               <Link
-                href="/categories"
+                href="/tools"
                 className="inline-flex items-center gap-1 font-medium text-brand hover:text-brand-deep"
               >
                 Start exploring <ArrowUpRight className="h-3 w-3" />

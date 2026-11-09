@@ -74,11 +74,24 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
   const studioKind = activeCategorySlug
     ? studioKindForCategory(activeCategorySlug)
     : null;
+  const categoryIndex = activeCategorySlug
+    ? categories.findIndex((category) => category.slug === activeCategorySlug)
+    : -1;
+  const previousCategoryIndex = useRef(-1);
+  const categoryDirection =
+    previousCategoryIndex.current === -1 ||
+    categoryIndex < previousCategoryIndex.current
+      ? -1
+      : 1;
 
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0 });
     setRailDismissed(false);
   }, [pathname]);
+
+  useEffect(() => {
+    previousCategoryIndex.current = categoryIndex;
+  }, [categoryIndex]);
 
   const showToolsRail = Boolean(activeCategory) && !railDismissed;
 
@@ -115,12 +128,6 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
                 className="text-[11px] text-muted transition hover:text-ink"
               >
                 All {TOOL_COUNT} tools
-              </Link>
-              <Link
-                href="/categories"
-                className="text-[11px] text-muted transition hover:text-ink"
-              >
-                All {CATEGORY_COUNT} shelves
               </Link>
             </div>
           </div>
@@ -168,31 +175,35 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
             aria-hidden={!showToolsRail}
             className="hidden min-h-0 overflow-hidden lg:flex lg:flex-col"
           >
-            <AnimatePresence initial={false}>
-              {showToolsRail && activeCategory && activeTheme && (
-                <motion.div
-                  key={activeCategory.slug}
-                  initial={reduce ? false : { opacity: 0, x: -18 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={reduce ? undefined : { opacity: 0, x: -18 }}
-                  transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
-                  className="flex min-h-0 w-[284px] flex-1 flex-col"
-                >
-                  <ToolsSidebar
-                    category={activeCategory}
-                    theme={activeTheme}
-                    tools={activeTools}
-                    activeToolSlug={activeToolSlug}
-                    onClose={() => {
-                      setRailDismissed(true);
-                    }}
-                    studioHref={
-                      studioKind ? `/studio/${studioKind}` : null
+            <div className="relative min-h-0 w-[284px] flex-1">
+              <AnimatePresence initial={false} mode="popLayout">
+                {showToolsRail && activeCategory && activeTheme && (
+                  <motion.div
+                    key={activeCategory.slug}
+                    initial={
+                      reduce ? false : { opacity: 0, x: categoryDirection * 20 }
                     }
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={reduce ? undefined : { opacity: 0, x: -14 }}
+                    transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+                    className="absolute inset-0 flex min-h-0 flex-col"
+                  >
+                    <ToolsSidebar
+                      category={activeCategory}
+                      theme={activeTheme}
+                      tools={activeTools}
+                      activeToolSlug={activeToolSlug}
+                      onClose={() => {
+                        setRailDismissed(true);
+                      }}
+                      studioHref={
+                        studioKind ? `/studio/${studioKind}` : null
+                      }
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </motion.aside>
 
           {/* Main column */}
@@ -213,9 +224,6 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
               {CATEGORY_COUNT} shelves, zero uploads.
             </p>
             <div className="flex flex-wrap items-center gap-4">
-              <Link href="/categories" className="hover:text-ink">
-                Categories
-              </Link>
               <Link href="/tools" className="hover:text-ink">
                 All tools
               </Link>

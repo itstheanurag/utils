@@ -180,11 +180,11 @@ export function SearchCommand() {
             <div className="px-4 py-10 text-center text-sm text-muted">
               No tools match “{query}”. Try a broader word, or{" "}
               <Link
-                href="/categories"
+                href="/tools"
                 className="underline decoration-lime decoration-2 underline-offset-4"
                 onClick={() => setOpen(false)}
               >
-                browse all categories
+                browse all tools
               </Link>
               .
             </div>

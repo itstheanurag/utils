@@ -4,7 +4,6 @@ import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
-import { SiteChrome } from "@/components/site-chrome";
 import { SearchCommand } from "@/components/search";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
@@ -84,7 +83,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>
+      <body suppressHydrationWarning>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
@@ -95,7 +94,7 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <SiteChrome>{children}</SiteChrome>
+        {children}
         <SearchCommand />
         <Analytics />
       </body>

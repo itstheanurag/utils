@@ -5,9 +5,7 @@ import { SiteHeader } from "./site-header";
 import { SiteFooter } from "./site-footer";
 
 const CONTENT_PAGES = new Set([
-  "/categories",
   "/privacy",
-  "/methodology",
   "/faq",
 ]);
 

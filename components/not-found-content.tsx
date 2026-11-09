@@ -23,12 +23,6 @@ export function NotFoundContent() {
           Browse all tools
         </Link>
         <Link
-          href="/categories"
-          className="depth-raised rounded-full border border-ink/20 bg-white px-5 py-3 text-xs font-medium transition hover:border-ink/40"
-        >
-          Browse categories
-        </Link>
-        <Link
           href="/"
           className="inline-flex items-center gap-2 rounded-full px-3 py-3 text-xs font-medium text-muted transition hover:text-ink"
         >
