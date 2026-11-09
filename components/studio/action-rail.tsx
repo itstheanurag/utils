@@ -18,6 +18,7 @@ const GROUP_ORDER = [
   "Enhance",
   "Add",
   "Convert",
+  "Inspect",
   "Export",
   "Capture",
   "Create",

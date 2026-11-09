@@ -179,6 +179,52 @@ export const pdfFields: Record<string, Field[]> = {
   ],
   "to-base64": [],
   "from-base64": [],
+  text: [
+    {
+      key: "text",
+      label: "Text",
+      type: "text",
+      defaultValue: "Approved",
+      full: true,
+    },
+    {
+      key: "size",
+      label: "Font size",
+      type: "number",
+      defaultValue: 18,
+      min: 6,
+      max: 96,
+    },
+    {
+      key: "color",
+      label: "Colour",
+      type: "color",
+      defaultValue: "#1c1813",
+    },
+    {
+      key: "page",
+      label: "Page",
+      type: "number",
+      defaultValue: 1,
+      min: 1,
+    },
+    {
+      key: "x",
+      label: "X position",
+      type: "number",
+      defaultValue: 72,
+      min: 0,
+      suffix: "pt",
+    },
+    {
+      key: "y",
+      label: "Y position",
+      type: "number",
+      defaultValue: 72,
+      min: 0,
+      suffix: "pt",
+    },
+  ],
   blank: [
     {
       key: "count",
@@ -519,6 +565,30 @@ export async function processPdf(
         })
         .join("\n\n"),
       meta: `${fields.length} fields`,
+    };
+  }
+
+  if (op === "text") {
+    const font = await pdf.embedFont(StandardFonts.Helvetica);
+    const text = String(options.text ?? "Text");
+    const hex = String(options.color ?? "#1c1813").replace("#", "");
+    const red = parseInt(hex.slice(0, 2), 16) / 255 || 0.1;
+    const green = parseInt(hex.slice(2, 4), 16) / 255 || 0.1;
+    const blue = parseInt(hex.slice(4, 6), 16) / 255 || 0.1;
+    const pageIndex = Math.min(
+      pageCount - 1,
+      Math.max(0, toNumber(options.page, 1) - 1),
+    );
+    pdf.getPage(pageIndex).drawText(text, {
+      x: toNumber(options.x, 72),
+      y: toNumber(options.y, 72),
+      size: toNumber(options.size, 18),
+      font,
+      color: rgb(red, green, blue),
+    });
+    return {
+      blob: pdfBlob(await pdf.save()),
+      filename: `${file.name.replace(/\.pdf$/i, "")}-text.pdf`,
     };
   }
 
