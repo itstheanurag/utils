@@ -57,145 +57,137 @@ export function BrowseShelves({
   const reduce = useReducedMotion();
 
   return (
-    <section id="shelf" className="scroll-mt-4 px-5 py-9 sm:px-8 lg:px-10">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="mono-label text-brand">The catalogue</p>
-          <h2 className="serif mt-2 text-3xl leading-none tracking-[-0.03em] sm:text-4xl">
-            {mode === "shelves" ? "Browse the shelves" : "Open a studio"}
-          </h2>
+    <section id="shelf" className="scroll-mt-4">
+      {/* Full-width header band */}
+      <div className="border-b border-dashed border-ink/20 px-5 py-6 sm:px-8 lg:px-10">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="mono-label text-brand">The catalogue</p>
+            <h2 className="serif mt-2 text-3xl leading-none tracking-[-0.03em] sm:text-4xl">
+              {mode === "shelves" ? "Browse the shelves" : "Open a studio"}
+            </h2>
+          </div>
+
+          <div
+            className="depth-inset inline-flex w-fit shrink-0 items-center rounded-lg border border-dashed border-ink/25 bg-white p-0.5"
+            role="tablist"
+            aria-label="Catalogue view"
+          >
+            {(
+              [
+                ["shelves", "Shelves"],
+                ["studios", "Studios"],
+              ] as const
+            ).map(([value, label]) => {
+              const active = mode === value;
+              return (
+                <motion.button
+                  key={value}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setMode(value)}
+                  whileHover={reduce ? undefined : { scale: 1.03 }}
+                  whileTap={reduce ? undefined : { scale: 0.97 }}
+                  transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                  className={cn(
+                    "relative rounded-md px-3.5 py-1.5 text-[11px] font-medium transition-colors",
+                    active ? "text-paper" : "text-muted hover:text-ink",
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="catalogue-mode"
+                      aria-hidden="true"
+                      className="depth-ink absolute inset-0 rounded-md bg-ink"
+                      transition={
+                        reduce
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 420, damping: 38 }
+                      }
+                    />
+                  )}
+                  <span className="relative">{label}</span>
+                </motion.button>
+              );
+            })}
+          </div>
         </div>
 
-        <div
-          className="depth-inset inline-flex w-fit shrink-0 items-center rounded-lg border border-dashed border-ink/25 bg-white p-0.5"
-          role="tablist"
-          aria-label="Catalogue view"
-        >
-          {(
-            [
-              ["shelves", "Shelves"],
-              ["studios", "Studios"],
-            ] as const
-          ).map(([value, label]) => {
-            const active = mode === value;
-            return (
-              <motion.button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setMode(value)}
-                whileHover={reduce ? undefined : { scale: 1.03 }}
-                whileTap={reduce ? undefined : { scale: 0.97 }}
-                transition={{ type: "spring", stiffness: 420, damping: 28 }}
-                className={cn(
-                  "relative rounded-md px-3.5 py-1.5 text-[11px] font-medium transition-colors",
-                  active ? "text-paper" : "text-muted hover:text-ink",
-                )}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="catalogue-mode"
-                    aria-hidden="true"
-                    className="depth-ink absolute inset-0 rounded-md bg-ink"
-                    transition={
-                      reduce
-                        ? { duration: 0 }
-                        : { type: "spring", stiffness: 420, damping: 38 }
-                    }
-                  />
-                )}
-                <span className="relative">{label}</span>
-              </motion.button>
-            );
-          })}
-        </div>
+        <p className="mt-3 max-w-xl text-[12px] leading-relaxed text-muted">
+          {mode === "shelves"
+            ? "Every shelf is a self-contained set of tools, sorted by the job rather than the file type."
+            : "Bigger jobs get a full-page workspace. Pick a studio to open its editor outside this catalogue."}
+        </p>
       </div>
 
-      <div className="mt-6">
-        <AnimatePresence mode="wait" initial={false}>
-          {mode === "shelves" ? (
-            <motion.div
-              key="shelves"
-              initial={reduce ? false : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? undefined : { opacity: 0, y: -4 }}
-              transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
-            >
-              <p className="mb-4 max-w-xs text-[12px] leading-relaxed text-muted">
-                Every shelf is a self-contained set of tools, sorted by the job
-                rather than the file type.
-              </p>
-              <LandingCatalog
-                items={items}
-                totalTools={totalTools}
-                categoryCount={categoryCount}
-              />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="studios"
-              initial={reduce ? false : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? undefined : { opacity: 0, y: -4 }}
-              transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
-            >
-              <p className="max-w-md text-[12px] leading-relaxed text-muted">
-                Bigger jobs get a full-page workspace. Pick a studio to open its
-                editor outside this catalogue.
-              </p>
+      <AnimatePresence mode="wait" initial={false}>
+        {mode === "shelves" ? (
+          <motion.div
+            key="shelves"
+            initial={reduce ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? undefined : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
+          >
+            <LandingCatalog
+              items={items}
+              totalTools={totalTools}
+              categoryCount={categoryCount}
+            />
+          </motion.div>
+        ) : (
+          <motion.div
+            key="studios"
+            initial={reduce ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? undefined : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
+          >
+            <div className="grid gap-2.5 px-5 py-6 sm:grid-cols-2 sm:px-8 lg:grid-cols-3 lg:px-10">
+              {studios.map((studio) => {
+                const theme = categoryTheme(studio.category);
 
-              <ul className="mt-4 space-y-2.5">
-                {studios.map((studio) => {
-                  const theme = categoryTheme(studio.category);
+                return (
+                  <Link
+                    key={studio.name}
+                    href={studio.href}
+                    className="depth-card depth-card-hover group flex items-start gap-3 rounded-xl border border-dashed border-ink/25 bg-white p-3.5 transition-colors hover:border-ink/50 hover:bg-paper-2/40"
+                  >
+                    <span
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
+                      style={{
+                        background: tileGradient(theme.tile),
+                        boxShadow: tileShadow(theme.shadow),
+                      }}
+                    >
+                      <CategoryIcon name={studio.icon} className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-baseline gap-2">
+                        <span className="text-[13.5px] font-semibold tracking-[-0.02em]">
+                          {studio.name}
+                        </span>
+                        <span className="mono-label text-[8px] text-muted/60">
+                          Studio
+                        </span>
+                      </span>
+                      <span className="mt-0.5 block text-[11.5px] leading-relaxed text-muted">
+                        {studio.description}
+                      </span>
+                    </span>
+                    <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted/40 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
+                  </Link>
+                );
+              })}
+            </div>
 
-                  return (
-                    <li key={studio.name}>
-                      <Link
-                        href={studio.href}
-                        className="depth-card depth-card-hover group flex items-center gap-4 rounded-xl border border-dashed border-ink/25 bg-white p-4 transition-colors hover:border-ink/50 hover:bg-paper-2/40"
-                      >
-                        <span
-                          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white"
-                          style={{
-                            background: tileGradient(theme.tile),
-                            boxShadow: tileShadow(theme.shadow),
-                          }}
-                        >
-                          <CategoryIcon
-                            name={studio.icon}
-                            className="h-5 w-5"
-                          />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="flex items-baseline gap-2">
-                            <span className="text-[14px] font-semibold tracking-[-0.02em]">
-                              {studio.name}
-                            </span>
-                            <span className="mono-label text-[9px] text-muted/60">
-                              Studio
-                            </span>
-                          </span>
-                          <span className="mt-0.5 block text-[12px] leading-relaxed text-muted">
-                            {studio.description}
-                          </span>
-                        </span>
-                        <span className="depth-raised flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-dashed border-ink/30 bg-paper text-ink">
-                          <ArrowUpRight className="h-4 w-4" />
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              <p className="mt-4 text-[11px] text-muted/70">
-                Audio and more studios are on the way.
-              </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+            <p className="border-t border-dashed border-ink/15 px-5 py-3 text-[10.5px] text-muted/70 sm:px-8 lg:px-10">
+              Audio and more studios are on the way.
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

@@ -547,7 +547,7 @@ export function TextTool({ tool }: { tool: Tool }) {
             output && tool.op !== "diff" && tool.op !== "json-diff" ? (
               <button
                 onClick={() => setOutput("")}
-                className="rounded-lg border border-line bg-card px-2 py-1.5 text-[10px] text-muted hover:text-ink"
+                className="depth-raised rounded-lg border border-line bg-card px-2 py-1.5 text-[10px] text-muted transition hover:border-ink/30 hover:text-ink"
               >
                 Clear
               </button>

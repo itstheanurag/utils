@@ -11,14 +11,15 @@ import {
   Wand2,
 } from "lucide-react";
 import { CategoryIcon } from "@/components/icon";
+import { GridFillers } from "@/components/grid-fillers";
 import { SingleToolWorkspace } from "@/components/tool-workspace";
 import {
   categoryBySlug,
   toolBySlug,
   tools,
-  TOOL_COUNT,
 } from "@/lib/registry";
 import { categoryTheme } from "@/lib/category-theme";
+import { hexToRgba } from "@/lib/utils";
 import { studioKindForCategory } from "@/lib/studio-router";
 import {
   buildToolContent,
@@ -28,6 +29,39 @@ import {
 type Params = { slug: string };
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
+
+function GuideSection({
+  id,
+  eyebrow,
+  title,
+  children,
+}: {
+  id?: string;
+  eyebrow?: string;
+  title?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      id={id}
+      className="border-b border-dashed border-ink/20 px-5 py-6 sm:px-8 lg:px-10"
+    >
+      <div className="max-w-3xl">
+        {eyebrow && <p className="mono-label text-brand">{eyebrow}</p>}
+        {title && (
+          <h2
+            className={`serif text-3xl leading-none tracking-[-0.03em] ${
+              eyebrow ? "mt-2" : ""
+            }`}
+          >
+            {title}
+          </h2>
+        )}
+        <div className={eyebrow || title ? "mt-4" : ""}>{children}</div>
+      </div>
+    </section>
+  );
+}
 
 export function generateStaticParams() {
   return tools.map((tool) => ({ slug: tool.slug }));
@@ -278,217 +312,185 @@ export default async function ToolPage({
 
       <section
         aria-labelledby="workspace-heading"
-        className="px-5 py-6 sm:px-8 lg:px-10"
+        className="border-b border-dashed border-ink/20"
       >
         <h2 id="workspace-heading" className="sr-only">
           {tool.name} workspace
         </h2>
-        <div className="depth-card overflow-hidden rounded-2xl border border-ink/10 bg-card">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-ink/15 bg-paper/60 px-4 py-3">
-            <div className="flex items-center gap-2.5">
-              <span className="depth-raised flex h-7 w-7 items-center justify-center rounded-lg bg-lime text-ink">
-                <Wand2 className="h-3.5 w-3.5" />
-              </span>
-              <div>
-                <p className="mono-label text-[9px] text-muted/60">
-                  Workspace
-                </p>
-                <p className="text-[12px] font-medium">{tool.name}</p>
-              </div>
-            </div>
-            <span className="depth-raised inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1 text-[10px] text-muted">
-              <span className="h-1.5 w-1.5 rounded-full bg-lime-deep" />
-              Runs locally
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-ink/15 bg-paper/50 px-5 py-3 sm:px-8 lg:px-10">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-lime text-ink">
+              <Wand2 className="h-3.5 w-3.5" />
             </span>
+            <div>
+              <p className="mono-label text-[9px] text-muted/60">Workspace</p>
+              <p className="text-[12px] font-medium">{tool.name}</p>
+            </div>
           </div>
-          <div className="bg-paper-2/30 p-3 sm:p-4">
-            <SingleToolWorkspace key={tool.slug} tool={tool} />
-          </div>
+          <span className="inline-flex items-center gap-1.5 text-[10px] text-muted">
+            <span className="h-1.5 w-1.5 rounded-full bg-lime-deep" />
+            Runs locally
+          </span>
+        </div>
+        <div className="tool-straight bg-paper-2/20 px-5 py-5 sm:px-8 lg:px-10">
+          <SingleToolWorkspace key={tool.slug} tool={tool} />
         </div>
       </section>
 
-      <section
-        aria-labelledby="about-heading"
-        className="border-t border-dashed border-ink/20 px-5 py-8 sm:px-8 lg:px-10"
+      <GuideSection eyebrow="The guide">
+        <p className="text-[10.5px] text-muted/70">
+          By the utils.sbs team · Reviewed {reviewed} ·{" "}
+          <Link
+            href="/methodology"
+            className="underline decoration-line underline-offset-2 hover:decoration-ink"
+          >
+            How we build and review tools
+          </Link>
+        </p>
+      </GuideSection>
+
+      <GuideSection id="quick-answer" eyebrow="Quick answer">
+        <p className="text-[13.5px] leading-relaxed text-ink/80">
+          {content.quickAnswer}
+        </p>
+      </GuideSection>
+
+      <GuideSection
+        id="about-heading"
+        title={`What is ${tool.name}?`}
       >
-        <div className="max-w-3xl">
-          <p className="mono-label text-brand">The guide</p>
-          <p className="mt-3 text-[10.5px] text-muted/70">
-            By the utils.sbs team · Reviewed {reviewed} ·{" "}
-            <Link
-              href="/methodology"
-              className="underline decoration-line underline-offset-2 hover:decoration-ink"
-            >
-              How we build and review tools
-            </Link>
-          </p>
+        <p className="text-[13.5px] leading-relaxed text-muted">
+          {content.what}
+        </p>
+      </GuideSection>
 
-          <div
-            id="quick-answer"
-            className="depth-raised mt-4 rounded-xl border border-dashed border-ink/20 bg-white p-4"
-          >
-            <h2 className="mono-label text-brand">Quick answer</h2>
-            <p className="mt-2 text-[13.5px] leading-relaxed text-ink/80">
-              {content.quickAnswer}
-            </p>
-          </div>
-
-          <h2
-            id="about-heading"
-            className="serif mt-9 text-3xl leading-none tracking-[-0.03em]"
-          >
-            What is {tool.name}?
-          </h2>
-          <p className="mt-4 text-[13.5px] leading-relaxed text-muted">
-            {content.what}
-          </p>
-
-          <h2 className="serif mt-9 text-3xl leading-none tracking-[-0.03em]">
-            At a glance
-          </h2>
-          <div className="depth-card mt-4 overflow-hidden rounded-xl border border-dashed border-ink/20 bg-white">
-            <table className="w-full text-left text-[12px]">
-              <tbody className="divide-y divide-dashed divide-ink/15">
-                {[
-                  [
-                    "Category",
-                    <Link
-                      key="category"
-                      href={`/category/${tool.category}`}
-                      className="underline decoration-line underline-offset-2 hover:decoration-ink"
-                    >
-                      {category.name}
-                    </Link>,
-                  ],
-                  ["Input", content.inputFormats],
-                  ["Output", content.outputFormats],
-                  ["Engine", content.engine],
-                  ["Processing", "In your browser"],
-                  ["Price", "Free"],
-                  ["Account", "Not required"],
-                ].map(([label, value]) => (
-                  <tr key={String(label)}>
-                    <th
-                      scope="row"
-                      className="w-28 bg-paper/50 px-3 py-2.5 align-top font-medium text-ink/70"
-                    >
-                      {label}
-                    </th>
-                    <td className="px-3 py-2.5 align-top text-muted">
-                      {value}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <h2 className="serif mt-9 text-3xl leading-none tracking-[-0.03em]">
-            How {tool.name} works
-          </h2>
-          <p className="mt-4 text-[13.5px] leading-relaxed text-muted">
-            {content.how}
-          </p>
-
-          <h2 className="serif mt-9 text-3xl leading-none tracking-[-0.03em]">
-            How to use {tool.name}
-          </h2>
-          <ol className="mt-4 space-y-3">
-            {content.steps.map((step, index) => (
-              <li key={step} className="flex gap-3 text-[13px] leading-relaxed text-muted">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ink font-mono text-[9px] text-paper">
-                  {index + 1}
-                </span>
-                <span>{step}</span>
-              </li>
+      <GuideSection title="At a glance">
+        <table className="w-full text-left text-[12px]">
+          <tbody className="divide-y divide-dashed divide-ink/15 border-y border-dashed border-ink/15">
+            {[
+              [
+                "Category",
+                <Link
+                  key="category"
+                  href={`/category/${tool.category}`}
+                  className="underline decoration-line underline-offset-2 hover:decoration-ink"
+                >
+                  {category.name}
+                </Link>,
+              ],
+              ["Input", content.inputFormats],
+              ["Output", content.outputFormats],
+              ["Engine", content.engine],
+              ["Processing", "In your browser"],
+              ["Price", "Free"],
+              ["Account", "Not required"],
+            ].map(([label, value]) => (
+              <tr key={String(label)}>
+                <th
+                  scope="row"
+                  className="w-28 py-2.5 pr-4 align-top font-medium text-ink/70"
+                >
+                  {label}
+                </th>
+                <td className="py-2.5 align-top text-muted">{value}</td>
+              </tr>
             ))}
-          </ol>
+          </tbody>
+        </table>
+      </GuideSection>
 
-          <h2 className="serif mt-9 text-3xl leading-none tracking-[-0.03em]">
-            When to use {tool.name}
-          </h2>
-          <ul className="mt-4 space-y-2">
-            {content.useCases.map((useCase) => (
-              <li
-                key={useCase}
-                className="flex gap-2 text-[13px] leading-relaxed text-muted"
+      <GuideSection title={`How ${tool.name} works`}>
+        <p className="text-[13.5px] leading-relaxed text-muted">
+          {content.how}
+        </p>
+      </GuideSection>
+
+      <GuideSection title={`How to use ${tool.name}`}>
+        <ol className="space-y-3">
+          {content.steps.map((step, index) => (
+            <li
+              key={step}
+              className="flex gap-3 text-[13px] leading-relaxed text-muted"
+            >
+              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ink font-mono text-[9px] text-paper">
+                {index + 1}
+              </span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+      </GuideSection>
+
+      <GuideSection title={`When to use ${tool.name}`}>
+        <ul className="space-y-2">
+          {content.useCases.map((useCase) => (
+            <li
+              key={useCase}
+              className="flex gap-2 text-[13px] leading-relaxed text-muted"
+            >
+              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-lime-deep" />
+              <span>{useCase}</span>
+            </li>
+          ))}
+        </ul>
+      </GuideSection>
+
+      {content.inputs.length > 0 && (
+        <GuideSection title="Inputs and options">
+          <dl className="border-t border-dashed border-ink/15">
+            {content.inputs.map((input) => (
+              <div
+                key={input.label}
+                className="grid gap-1 border-b border-dashed border-ink/15 py-3 sm:grid-cols-[180px_1fr]"
               >
-                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-lime-deep" />
-                <span>{useCase}</span>
-              </li>
+                <dt className="text-[12px] font-medium">{input.label}</dt>
+                <dd className="text-[11.5px] leading-relaxed text-muted">
+                  {input.help}
+                </dd>
+              </div>
             ))}
-          </ul>
+          </dl>
+        </GuideSection>
+      )}
 
-          {content.inputs.length > 0 && (
-            <>
-              <h2 className="serif mt-9 text-3xl leading-none tracking-[-0.03em]">
-                Inputs and options
-              </h2>
-              <dl className="mt-4 grid gap-2 sm:grid-cols-2">
-                {content.inputs.map((input) => (
-                  <div
-                    key={input.label}
-                    className="depth-card rounded-lg border border-dashed border-ink/20 bg-white p-3"
-                  >
-                    <dt className="text-[12px] font-medium">{input.label}</dt>
-                    <dd className="mt-1 text-[11px] leading-relaxed text-muted">
-                      {input.help}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </>
-          )}
-
-          {content.formula && (
-            <>
-              <h2 className="serif mt-9 text-3xl leading-none tracking-[-0.03em]">
-                How the calculation works
-              </h2>
-              <p className="depth-inset mt-4 rounded-xl border border-dashed border-ink/20 bg-white p-4 font-mono text-[12px] leading-relaxed text-ink/80">
-                {content.formula}
-              </p>
-              <p className="mt-3 text-[12px] leading-relaxed text-muted">
-                The result is calculated from the values you enter and displayed
-                immediately. It is a reference calculation, not financial,
-                medical or legal advice.
-              </p>
-            </>
-          )}
-
-          <h2 className="serif mt-9 text-3xl leading-none tracking-[-0.03em]">
-            Limitations
-          </h2>
-          <p className="mt-4 text-[13.5px] leading-relaxed text-muted">
-            {content.limitations}
+      {content.formula && (
+        <GuideSection title="How the calculation works">
+          <p className="border-y border-dashed border-ink/15 py-4 font-mono text-[12px] leading-relaxed text-ink/80">
+            {content.formula}
           </p>
-
-          <h2 className="serif mt-9 text-3xl leading-none tracking-[-0.03em]">
-            Privacy and accuracy
-          </h2>
-          <p className="mt-4 text-[13.5px] leading-relaxed text-muted">
-            {tool.name} processes its input in the browser whenever the platform
-            API allows it. Files and values are not uploaded to a server for
-            processing, and the tool does not require an account. For
-            calculations, use the result as a reference and verify important
-            decisions against the source formula or a qualified professional.{" "}
-            <Link
-              href="/methodology"
-              className="font-medium text-ink underline decoration-line underline-offset-2 hover:decoration-ink"
-            >
-              Read our methodology
-            </Link>
-            .
+          <p className="mt-3 text-[12px] leading-relaxed text-muted">
+            The result is calculated from the values you enter and displayed
+            immediately. It is a reference calculation, not financial, medical
+            or legal advice.
           </p>
-        </div>
-      </section>
+        </GuideSection>
+      )}
 
-      <section
-        id="faq"
-        aria-labelledby="faq-heading"
-        className="border-t border-dashed border-ink/20 px-5 py-8 sm:px-8 lg:px-10"
-      >
-        <div className="max-w-3xl">
+      <GuideSection title="Limitations">
+        <p className="text-[13.5px] leading-relaxed text-muted">
+          {content.limitations}
+        </p>
+      </GuideSection>
+
+      <GuideSection title="Privacy and accuracy">
+        <p className="text-[13.5px] leading-relaxed text-muted">
+          {tool.name} processes its input in the browser whenever the platform
+          API allows it. Files and values are not uploaded to a server for
+          processing, and the tool does not require an account. For
+          calculations, use the result as a reference and verify important
+          decisions against the source formula or a qualified professional.{" "}
+          <Link
+            href="/methodology"
+            className="font-medium text-ink underline decoration-line underline-offset-2 hover:decoration-ink"
+          >
+            Read our methodology
+          </Link>
+          .
+        </p>
+      </GuideSection>
+
+      <section id="faq" aria-labelledby="faq-heading">
+        <div className="px-5 py-6 sm:px-8 lg:px-10">
           <p className="mono-label text-brand">FAQ</p>
           <h2
             id="faq-heading"
@@ -496,54 +498,65 @@ export default async function ToolPage({
           >
             {tool.name} questions
           </h2>
-          <div className="mt-4 divide-y divide-dashed divide-ink/15 border-y border-dashed border-ink/15">
-            {content.faqs.map((faq) => (
-              <div key={faq.question} className="py-4">
+        </div>
+        <ul className="collapsed-grid list-none grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+          {content.faqs.map((faq) => (
+            <li key={faq.question} className="min-w-0">
+              <div className="h-full bg-white p-4">
                 <h3 className="text-[13px] font-medium">{faq.question}</h3>
-                <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">
+                <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
                   {faq.answer}
                 </p>
               </div>
-            ))}
-          </div>
-        </div>
+            </li>
+          ))}
+          <GridFillers count={content.faqs.length} as="li" />
+        </ul>
       </section>
 
-      <section className="border-t border-dashed border-ink/20 px-5 py-8 sm:px-8 lg:px-10">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <div>
-            <p className="mono-label text-brand">Keep going</p>
-            <h2 className="serif mt-1 text-3xl leading-none tracking-[-0.03em]">
-              Related {category.name.toLowerCase()} tools
-            </h2>
+      <section>
+        <div className="px-5 py-6 sm:px-8 lg:px-10">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="mono-label text-brand">Keep going</p>
+              <h2 className="serif mt-1 text-3xl leading-none tracking-[-0.03em]">
+                Related {category.name.toLowerCase()} tools
+              </h2>
+            </div>
+            <Link
+              href={`/category/${tool.category}`}
+              className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink hover:text-brand"
+            >
+              All {category.name.toLowerCase()} tools
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
-          <Link
-            href={`/category/${tool.category}`}
-            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink hover:text-brand"
-          >
-            All {category.name.toLowerCase()} tools
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
         </div>
 
-        <ul className="mt-4 grid list-none gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="collapsed-grid list-none grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {related.map((item) => (
-            <li key={item.slug}>
+            <li key={item.slug} className="min-w-0">
               <Link
                 href={`/tools/${item.slug}`}
-                className="depth-card depth-card-hover group flex h-full flex-col rounded-xl border border-dashed border-ink/20 bg-white p-3.5 transition-colors hover:border-ink/45 hover:bg-paper-2/30"
+                className="group flex h-full w-full flex-col bg-white p-4 transition-colors hover:bg-paper-2/50"
+                style={{
+                  backgroundImage: `linear-gradient(135deg, ${hexToRgba(theme.tile, 0.11)} 0%, rgba(255,255,255,0) 54%, ${hexToRgba(theme.tile, 0.05)} 100%)`,
+                }}
               >
                 <span className="flex items-start justify-between gap-2">
                   <span
-                    className="flex h-8 w-8 items-center justify-center rounded-lg"
-                    style={{ background: theme.card }}
+                    className="flex h-9 w-9 items-center justify-center rounded-lg text-white"
+                    style={{
+                      background: `linear-gradient(145deg, color-mix(in srgb, white 20%, ${theme.tile}) 0%, ${theme.tile} 55%, color-mix(in srgb, black 8%, ${theme.tile}) 100%)`,
+                      boxShadow: `0 8px 16px -12px ${theme.shadow}`,
+                    }}
                   >
                     <CategoryIcon
                       name={category.icon}
-                      className="h-4 w-4 text-ink"
+                      className="h-4 w-4"
                     />
                   </span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-muted/40 transition group-hover:text-ink" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-muted/40 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
                 </span>
                 <span className="mt-3 text-[13px] font-medium">
                   {item.name}
@@ -554,19 +567,8 @@ export default async function ToolPage({
               </Link>
             </li>
           ))}
+          <GridFillers count={related.length} as="li" />
         </ul>
-
-        <p className="mt-8 text-[11px] text-muted">
-          {tool.name} is one of {TOOL_COUNT} browser tools on utils.sbs. Browse
-          the full{" "}
-          <Link
-            href="/categories"
-            className="underline decoration-line underline-offset-2 hover:decoration-ink"
-          >
-            category index
-          </Link>{" "}
-          to find another job to finish.
-        </p>
       </section>
     </article>
   );

@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, ShieldCheck, Sparkles } from "lucide-react";
 import { CategoryIcon } from "@/components/icon";
+import { GridFillers } from "@/components/grid-fillers";
 import {
   categories,
   categoryBySlug,
   toolsInCategory,
 } from "@/lib/registry";
 import { categoryTheme } from "@/lib/category-theme";
+import { hexToRgba } from "@/lib/utils";
 import { studioKindForCategory } from "@/lib/studio-router";
 
 type Params = { slug: string };
@@ -177,8 +179,8 @@ export default async function CategoryPage({
               Home
             </Link>
             <span className="text-muted/30">/</span>
-            <Link href="/categories" className="hover:text-ink">
-              Categories
+            <Link href="/tools" className="hover:text-ink">
+              All tools
             </Link>
             <span className="text-muted/30">/</span>
             <span className="text-ink">{category.name}</span>
@@ -227,43 +229,48 @@ export default async function CategoryPage({
         </div>
       </header>
 
-      <section
-        aria-labelledby="tools-heading"
-        className="px-5 py-6 sm:px-8 lg:px-10"
-      >
-        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div>
-            <p className="mono-label text-brand">The shelf</p>
-            <h2
-              id="tools-heading"
-              className="serif mt-1 text-3xl leading-none tracking-[-0.03em]"
-            >
-              All {category.name.toLowerCase()} tools
-            </h2>
+      <section aria-labelledby="tools-heading">
+        <div className="px-5 py-5 sm:px-8 lg:px-10">
+          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+            <div>
+              <p className="mono-label text-brand">The shelf</p>
+              <h2
+                id="tools-heading"
+                className="serif mt-1 text-3xl leading-none tracking-[-0.03em]"
+              >
+                All {category.name.toLowerCase()} tools
+              </h2>
+            </div>
+            <p className="text-[11px] text-muted">
+              {items.length} tools · updated for {new Date().getFullYear()}
+            </p>
           </div>
-          <p className="text-[11px] text-muted">
-            {items.length} tools · updated for {new Date().getFullYear()}
-          </p>
         </div>
 
-        <ul className="mt-4 grid list-none gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="collapsed-grid list-none grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((tool) => (
-            <li key={tool.slug}>
+            <li key={tool.slug} className="min-w-0">
               <Link
                 href={`/tools/${tool.slug}`}
-                className="depth-card depth-card-hover group flex h-full flex-col rounded-xl border border-dashed border-ink/20 bg-white p-3.5 text-left transition-colors hover:border-ink/45 hover:bg-paper-2/30"
+                className="group flex h-full w-full flex-col bg-white p-4 text-left transition-colors hover:bg-paper-2/50"
+                style={{
+                  backgroundImage: `linear-gradient(135deg, ${hexToRgba(theme.tile, 0.11)} 0%, rgba(255,255,255,0) 54%, ${hexToRgba(theme.tile, 0.05)} 100%)`,
+                }}
               >
                 <span className="flex w-full items-start justify-between gap-2">
                   <span
-                    className="flex h-8 w-8 items-center justify-center rounded-lg"
-                    style={{ background: theme.card }}
+                    className="flex h-9 w-9 items-center justify-center rounded-lg text-white"
+                    style={{
+                      background: `linear-gradient(145deg, color-mix(in srgb, white 20%, ${theme.tile}) 0%, ${theme.tile} 55%, color-mix(in srgb, black 8%, ${theme.tile}) 100%)`,
+                      boxShadow: `0 8px 16px -12px ${theme.shadow}`,
+                    }}
                   >
                     <CategoryIcon
                       name={category.icon}
-                      className="h-4 w-4 text-ink"
+                      className="h-4 w-4"
                     />
                   </span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-muted/40 transition group-hover:text-ink" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-muted/40 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
                 </span>
                 <span className="mt-3 flex items-baseline gap-2">
                   <span className="text-[13px] font-medium">{tool.name}</span>
@@ -279,12 +286,13 @@ export default async function CategoryPage({
               </Link>
             </li>
           ))}
+          <GridFillers count={items.length} as="li" />
         </ul>
       </section>
 
       <section
         aria-labelledby="about-heading"
-        className="border-t border-dashed border-ink/20 px-5 py-8 sm:px-8 lg:px-10"
+        className="border-b border-dashed border-ink/20 px-5 py-8 sm:px-8 lg:px-10"
       >
         <div className="max-w-3xl">
           <p className="mono-label text-brand">How this shelf works</p>
@@ -310,10 +318,10 @@ export default async function CategoryPage({
             <p>
               Looking for something else? Browse the full{" "}
               <Link
-                href="/categories"
+                href="/tools"
                 className="font-medium text-ink underline decoration-line underline-offset-2 hover:decoration-ink"
               >
-                category index
+                tool index
               </Link>{" "}
               or search the catalogue from the{" "}
               <Link
@@ -326,39 +334,45 @@ export default async function CategoryPage({
             </p>
           </div>
         </div>
+      </section>
 
-        <div id="faq" className="mt-8 border-t border-dashed border-ink/15 pt-6">
-          <h2 className="serif text-3xl tracking-[-0.03em]">
+      <section id="faq" aria-labelledby="faq-heading">
+        <div className="px-5 py-6 sm:px-8 lg:px-10">
+          <h2
+            id="faq-heading"
+            className="serif text-3xl tracking-[-0.03em]"
+          >
             {category.name} tool questions
           </h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {faqs.map((faq) => (
-              <div
-                key={faq.question}
-                className="depth-card rounded-lg border border-dashed border-ink/20 bg-white p-4"
-              >
-                <h3 className="text-[12.5px] font-medium">{faq.question}</h3>
+        </div>
+        <ul className="collapsed-grid list-none grid-cols-1 border-x border-dashed border-ink/20 sm:grid-cols-2">
+          {faqs.map((faq) => (
+            <li key={faq.question} className="min-w-0">
+              <div className="h-full bg-white p-4">
+                <h3 className="text-[12.5px] font-medium">
+                  {faq.question}
+                </h3>
                 <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">
                   {faq.answer}
                 </p>
               </div>
-            ))}
-          </div>
-        </div>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        <div className="mt-8 border-t border-dashed border-ink/15 pt-6">
-          <h2 className="serif text-2xl tracking-[-0.03em]">Keep wandering</h2>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {others.map((other) => (
-              <Link
-                key={other.slug}
-                href={`/category/${other.slug}`}
-                className="depth-raised rounded-full border border-line bg-card px-3 py-2 text-xs text-muted transition hover:border-ink/30 hover:text-ink"
-              >
-                {other.name}
-              </Link>
-            ))}
-          </div>
+      <section className="px-5 py-6 sm:px-8 lg:px-10">
+        <h2 className="serif text-2xl tracking-[-0.03em]">Keep wandering</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {others.map((other) => (
+            <Link
+              key={other.slug}
+              href={`/category/${other.slug}`}
+              className="depth-raised rounded-full border border-line bg-card px-3 py-2 text-xs text-muted transition hover:border-ink/30 hover:text-ink"
+            >
+              {other.name}
+            </Link>
+          ))}
         </div>
       </section>
     </article>

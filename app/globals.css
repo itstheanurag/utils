@@ -212,6 +212,46 @@ select:focus-visible,
         0 16px 32px -24px rgba(28, 24, 19, 0.4);
 }
 
+/* Tool workspaces use the straight border language for fields and results. */
+.tool-straight textarea,
+.tool-straight input:not([type="checkbox"]):not([type="range"]):not([type="color"]),
+.tool-straight select,
+.tool-straight .tool-panel {
+    border-radius: 0 !important;
+}
+
+/* Joined grid: shared internal rules, no outer side borders and no gaps. */
+.collapsed-grid {
+    display: grid;
+    gap: 0;
+    border-top: 1px dashed var(--color-line);
+    background: var(--color-card);
+}
+
+.collapsed-grid > * {
+    min-width: 0;
+    border-right: 1px dashed var(--color-line);
+    border-bottom: 1px dashed var(--color-line);
+}
+
+@media (max-width: 639px) {
+    .collapsed-grid > * {
+        border-right: 0;
+    }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+    .collapsed-grid > *:nth-child(2n) {
+        border-right: 0;
+    }
+}
+
+@media (min-width: 1024px) {
+    .collapsed-grid > *:nth-child(3n) {
+        border-right: 0;
+    }
+}
+
 .marquee-track {
     animation: marquee 38s linear infinite;
 }

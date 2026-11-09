@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, BookOpen } from "lucide-react";
 import { CategoryIcon } from "@/components/icon";
+import { GridFillers } from "@/components/grid-fillers";
 import {
   categories,
   tools,
@@ -9,6 +10,7 @@ import {
   TOOL_COUNT,
 } from "@/lib/registry";
 import { categoryTheme } from "@/lib/category-theme";
+import { hexToRgba } from "@/lib/utils";
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
 
@@ -107,18 +109,18 @@ export default function AllToolsPage() {
         </div>
       </nav>
 
-      <div className="px-5 py-8 sm:px-8 lg:px-10">
-        {categories.map((category) => {
-          const items = toolsInCategory(category.slug);
-          const theme = categoryTheme(category.slug);
+      {categories.map((category) => {
+        const items = toolsInCategory(category.slug);
+        const theme = categoryTheme(category.slug);
 
-          return (
-            <section
-              key={category.slug}
-              id={`category-${category.slug}`}
-              aria-labelledby={`heading-${category.slug}`}
-              className="scroll-mt-4 border-b border-dashed border-ink/15 py-7 first:pt-0 last:border-0"
-            >
+        return (
+          <section
+            key={category.slug}
+            id={`category-${category.slug}`}
+            aria-labelledby={`heading-${category.slug}`}
+            className="scroll-mt-4"
+          >
+            <div className="px-5 py-5 sm:px-8 lg:px-10">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span
@@ -128,10 +130,7 @@ export default function AllToolsPage() {
                       boxShadow: `0 10px 20px -12px ${theme.shadow}`,
                     }}
                   >
-                    <CategoryIcon
-                      name={category.icon}
-                      className="h-5 w-5"
-                    />
+                    <CategoryIcon name={category.icon} className="h-5 w-5" />
                   </span>
                   <div>
                     <h2
@@ -153,33 +152,56 @@ export default function AllToolsPage() {
                   <ArrowUpRight className="h-3 w-3" />
                 </Link>
               </div>
+            </div>
 
-              <ul className="mt-4 grid gap-x-8 gap-y-1 sm:grid-cols-2">
-                {items.map((tool) => (
-                  <li key={tool.slug}>
-                    <Link
-                      href={`/tools/${tool.slug}`}
-                      className="group flex items-start justify-between gap-3 rounded-lg border border-transparent px-2 py-2 transition hover:border-dashed hover:border-ink/15 hover:bg-paper-2/50"
-                    >
-                      <span className="min-w-0">
-                        <span className="block text-[12.5px] font-medium text-ink">
-                          {tool.name}
-                        </span>
-                        <span className="mt-0.5 line-clamp-1 block text-[10.5px] text-muted">
-                          {tool.description}
-                        </span>
+            <ul className="collapsed-grid list-none grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+              {items.map((tool) => (
+                <li key={tool.slug} className="min-w-0">
+                  <Link
+                    href={`/tools/${tool.slug}`}
+                    className="group flex h-full w-full flex-col bg-white p-4 transition-colors hover:bg-paper-2/50"
+                    style={{
+                      backgroundImage: `linear-gradient(135deg, ${hexToRgba(theme.tile, 0.11)} 0%, rgba(255,255,255,0) 54%, ${hexToRgba(theme.tile, 0.05)} 100%)`,
+                    }}
+                  >
+                    <span className="flex w-full items-start justify-between gap-2">
+                      <span
+                        className="flex h-9 w-9 items-center justify-center rounded-lg text-white"
+                        style={{
+                          background: `linear-gradient(145deg, color-mix(in srgb, white 20%, ${theme.tile}) 0%, ${theme.tile} 55%, color-mix(in srgb, black 8%, ${theme.tile}) 100%)`,
+                          boxShadow: `0 8px 16px -12px ${theme.shadow}`,
+                        }}
+                      >
+                        <CategoryIcon
+                          name={category.icon}
+                          className="h-4 w-4"
+                        />
                       </span>
-                      <ArrowUpRight className="mt-0.5 h-3 w-3 shrink-0 text-muted/30 transition group-hover:text-ink" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          );
-        })}
-      </div>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-muted/40 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
+                    </span>
+                    <span className="mt-3 flex items-baseline gap-2">
+                      <span className="text-[13px] font-medium">
+                        {tool.name}
+                      </span>
+                      {tool.badge && (
+                        <span className="rounded-full bg-paper-2 px-1.5 py-px font-mono text-[8px] uppercase tracking-[0.1em] text-muted">
+                          {tool.badge}
+                        </span>
+                      )}
+                    </span>
+                    <span className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted">
+                      {tool.description}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+              <GridFillers count={items.length} as="li" />
+            </ul>
+          </section>
+        );
+      })}
 
-      <aside className="border-t border-dashed border-ink/20 px-5 py-8 sm:px-8 lg:px-10">
+      <aside className="px-5 py-8 sm:px-8 lg:px-10">
         <div className="depth-card flex flex-col items-start justify-between gap-4 rounded-xl border border-dashed border-ink/20 bg-white p-5 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
             <span className="depth-raised flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-lime text-ink">
