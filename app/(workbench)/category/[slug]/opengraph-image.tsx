@@ -32,5 +32,6 @@ export default async function Image({
     description: `${category.tagline}. ${count} free browser-based tools that run locally in your browser.`,
     accent: category.accent,
     meta: `${count} tools · utils.sbs`,
+    activeCategory: slug,
   });
 }

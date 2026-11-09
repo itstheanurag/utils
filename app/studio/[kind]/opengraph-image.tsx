@@ -60,5 +60,6 @@ export default async function Image({
     description: studio.description,
     accent: category?.accent ?? theme.tile,
     meta: "Full-page editor · utils.sbs",
+    activeCategory: studio.category,
   });
 }
