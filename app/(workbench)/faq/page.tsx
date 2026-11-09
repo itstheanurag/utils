@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, HelpCircle } from "lucide-react";
 import { CATEGORY_COUNT, TOOL_COUNT } from "@/lib/registry";
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
@@ -89,65 +89,46 @@ const jsonLd = {
 
 export default function FaqPage() {
   return (
-    <article className="mx-auto max-w-[1100px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+    <div className="mx-auto max-w-[860px] px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <nav
-        aria-label="Breadcrumb"
-        className="flex flex-wrap items-center gap-2 text-[11px] text-muted"
-      >
-        <Link href="/" className="hover:text-ink">
-          Home
-        </Link>
-        <span className="text-muted/30">/</span>
-        <span className="text-ink">FAQ</span>
-      </nav>
+      <p className="mono-label text-muted">FAQ</p>
+      <h1 className="serif mt-4 text-5xl leading-[0.9] tracking-[-0.04em] sm:text-7xl">
+        Questions, answered.
+      </h1>
+      <p className="mt-6 text-[15px] leading-relaxed text-muted">
+        The short answers about pricing, accounts, privacy, limits and how the{" "}
+        {TOOL_COUNT} tools across {CATEGORY_COUNT} categories work.
+      </p>
 
-      <div className="mt-6 max-w-3xl">
-        <p className="mono-label text-brand">FAQ</p>
-        <h1 className="serif mt-3 text-5xl leading-[0.9] tracking-[-0.04em] sm:text-6xl">
-          Questions, answered.
-        </h1>
-        <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-muted">
-          The short answers about pricing, accounts, privacy, limits and how the{" "}
-          {TOOL_COUNT} tools across {CATEGORY_COUNT} categories work.
-        </p>
-      </div>
-
-      <div id="faq" className="mt-10 space-y-1">
-        {faqs.map((faq, index) => (
-          <section key={faq.question} className="py-4">
-            <h2 className="flex items-start gap-3 text-[15px] font-medium">
-              <span className="mt-0.5 font-mono text-[10px] text-muted/50">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              {faq.question}
-            </h2>
-            <p className="mt-2 pl-8 text-[13px] leading-relaxed text-muted">
-              {faq.answer}
-            </p>
+      <div id="faq" className="mt-12 space-y-8 text-sm leading-relaxed text-muted">
+        {faqs.map((faq) => (
+          <section key={faq.question}>
+            <h2 className="text-lg font-medium text-ink">{faq.question}</h2>
+            <p className="mt-2">{faq.answer}</p>
           </section>
         ))}
       </div>
 
-      <div className="mt-10 flex flex-wrap items-center gap-2">
-        <Link
-          href="/tools"
-          className="depth-ink inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-2 text-xs font-medium text-paper hover:bg-ink-soft"
-        >
-          Browse all {TOOL_COUNT} tools
-          <ArrowUpRight className="h-3.5 w-3.5 text-lime" />
-        </Link>
-        <Link
-          href="/methodology"
-          className="depth-raised rounded-full border border-line bg-card px-3 py-2 text-xs text-muted transition hover:border-ink/30 hover:text-ink"
-        >
-          Read the methodology
-        </Link>
+      <div className="mt-12 flex items-center gap-3 rounded-2xl border border-ink/10 bg-lime p-5">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-lime">
+          <HelpCircle className="h-4 w-4" />
+        </span>
+        <p className="text-xs leading-relaxed text-ink/80">
+          Still curious? The tools are local-first, free and do not require an
+          account.
+        </p>
       </div>
-    </article>
+
+      <Link
+        href="/tools"
+        className="mt-8 inline-flex items-center gap-2 text-xs font-medium underline decoration-lime decoration-2 underline-offset-4"
+      >
+        Browse all tools <ArrowUpRight className="h-3.5 w-3.5" />
+      </Link>
+    </div>
   );
 }
