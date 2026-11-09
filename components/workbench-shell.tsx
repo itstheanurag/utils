@@ -109,12 +109,20 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
                 utils<span className="text-brand">.sbs</span>
               </span>
             </Link>
-            <Link
-              href="/categories"
-              className="ml-auto text-[11px] text-muted transition hover:text-ink"
-            >
-              All {CATEGORY_COUNT} shelves
-            </Link>
+            <div className="ml-auto flex items-center gap-4">
+              <Link
+                href="/tools"
+                className="text-[11px] text-muted transition hover:text-ink"
+              >
+                All {TOOL_COUNT} tools
+              </Link>
+              <Link
+                href="/categories"
+                className="text-[11px] text-muted transition hover:text-ink"
+              >
+                All {CATEGORY_COUNT} shelves
+              </Link>
+            </div>
           </div>
         </header>
 
@@ -207,6 +215,15 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
             <div className="flex flex-wrap items-center gap-4">
               <Link href="/categories" className="hover:text-ink">
                 Categories
+              </Link>
+              <Link href="/tools" className="hover:text-ink">
+                All tools
+              </Link>
+              <Link href="/methodology" className="hover:text-ink">
+                Methodology
+              </Link>
+              <Link href="/faq" className="hover:text-ink">
+                FAQ
               </Link>
               <Link href="/privacy" className="hover:text-ink">
                 Privacy

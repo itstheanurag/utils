@@ -63,6 +63,18 @@ Every tool has a page at ${BASE}/tools/{slug}. Each page includes:
 
 See ${BASE}/categories for the full category index.
 
+## All tools
+
+See ${BASE}/tools for the complete index of every tool, grouped by category.
+
+## Methodology
+
+How the tools are built, how calculations work, privacy and limitations: ${BASE}/methodology
+
+## FAQ
+
+Common questions about pricing, accounts, privacy, file limits and browser support: ${BASE}/faq
+
 ## Optional
 
 - Sitemap: ${BASE}/sitemap.xml

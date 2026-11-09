@@ -34,7 +34,10 @@ ${shelves}
 ## Site information
 
 - Home: ${BASE}
+- All tools: ${BASE}/tools
 - Category index: ${BASE}/categories
+- Methodology: ${BASE}/methodology
+- FAQ: ${BASE}/faq
 - Privacy: ${BASE}/privacy
 - Sitemap: ${BASE}/sitemap.xml
 - Short overview: ${BASE}/llms.txt

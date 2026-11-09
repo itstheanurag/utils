@@ -16,6 +16,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const studio = pathname.startsWith("/studio") || Boolean(tool && usesStudio(tool));
   const workbench =
     pathname === "/" ||
+    pathname === "/tools" ||
     pathname.startsWith("/category/") ||
     pathname.startsWith("/tools/");
 
