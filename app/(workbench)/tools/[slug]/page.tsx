@@ -21,6 +21,7 @@ import {
 import { categoryTheme } from "@/lib/category-theme";
 import { hexToRgba } from "@/lib/utils";
 import { studioKindForCategory } from "@/lib/studio-router";
+import { STUDIOS_ENABLED } from "@/lib/studio-access";
 import {
   buildToolContent,
   relatedToolLinks,
@@ -289,7 +290,7 @@ export default async function ToolPage({
               </div>
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">
-              {studioKind && (
+              {STUDIOS_ENABLED && studioKind && (
                 <Link
                   href={`/studio/${studioKind}`}
                   className="depth-ink inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-2 text-[11px] font-medium text-paper hover:bg-ink-soft"

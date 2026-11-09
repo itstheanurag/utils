@@ -214,7 +214,8 @@ select:focus-visible,
 
 /* Tool workspaces use the straight border language for fields and results. */
 .tool-straight textarea,
-.tool-straight input:not([type="checkbox"]):not([type="range"]):not([type="color"]),
+.tool-straight
+    input:not([type="checkbox"]):not([type="range"]):not([type="color"]),
 .tool-straight select,
 .tool-straight .tool-panel {
     border-radius: 0 !important;
@@ -366,4 +367,110 @@ input[type="color"]::-webkit-color-swatch {
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
+}
+
+/* Markdown preview used by the Document and Ebook studios. */
+.doc-preview {
+    color: #1c1813;
+}
+.doc-preview h1 {
+    margin: 0 0 0.5em;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 2.2em;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+.doc-preview h2 {
+    margin: 1.4em 0 0.5em;
+    font-size: 1.45em;
+    line-height: 1.2;
+}
+.doc-preview h3 {
+    margin: 1em 0 0.4em;
+    font-size: 1.1em;
+    line-height: 1.3;
+}
+.doc-preview p,
+.doc-preview li,
+.doc-preview td,
+.doc-preview th {
+    line-height: inherit;
+}
+.doc-preview p {
+    margin: 0 0 0.8em;
+}
+.doc-preview ul,
+.doc-preview ol {
+    margin: 0 0 0.9em;
+    padding-left: 1.3em;
+}
+.doc-preview ul {
+    list-style: disc;
+}
+.doc-preview ol {
+    list-style: decimal;
+}
+.doc-preview hr {
+    margin: 1.4em 0;
+    border: 0;
+    border-top: 1px solid #e7e1d8;
+}
+.doc-preview table {
+    width: 100%;
+    margin: 1em 0;
+    border-collapse: collapse;
+}
+.doc-preview th,
+.doc-preview td {
+    padding: 0.45em 0.3em;
+    border-bottom: 1px solid #e7e1d8;
+    text-align: left;
+}
+.doc-preview blockquote {
+    margin: 1em 0;
+    padding-left: 1em;
+    border-left: 3px solid #c2410c;
+    color: #746c61;
+}
+.doc-preview code {
+    padding: 0.1em 0.25em;
+    border-radius: 3px;
+    background: #f4ede4;
+    font-family: ui-monospace, monospace;
+    font-size: 0.9em;
+}
+.doc-preview a {
+    color: #c2410c;
+    text-decoration: underline;
+}
+
+/* Studio pages are fixed-height workspaces: the page itself never scrolls,
+   internal panels scroll without visible scrollbars, and cards stay square. */
+body:has([data-studio-variant="page"]) {
+    overflow: hidden;
+}
+
+[data-studio-variant="page"],
+[data-studio-variant="page"] * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+[data-studio-variant="page"] *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+[data-studio-variant="page"]
+    :is(
+        .rounded,
+        .rounded-sm,
+        .rounded-md,
+        .rounded-lg,
+        .rounded-xl,
+        .rounded-2xl,
+        .rounded-3xl
+    ) {
+    border-radius: 0;
 }

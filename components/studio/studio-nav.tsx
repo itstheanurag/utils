@@ -8,11 +8,29 @@ import { ArrowUpRight, LockKeyhole } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toolBySlug } from "@/lib/registry";
 import { studioKindForTool, type StudioKind } from "@/lib/studio-router";
+import { STUDIOS_ENABLED } from "@/lib/studio-access";
 
 const TABS: Array<{ href: string; label: string; kind: StudioKind }> = [
   { href: "/studio/images", label: "Images", kind: "images" },
+  { href: "/studio/screenshots", label: "Screenshots", kind: "screenshots" },
+  { href: "/studio/audio", label: "Audio", kind: "audio" },
   { href: "/studio/video", label: "Video", kind: "video" },
   { href: "/studio/pdf", label: "PDF", kind: "pdf" },
+  { href: "/studio/presentations", label: "Presentations", kind: "presentations" },
+  { href: "/studio/social", label: "Social", kind: "social" },
+  { href: "/studio/data", label: "Data", kind: "data" },
+  { href: "/studio/code", label: "Code", kind: "code" },
+  { href: "/studio/subtitles", label: "Subtitles", kind: "subtitles" },
+  { href: "/studio/mockups", label: "Mockups", kind: "mockups" },
+  { href: "/studio/batch", label: "Batch", kind: "batch" },
+  { href: "/studio/design", label: "Design", kind: "design" },
+  { href: "/studio/api", label: "API", kind: "api" },
+  { href: "/studio/seo", label: "SEO", kind: "seo" },
+  { href: "/studio/documents", label: "Documents", kind: "documents" },
+  { href: "/studio/print", label: "Print", kind: "print" },
+  { href: "/studio/ebooks", label: "Ebooks", kind: "ebooks" },
+  { href: "/studio/whiteboard", label: "Whiteboard", kind: "whiteboard" },
+  { href: "/studio/capture", label: "Capture", kind: "capture" },
 ];
 
 export function StudioNav() {
@@ -48,7 +66,7 @@ export function StudioNav() {
         <span className="mono-label hidden text-muted md:block">Studio</span>
 
         <nav className="flex min-w-0 items-center gap-1 overflow-x-auto">
-          {TABS.map((tab) => {
+          {STUDIOS_ENABLED && TABS.map((tab) => {
             const active = currentKind === tab.kind;
             return (
               <Link

@@ -4,10 +4,7 @@ import { usePathname } from "next/navigation";
 import { SiteHeader } from "./site-header";
 import { SiteFooter } from "./site-footer";
 
-const CONTENT_PAGES = new Set([
-  "/privacy",
-  "/faq",
-]);
+const CONTENT_PAGES = new Set(["/privacy", "/faq"]);
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "";

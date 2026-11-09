@@ -2,13 +2,31 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StudioWorkspace } from "@/components/studio/studio-page";
 import { STUDIO_KINDS, type StudioKind } from "@/lib/studio-router";
+import { STUDIOS_ENABLED } from "@/lib/studio-access";
 
 type Params = { kind: string };
 
 const STUDIO_LABEL: Record<StudioKind, string> = {
   images: "Image studio",
+  screenshots: "Screenshot studio",
+  audio: "Audio studio",
   video: "Video studio",
   pdf: "PDF studio",
+  presentations: "Presentation studio",
+  social: "Social studio",
+  data: "Data studio",
+  code: "Code studio",
+  subtitles: "Subtitle studio",
+  mockups: "Mockup studio",
+  batch: "Batch studio",
+  design: "Design studio",
+  api: "API studio",
+  seo: "SEO studio",
+  documents: "Document studio",
+  print: "Print studio",
+  ebooks: "Ebook studio",
+  whiteboard: "Whiteboard studio",
+  capture: "Capture studio",
 };
 
 export function generateStaticParams() {
@@ -36,7 +54,7 @@ export default async function StudioPage({
   params: Promise<Params>;
 }) {
   const { kind } = await params;
-  if (!STUDIO_KINDS.includes(kind as StudioKind)) notFound();
+  if (!STUDIOS_ENABLED || !STUDIO_KINDS.includes(kind as StudioKind)) notFound();
 
   return <StudioWorkspace kind={kind as StudioKind} />;
 }

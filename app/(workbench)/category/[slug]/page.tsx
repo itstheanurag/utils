@@ -12,6 +12,7 @@ import {
 import { categoryTheme } from "@/lib/category-theme";
 import { hexToRgba } from "@/lib/utils";
 import { studioKindForCategory } from "@/lib/studio-router";
+import { STUDIOS_ENABLED } from "@/lib/studio-access";
 
 type Params = { slug: string };
 
@@ -203,7 +204,7 @@ export default async function CategoryPage({
                 <ShieldCheck className="h-3 w-3 text-brand" />
                 Runs on-device
               </span>
-              {studioKind && (
+              {STUDIOS_ENABLED && studioKind && (
                 <Link
                   href={`/studio/${studioKind}`}
                   className="depth-ink inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-[10.5px] font-medium text-paper hover:bg-ink-soft"

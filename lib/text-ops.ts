@@ -2242,11 +2242,22 @@ export async function runTextOp(
       });
     case "convert-fuel": {
       const amount = toNumber(text, NaN);
-      if (!Number.isFinite(amount)) throw new Error("Enter a numeric value to convert.");
+      if (!Number.isFinite(amount))
+        throw new Error("Enter a numeric value to convert.");
       const from = String(options.from ?? "mpg");
       const to = String(options.to ?? "l100");
-      const mpg = from === "mpg" ? amount : from === "l100" ? 235.214583 / amount : amount / 0.425143707;
-      const result = to === "mpg" ? mpg : to === "l100" ? 235.214583 / mpg : mpg * 0.425143707;
+      const mpg =
+        from === "mpg"
+          ? amount
+          : from === "l100"
+            ? 235.214583 / amount
+            : amount / 0.425143707;
+      const result =
+        to === "mpg"
+          ? mpg
+          : to === "l100"
+            ? 235.214583 / mpg
+            : mpg * 0.425143707;
       return `${amount} ${from} = ${Number(result.toPrecision(8))} ${to}`;
     }
     case "convert-cooking":

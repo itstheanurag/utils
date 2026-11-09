@@ -15,10 +15,8 @@ import {
   toolsInCategory,
 } from "@/lib/registry";
 import { categoryTheme } from "@/lib/category-theme";
-import {
-  studioKindForCategory,
-  type StudioKind,
-} from "@/lib/studio-router";
+import { STUDIOS_ENABLED } from "@/lib/studio-access";
+import { studioKindForCategory, type StudioKind } from "@/lib/studio-router";
 import { SidebarCategories } from "./sidebar-categories";
 import { ToolsSidebar } from "./tools-sidebar";
 import type { CatalogItem } from "./landing-catalog";
@@ -35,8 +33,25 @@ const catalog: CatalogItem[] = categories.map((category) => ({
 
 const STUDIO_CATEGORY: Record<StudioKind, string> = {
   images: "image",
+  screenshots: "photo",
+  audio: "audio",
   video: "video",
   pdf: "pdf",
+  presentations: "docs",
+  social: "social",
+  data: "data",
+  code: "json",
+  subtitles: "subtitle",
+  mockups: "mockup",
+  batch: "image",
+  design: "color",
+  api: "developer",
+  seo: "seo",
+  documents: "docs",
+  print: "image",
+  ebooks: "docs",
+  whiteboard: "docs",
+  capture: "video",
 };
 
 export function WorkbenchShell({ children }: { children: React.ReactNode }) {
@@ -58,8 +73,7 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
       activeToolSlug = tool.slug;
     }
   } else if (segments[1] === "studio" && segments[2]) {
-    activeCategorySlug =
-      STUDIO_CATEGORY[segments[2] as StudioKind] ?? null;
+    activeCategorySlug = STUDIO_CATEGORY[segments[2] as StudioKind] ?? null;
   }
 
   const activeCategory = activeCategorySlug
@@ -197,7 +211,9 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
                         setRailDismissed(true);
                       }}
                       studioHref={
-                        studioKind ? `/studio/${studioKind}` : null
+                        STUDIOS_ENABLED && studioKind
+                          ? `/studio/${studioKind}`
+                          : null
                       }
                     />
                   </motion.div>

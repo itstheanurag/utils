@@ -2,7 +2,8 @@ import type { Field } from "./forms";
 import { date, num, select, text } from "./calc-fields";
 
 const today = new Date().toISOString().slice(0, 10);
-const inDays = (days: number) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+const inDays = (days: number) =>
+  new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
 
 export const healthFields: Record<string, Field[]> = {
   bmi: [
@@ -172,7 +173,10 @@ export const timeFields: Record<string, Field[]> = {
     date("start", "Start date", { defaultValue: today }),
     date("end", "End date", { defaultValue: inDays(30) }),
   ],
-  "add-days": [date("date", "Start date", { defaultValue: today }), num("days", "Days to add", 30)],
+  "add-days": [
+    date("date", "Start date", { defaultValue: today }),
+    num("days", "Days to add", 30),
+  ],
   "subtract-days": [
     date("date", "Start date", { defaultValue: today }),
     num("days", "Days to subtract", 30),

@@ -492,8 +492,7 @@ export async function processVideo(
   // The studio keeps one in/out range for the loaded asset. Any re-encoding
   // op can use it, so switching action never forces a re-upload.
   const range = {
-    start:
-      options.start === undefined ? undefined : toNumber(options.start, 0),
+    start: options.start === undefined ? undefined : toNumber(options.start, 0),
     end:
       options.end === undefined
         ? undefined

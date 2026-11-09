@@ -1,9 +1,14 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { Clapperboard, RefreshCw, X } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Clapperboard, Download, RefreshCw, X } from "lucide-react";
+import { StudioExportDialog } from "@/components/studio/export-dialog";
 import { cn } from "@/lib/utils";
 import type { StudioAssetInfo } from "@/lib/studio";
+import type {
+  StudioExportConfig,
+  StudioExportSelection,
+} from "@/lib/export-options";
 
 export function StudioShell({
   label,
@@ -16,6 +21,8 @@ export function StudioShell({
   rail,
   inspector,
   output,
+  exportConfig,
+  onExport,
   variant = "embedded",
 }: {
   label: string;
@@ -28,16 +35,20 @@ export function StudioShell({
   rail: ReactNode;
   inspector: ReactNode;
   output?: ReactNode;
+  exportConfig?: StudioExportConfig;
+  onExport?: (selection: StudioExportSelection) => Promise<void> | void;
   variant?: "embedded" | "page";
 }) {
   const isPage = variant === "page";
+  const [exportOpen, setExportOpen] = useState(false);
   return (
     <div
+      data-studio-variant={variant}
       className={cn(
         "@container relative flex flex-col overflow-hidden bg-paper text-ink",
         isPage
-          ? "min-h-screen"
-          : "rounded-2xl border border-ink/10 shadow-[0_28px_80px_-48px_rgba(20,21,15,0.4)]",
+          ? "h-dvh max-h-dvh"
+          : "rounded-none border border-ink/10 shadow-[0_28px_80px_-48px_rgba(20,21,15,0.4)]",
       )}
     >
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-card/80 px-3 py-2.5 sm:px-5">
@@ -67,6 +78,15 @@ export function StudioShell({
         </div>
 
         <div className="flex items-center gap-1.5">
+          {exportConfig && onExport && (
+            <button
+              type="button"
+              onClick={() => setExportOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-1.5 text-[10px] font-medium text-paper transition hover:bg-ink-soft"
+            >
+              <Download className="h-3 w-3 text-lime" /> Export
+            </button>
+          )}
           {actionLabel && (
             <span className="hidden items-center gap-1.5 rounded-full border border-line bg-paper/60 px-2.5 py-1 text-[10px] font-medium text-muted sm:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-lime-deep" />
@@ -97,24 +117,30 @@ export function StudioShell({
       <div
         className={cn(
           "studio-canvas grid gap-2 p-2 sm:p-3",
-          isPage && "flex-1 min-h-0",
+          isPage && "min-h-0 flex-1 overflow-hidden",
           "@5xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.42fr)] @7xl:grid-cols-[184px_minmax(0,1fr)_minmax(300px,0.4fr)]",
         )}
-      >        <div className="order-1 min-w-0 @5xl:col-span-2 @5xl:row-start-1 @7xl:col-span-1 @7xl:col-start-1 @7xl:row-start-1">
+      >        <div
+          className={cn(
+            "order-1 min-w-0 @5xl:col-span-2 @5xl:row-start-1 @7xl:col-span-1 @7xl:col-start-1 @7xl:row-start-1",
+            isPage && "min-h-0 overflow-hidden",
+          )}
+        >
           {rail}
         </div>
         <div
           className={cn(
             "order-2 min-w-0 space-y-3 @5xl:col-start-1 @5xl:row-start-2 @7xl:col-start-2 @7xl:row-start-1",
-            isPage && "flex min-h-0 flex-col",
+            isPage && "flex min-h-0 flex-col overflow-hidden",
           )}
         >
           {stage}
         </div>
         <div
           className={cn(
-            "order-3 min-w-0 space-y-3 @5xl:col-start-2 @5xl:row-start-2 @7xl:col-start-3 @7xl:row-span-2 @7xl:row-start-1",
-            isPage && "flex flex-col [&>*]:flex-1",
+            "order-3 min-w-0 space-y-3 @5xl:col-start-2 @5xl:row-start-2 @7xl:col-start-3 @7xl:row-start-1",
+            output ? "@7xl:row-span-2" : "@7xl:row-span-1",
+            isPage && "flex min-h-0 flex-col overflow-hidden [&>*]:min-h-0 [&>*]:flex-1",
           )}
         >
           {inspector}
@@ -130,6 +156,15 @@ export function StudioShell({
         <span>Local session · nothing uploaded</span>
         <span>{asset ? "Ready" : "Waiting for a file"}</span>
       </footer>
+
+      {exportConfig && onExport && (
+        <StudioExportDialog
+          open={exportOpen}
+          config={exportConfig}
+          onClose={() => setExportOpen(false)}
+          onExport={onExport}
+        />
+      )}
     </div>
   );
 }
@@ -152,7 +187,7 @@ export function StudioPanel({
   return (
     <section
       className={cn(
-        "rounded-2xl border border-ink/10 bg-card p-4",
+        "rounded-none border border-ink/10 bg-card p-4",
         className,
       )}
     >
@@ -185,7 +220,7 @@ export function StudioEmpty({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex min-h-[260px] items-center justify-center rounded-2xl border border-dashed border-ink/15 bg-paper/40 p-6">
+    <div className="flex min-h-[260px] items-center justify-center rounded-none border border-dashed border-ink/15 bg-paper/40 p-6">
       <div className="text-center">
         {icon && (
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-ink/10 bg-card text-muted">
