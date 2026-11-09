@@ -7,8 +7,25 @@ type Params = { kind: string };
 
 const STUDIO_LABEL: Record<StudioKind, string> = {
   images: "Image studio",
+  screenshots: "Screenshot studio",
+  audio: "Audio studio",
   video: "Video studio",
   pdf: "PDF studio",
+  presentations: "Presentation studio",
+  social: "Social studio",
+  data: "Data studio",
+  code: "Code studio",
+  subtitles: "Subtitle studio",
+  mockups: "Mockup studio",
+  batch: "Batch studio",
+  design: "Design studio",
+  api: "API studio",
+  seo: "SEO studio",
+  documents: "Document studio",
+  print: "Print studio",
+  ebooks: "Ebook studio",
+  whiteboard: "Whiteboard studio",
+  capture: "Capture studio",
 };
 
 export function generateStaticParams() {

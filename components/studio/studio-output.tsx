@@ -142,7 +142,7 @@ export function StudioOutputCard({
           </button>
         )}
 
-        {onUseAsSource && (isVideo || isImage || isPdf) && (
+        {onUseAsSource && (isVideo || isImage || isPdf || isAudio) && (
           <button
             type="button"
             onClick={() => onUseAsSource(blob, name)}

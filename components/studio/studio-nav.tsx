@@ -11,8 +11,25 @@ import { studioKindForTool, type StudioKind } from "@/lib/studio-router";
 
 const TABS: Array<{ href: string; label: string; kind: StudioKind }> = [
   { href: "/studio/images", label: "Images", kind: "images" },
+  { href: "/studio/screenshots", label: "Screenshots", kind: "screenshots" },
+  { href: "/studio/audio", label: "Audio", kind: "audio" },
   { href: "/studio/video", label: "Video", kind: "video" },
   { href: "/studio/pdf", label: "PDF", kind: "pdf" },
+  { href: "/studio/presentations", label: "Presentations", kind: "presentations" },
+  { href: "/studio/social", label: "Social", kind: "social" },
+  { href: "/studio/data", label: "Data", kind: "data" },
+  { href: "/studio/code", label: "Code", kind: "code" },
+  { href: "/studio/subtitles", label: "Subtitles", kind: "subtitles" },
+  { href: "/studio/mockups", label: "Mockups", kind: "mockups" },
+  { href: "/studio/batch", label: "Batch", kind: "batch" },
+  { href: "/studio/design", label: "Design", kind: "design" },
+  { href: "/studio/api", label: "API", kind: "api" },
+  { href: "/studio/seo", label: "SEO", kind: "seo" },
+  { href: "/studio/documents", label: "Documents", kind: "documents" },
+  { href: "/studio/print", label: "Print", kind: "print" },
+  { href: "/studio/ebooks", label: "Ebooks", kind: "ebooks" },
+  { href: "/studio/whiteboard", label: "Whiteboard", kind: "whiteboard" },
+  { href: "/studio/capture", label: "Capture", kind: "capture" },
 ];
 
 export function StudioNav() {

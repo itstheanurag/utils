@@ -21,6 +21,142 @@ const studios = [
     href: "/studio/images",
   },
   {
+    name: "Screenshot Studio",
+    description:
+      "Capture, annotate, frame and export screenshots without leaving the browser.",
+    icon: "Camera",
+    category: "photo",
+    href: "/studio/screenshots",
+  },
+  {
+    name: "Audio Studio",
+    description:
+      "Trim, clean, process and export audio in one focused workspace.",
+    icon: "AudioLines",
+    category: "audio",
+    href: "/studio/audio",
+  },
+  {
+    name: "Presentation Studio",
+    description:
+      "Build, edit and present slide decks without leaving the browser.",
+    icon: "Layers",
+    category: "docs",
+    href: "/studio/presentations",
+  },
+  {
+    name: "Social Studio",
+    description:
+      "Create posts, carousels, thumbnails and captions in one workspace.",
+    icon: "Share2",
+    category: "social",
+    href: "/studio/social",
+  },
+  {
+    name: "Data Studio",
+    description:
+      "Import, clean, generate, chart and export tabular data in one workspace.",
+    icon: "Table2",
+    category: "data",
+    href: "/studio/data",
+  },
+  {
+    name: "Code Studio",
+    description:
+      "Write code and export polished, syntax-highlighted images.",
+    icon: "Code2",
+    category: "json",
+    href: "/studio/code",
+  },
+  {
+    name: "Subtitle Studio",
+    description:
+      "Edit SRT and VTT captions against your video or audio.",
+    icon: "Captions",
+    category: "subtitle",
+    href: "/studio/subtitles",
+  },
+  {
+    name: "Mockup Studio",
+    description:
+      "Frame screenshots and artwork in device, browser and print scenes.",
+    icon: "Camera",
+    category: "mockup",
+    href: "/studio/mockups",
+  },
+  {
+    name: "Batch Studio",
+    description:
+      "Convert, compress and resize many images in one local pass.",
+    icon: "Layers",
+    category: "image",
+    href: "/studio/batch",
+  },
+  {
+    name: "Design Studio",
+    description:
+      "Build palettes, gradients, type scales and design tokens.",
+    icon: "Palette",
+    category: "color",
+    href: "/studio/design",
+  },
+  {
+    name: "API Studio",
+    description:
+      "Build HTTP requests and inspect responses from the browser.",
+    icon: "Braces",
+    category: "developer",
+    href: "/studio/api",
+  },
+  {
+    name: "SEO Studio",
+    description:
+      "Draft metadata, schema and content briefs in one workspace.",
+    icon: "Search",
+    category: "seo",
+    href: "/studio/seo",
+  },
+  {
+    name: "Document Studio",
+    description:
+      "Write Markdown documents and export PDF or HTML.",
+    icon: "FilePen",
+    category: "docs",
+    href: "/studio/documents",
+  },
+  {
+    name: "Print Studio",
+    description:
+      "Design posters, cards and labels with bleed guides.",
+    icon: "Printer",
+    category: "image",
+    href: "/studio/print",
+  },
+  {
+    name: "Ebook Studio",
+    description:
+      "Write chapters and export EPUB, PDF or HTML.",
+    icon: "BookOpen",
+    category: "docs",
+    href: "/studio/ebooks",
+  },
+  {
+    name: "Whiteboard Studio",
+    description:
+      "Sketch notes, flows and diagrams on a local canvas.",
+    icon: "Layers",
+    category: "docs",
+    href: "/studio/whiteboard",
+  },
+  {
+    name: "Capture Studio",
+    description:
+      "Record a screen, camera or microphone in the browser.",
+    icon: "Camera",
+    category: "video",
+    href: "/studio/capture",
+  },
+  {
     name: "Video Studio",
     description:
       "Trim, compress, convert and capture video without leaving the browser.",

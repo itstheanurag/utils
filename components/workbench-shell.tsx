@@ -35,8 +35,25 @@ const catalog: CatalogItem[] = categories.map((category) => ({
 
 const STUDIO_CATEGORY: Record<StudioKind, string> = {
   images: "image",
+  screenshots: "photo",
+  audio: "audio",
   video: "video",
   pdf: "pdf",
+  presentations: "docs",
+  social: "social",
+  data: "data",
+  code: "json",
+  subtitles: "subtitle",
+  mockups: "mockup",
+  batch: "image",
+  design: "color",
+  api: "developer",
+  seo: "seo",
+  documents: "docs",
+  print: "image",
+  ebooks: "docs",
+  whiteboard: "docs",
+  capture: "video",
 };
 
 export function WorkbenchShell({ children }: { children: React.ReactNode }) {
