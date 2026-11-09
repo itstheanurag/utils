@@ -36,7 +36,7 @@ export function StudioShell({
       className={cn(
         "@container relative flex flex-col overflow-hidden bg-paper text-ink",
         isPage
-          ? "min-h-[calc(100vh-3.5rem)]"
+          ? "min-h-screen"
           : "rounded-2xl border border-ink/10 shadow-[0_28px_80px_-48px_rgba(20,21,15,0.4)]",
       )}
     >
@@ -97,8 +97,7 @@ export function StudioShell({
       <div
         className={cn(
           "studio-canvas grid gap-2 p-2 sm:p-3",
-          isPage && "flex-1",
-          isPage && "min-h-0 lg:min-h-[calc(100vh-8.5rem)]",
+          isPage && "flex-1 min-h-0",
           "@5xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.42fr)] @7xl:grid-cols-[184px_minmax(0,1fr)_minmax(300px,0.4fr)]",
         )}
       >        <div className="order-1 min-w-0 @5xl:col-span-2 @5xl:row-start-1 @7xl:col-span-1 @7xl:col-start-1 @7xl:row-start-1">
