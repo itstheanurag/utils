@@ -214,7 +214,8 @@ select:focus-visible,
 
 /* Tool workspaces use the straight border language for fields and results. */
 .tool-straight textarea,
-.tool-straight input:not([type="checkbox"]):not([type="range"]):not([type="color"]),
+.tool-straight
+    input:not([type="checkbox"]):not([type="range"]):not([type="color"]),
 .tool-straight select,
 .tool-straight .tool-panel {
     border-radius: 0 !important;
@@ -441,4 +442,35 @@ input[type="color"]::-webkit-color-swatch {
 .doc-preview a {
     color: #c2410c;
     text-decoration: underline;
+}
+
+/* Studio pages are fixed-height workspaces: the page itself never scrolls,
+   internal panels scroll without visible scrollbars, and cards stay square. */
+body:has([data-studio-variant="page"]) {
+    overflow: hidden;
+}
+
+[data-studio-variant="page"],
+[data-studio-variant="page"] * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+[data-studio-variant="page"] *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+[data-studio-variant="page"]
+    :is(
+        .rounded,
+        .rounded-sm,
+        .rounded-md,
+        .rounded-lg,
+        .rounded-xl,
+        .rounded-2xl,
+        .rounded-3xl
+    ) {
+    border-radius: 0;
 }

@@ -52,7 +52,7 @@ export function ActionRail({
   return (
     <nav
       aria-label="Studio actions"
-      className="depth-card min-w-0 rounded-2xl border border-ink/10 bg-card p-1.5 @7xl:sticky @7xl:top-4 @7xl:max-h-[calc(100vh-2rem)] @7xl:self-start @7xl:overflow-y-auto"
+      className="depth-card min-w-0 rounded-none border border-ink/10 bg-card p-1.5 @7xl:max-h-[calc(100dvh-2rem)] @7xl:self-start @7xl:overflow-y-auto"
     >
       <div className="flex min-w-0 gap-2 overflow-x-auto pb-1 @7xl:flex-col @7xl:overflow-visible @7xl:pb-0">
         {groups.map(([group, items]) => (

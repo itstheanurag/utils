@@ -11,7 +11,7 @@ import {
   RotateCw,
 } from "lucide-react";
 import type { StudioOutput } from "@/lib/studio";
-import { OutputPanel } from "@/components/workspace/ui";
+import { OutputPanel } from "@/components/workspace/shared/ui";
 import { downloadBlob, formatBytes } from "@/lib/utils";
 
 function KindIcon({ type }: { type: string }) {
