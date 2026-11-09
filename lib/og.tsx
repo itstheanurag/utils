@@ -30,9 +30,7 @@ let assetCache: Promise<{
 
 async function loadAssets() {
   assetCache ??= Promise.all([
-    readFile(
-      join(process.cwd(), "assets/fonts/instrument-serif-400.woff"),
-    ),
+    readFile(join(process.cwd(), "assets/fonts/instrument-serif-400.woff")),
     readFile(
       join(process.cwd(), "assets/fonts/instrument-serif-400-italic.woff"),
     ),
@@ -141,7 +139,15 @@ function Honeycomb({ activeCategory }: { activeCategory?: string }) {
                     : "inset 0 2px 0 rgba(255,255,255,0.4), inset 0 -3px 7px rgba(0,0,0,0.18), 0 10px 20px -14px rgba(28,24,19,0.4)",
                 }}
               >
-                <div style={{ display: "flex", width: 34, height: 34, alignItems: "center", justifyContent: "center" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    width: 34,
+                    height: 34,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
                   <CategoryIcon name={tile.icon} className="" />
                 </div>
               </div>
@@ -166,151 +172,149 @@ export async function createSocialImage({
   const landing = variant === "landing";
 
   return new ImageResponse(
-    (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        backgroundColor: "#fbf8f3",
+        color: "#1c1813",
+        padding: "46px 56px",
+        position: "relative",
+        fontFamily: "Instrument Serif",
+      }}
+    >
       <div
         style={{
-          width: "100%",
-          height: "100%",
+          position: "absolute",
+          right: -180,
+          top: -220,
+          width: 620,
+          height: 620,
+          borderRadius: 999,
+          backgroundColor: accent,
+          opacity: 0.18,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: -80,
+          bottom: -120,
+          width: 320,
+          height: 320,
+          borderRadius: 999,
+          border: "1px solid rgba(28,24,19,0.08)",
+        }}
+      />
+
+      <div
+        style={{
           display: "flex",
-          flexDirection: "column",
+          alignItems: "center",
           justifyContent: "space-between",
-          backgroundColor: "#fbf8f3",
-          color: "#1c1813",
-          padding: "46px 56px",
           position: "relative",
-          fontFamily: "Instrument Serif",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={mascot}
+            alt=""
+            width={58}
+            height={58}
+            style={{ objectFit: "contain" }}
+          />
+          <div
+            style={{
+              display: "flex",
+              alignItems: "baseline",
+              fontSize: 32,
+              fontWeight: 700,
+              letterSpacing: -1.5,
+            }}
+          >
+            utils
+            <span style={{ color: "#c2410c" }}>.sbs</span>
+          </div>
+        </div>
+        <div
+          style={{
+            fontSize: 14,
+            letterSpacing: 3,
+            textTransform: "uppercase",
+            color: "#746c61",
+          }}
+        >
+          {eyebrow}
+        </div>
+      </div>
+
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 28,
+          flex: 1,
+          position: "relative",
         }}
       >
         <div
           style={{
-            position: "absolute",
-            right: -180,
-            top: -220,
-            width: 620,
-            height: 620,
-            borderRadius: 999,
-            backgroundColor: accent,
-            opacity: 0.18,
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            left: -80,
-            bottom: -120,
-            width: 320,
-            height: 320,
-            borderRadius: 999,
-            border: "1px solid rgba(28,24,19,0.08)",
-          }}
-        />
-
-        <div
-          style={{
             display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            position: "relative",
+            flexDirection: "column",
+            width: landing ? 610 : 620,
+            maxWidth: 620,
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={mascot}
-              alt=""
-              width={58}
-              height={58}
-              style={{ objectFit: "contain" }}
-            />
-            <div
-              style={{
-                display: "flex",
-                alignItems: "baseline",
-                fontSize: 32,
-                fontWeight: 700,
-                letterSpacing: -1.5,
-              }}
-            >
-              utils
-              <span style={{ color: "#c2410c" }}>.sbs</span>
-            </div>
+          <div
+            style={{
+              fontSize: landing ? (title.length > 34 ? 64 : 78) : 82,
+              lineHeight: 0.94,
+              letterSpacing: -2.5,
+            }}
+          >
+            {title}
           </div>
           <div
             style={{
-              fontSize: 14,
-              letterSpacing: 3,
-              textTransform: "uppercase",
+              marginTop: 22,
+              fontSize: landing ? 23 : 25,
+              lineHeight: 1.35,
               color: "#746c61",
+              maxWidth: 600,
             }}
           >
-            {eyebrow}
+            {description}
           </div>
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 28,
-            flex: 1,
-            position: "relative",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              width: landing ? 610 : 620,
-              maxWidth: 620,
-            }}
-          >
-            <div
-              style={{
-                fontSize: landing ? (title.length > 34 ? 64 : 78) : 82,
-                lineHeight: 0.94,
-                letterSpacing: -2.5,
-              }}
-            >
-              {title}
-            </div>
-            <div
-              style={{
-                marginTop: 22,
-                fontSize: landing ? 23 : 25,
-                lineHeight: 1.35,
-                color: "#746c61",
-                maxWidth: 600,
-              }}
-            >
-              {description}
-            </div>
-          </div>
-
-          <div style={{ display: "flex", flexShrink: 0 }}>
-            <Honeycomb activeCategory={activeCategory} />
-          </div>
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            borderTop: "1px dashed #d9d0c5",
-            paddingTop: 16,
-            fontSize: 13,
-            letterSpacing: 2,
-            textTransform: "uppercase",
-            color: "#746c61",
-            position: "relative",
-          }}
-        >
-          <span>{meta}</span>
-          <span>Runs on-device · No uploads · Free</span>
+        <div style={{ display: "flex", flexShrink: 0 }}>
+          <Honeycomb activeCategory={activeCategory} />
         </div>
       </div>
-    ),
+
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          borderTop: "1px dashed #d9d0c5",
+          paddingTop: 16,
+          fontSize: 13,
+          letterSpacing: 2,
+          textTransform: "uppercase",
+          color: "#746c61",
+          position: "relative",
+        }}
+      >
+        <span>{meta}</span>
+        <span>Runs on-device · No uploads · Free</span>
+      </div>
+    </div>,
     {
       ...ogSize,
       fonts: [

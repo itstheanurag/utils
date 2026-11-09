@@ -3,13 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import {
-  ArrowUpRight,
-  ChevronRight,
-  Search,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { ArrowUpRight, ChevronRight, Search, Sparkles, X } from "lucide-react";
 import { CategoryIcon } from "./icon";
 import { cn } from "@/lib/utils";
 import type { ToolCategory, Tool } from "@/lib/registry";
@@ -103,7 +97,10 @@ export function ToolsSidebar({
                 Shelf
               </p>
               <p className="serif mt-1 truncate text-[27px] leading-none tracking-[-0.02em]">
-                <Link href={`/category/${category.slug}`} className="hover:text-brand">
+                <Link
+                  href={`/category/${category.slug}`}
+                  className="hover:text-brand"
+                >
                   {category.name}
                 </Link>
               </p>
@@ -298,9 +295,7 @@ export function ToolsSidebar({
 
         {filtered.length === 0 && (
           <div className="mt-8 px-4 text-center">
-            <p className="text-[11px] text-muted">
-              No tools match “{query}”.
-            </p>
+            <p className="text-[11px] text-muted">No tools match “{query}”.</p>
             <button
               type="button"
               onClick={() => setQuery("")}

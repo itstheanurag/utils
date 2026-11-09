@@ -484,7 +484,8 @@ export async function processAudio(
       const source = buffer.getChannelData(channel);
       const target = output.getChannelData(channel);
       const offset = Math.floor(start * buffer.sampleRate);
-      for (let index = 0; index < length; index++) target[index] = source[offset + index] ?? 0;
+      for (let index = 0; index < length; index++)
+        target[index] = source[offset + index] ?? 0;
     }
     const blob = encodeWav(output);
     return {
@@ -611,11 +612,7 @@ export async function processAudio(
   }
 
   if (op === "noise-reduction") {
-    const threshold = clamp(
-      toNumber(options.threshold, 0.02),
-      0.0005,
-      0.4,
-    );
+    const threshold = clamp(toNumber(options.threshold, 0.02), 0.0005, 0.4);
     const amount = clamp(toNumber(options.amount, 0.8), 0, 1);
     const highpass = clamp(toNumber(options.highpass, 80), 20, 600);
     const gated = new AudioBuffer({
@@ -683,16 +680,8 @@ export async function processAudio(
         0,
       );
       compressor.ratio.value = clamp(toNumber(options.ratio, 4), 1, 20);
-      compressor.attack.value = clamp(
-        toNumber(options.attack, 0.01),
-        0,
-        1,
-      );
-      compressor.release.value = clamp(
-        toNumber(options.release, 0.25),
-        0,
-        1,
-      );
+      compressor.attack.value = clamp(toNumber(options.attack, 0.01), 0, 1);
+      compressor.release.value = clamp(toNumber(options.release, 0.25), 0, 1);
       compressor.knee.value = 12;
       source.connect(compressor).connect(context.destination);
     });

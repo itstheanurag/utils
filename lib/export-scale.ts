@@ -23,8 +23,7 @@ export function scaleForResolution(
 ): number {
   const width = Math.max(1, baseWidth);
   const height = Math.max(1, baseHeight);
-  const desired =
-    resolution === "4k" ? 3840 / width : Number(resolution) || 1;
+  const desired = resolution === "4k" ? 3840 / width : Number(resolution) || 1;
   const byDimension = MAX_CANVAS_DIMENSION / Math.max(width, height);
   const byArea = Math.sqrt(MAX_CANVAS_AREA / (width * height));
   return Math.max(0.1, Math.min(desired, byDimension, byArea));
@@ -58,10 +57,7 @@ export function resolutionSizeLabel(
  * Checks whether the browser can allocate and draw into a canvas of this size.
  * This is only called when exporting, not on every render.
  */
-export function canvasSizeSupported(
-  width: number,
-  height: number,
-): boolean {
+export function canvasSizeSupported(width: number, height: number): boolean {
   const w = Math.max(1, Math.round(width));
   const h = Math.max(1, Math.round(height));
   if (w > MAX_CANVAS_DIMENSION || h > MAX_CANVAS_DIMENSION) return false;

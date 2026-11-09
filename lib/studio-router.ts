@@ -1,6 +1,26 @@
 import type { Tool } from "@/lib/registry";
 
-export type StudioKind = "images" | "screenshots" | "audio" | "video" | "pdf" | "presentations" | "social" | "data" | "code" | "subtitles" | "mockups" | "batch" | "design" | "api" | "seo" | "documents" | "print" | "ebooks" | "whiteboard" | "capture";
+export type StudioKind =
+  | "images"
+  | "screenshots"
+  | "audio"
+  | "video"
+  | "pdf"
+  | "presentations"
+  | "social"
+  | "data"
+  | "code"
+  | "subtitles"
+  | "mockups"
+  | "batch"
+  | "design"
+  | "api"
+  | "seo"
+  | "documents"
+  | "print"
+  | "ebooks"
+  | "whiteboard"
+  | "capture";
 
 export const STUDIO_KINDS: StudioKind[] = [
   "images",
@@ -134,8 +154,7 @@ export function studioToolFor(kind: StudioKind, action?: string): Tool {
     return {
       slug: "studio-presentations",
       name: "Presentation Studio",
-      description:
-        "Build, edit and present slide decks in the browser.",
+      description: "Build, edit and present slide decks in the browser.",
       category: "docs",
       ui: "text",
       op,
@@ -146,8 +165,7 @@ export function studioToolFor(kind: StudioKind, action?: string): Tool {
     return {
       slug: "studio-social",
       name: "Social Studio",
-      description:
-        "Create social posts, carousels, thumbnails and captions.",
+      description: "Create social posts, carousels, thumbnails and captions.",
       category: "social",
       ui: "image",
       op,
@@ -158,8 +176,7 @@ export function studioToolFor(kind: StudioKind, action?: string): Tool {
     return {
       slug: "studio-data",
       name: "Data Studio",
-      description:
-        "Import, clean, generate, chart and export tabular data.",
+      description: "Import, clean, generate, chart and export tabular data.",
       category: "data",
       ui: "text",
       op,
@@ -170,8 +187,7 @@ export function studioToolFor(kind: StudioKind, action?: string): Tool {
     return {
       slug: "studio-code",
       name: "Code Studio",
-      description:
-        "Write code and export polished, syntax-highlighted images.",
+      description: "Write code and export polished, syntax-highlighted images.",
       category: "json",
       ui: "text",
       op,
@@ -218,8 +234,7 @@ export function studioToolFor(kind: StudioKind, action?: string): Tool {
     return {
       slug: "studio-design",
       name: "Design Studio",
-      description:
-        "Build palettes, gradients, typography and design tokens.",
+      description: "Build palettes, gradients, typography and design tokens.",
       category: "color",
       ui: "text",
       op,
@@ -242,8 +257,7 @@ export function studioToolFor(kind: StudioKind, action?: string): Tool {
     return {
       slug: "studio-seo",
       name: "SEO Studio",
-      description:
-        "Draft metadata, schema and content briefs.",
+      description: "Draft metadata, schema and content briefs.",
       category: "seo",
       ui: "text",
       op,
@@ -254,8 +268,7 @@ export function studioToolFor(kind: StudioKind, action?: string): Tool {
     return {
       slug: "studio-documents",
       name: "Document Studio",
-      description:
-        "Write Markdown documents and export PDF or HTML.",
+      description: "Write Markdown documents and export PDF or HTML.",
       category: "docs",
       ui: "text",
       op,
@@ -266,8 +279,7 @@ export function studioToolFor(kind: StudioKind, action?: string): Tool {
     return {
       slug: "studio-print",
       name: "Print Studio",
-      description:
-        "Design posters, cards and labels with print-ready exports.",
+      description: "Design posters, cards and labels with print-ready exports.",
       category: "image",
       ui: "image",
       op,
@@ -278,8 +290,7 @@ export function studioToolFor(kind: StudioKind, action?: string): Tool {
     return {
       slug: "studio-ebooks",
       name: "Ebook Studio",
-      description:
-        "Write chapters and export EPUB, PDF or HTML.",
+      description: "Write chapters and export EPUB, PDF or HTML.",
       category: "docs",
       ui: "text",
       op,
@@ -290,8 +301,7 @@ export function studioToolFor(kind: StudioKind, action?: string): Tool {
     return {
       slug: "studio-whiteboard",
       name: "Whiteboard Studio",
-      description:
-        "Sketch notes, flows and diagrams on a local canvas.",
+      description: "Sketch notes, flows and diagrams on a local canvas.",
       category: "docs",
       ui: "text",
       op,
@@ -302,8 +312,7 @@ export function studioToolFor(kind: StudioKind, action?: string): Tool {
     return {
       slug: "studio-capture",
       name: "Capture Studio",
-      description:
-        "Record a screen, camera or microphone in the browser.",
+      description: "Record a screen, camera or microphone in the browser.",
       category: "video",
       ui: "video",
       op,

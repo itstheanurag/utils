@@ -10,7 +10,10 @@ export { calcFields };
 export const allCalcFields = { ...calcFields, ...healthFields, ...timeFields };
 
 export async function runCalc(op: string, values: Values): Promise<CalcOutput> {
-  const output = runCalcCore(op, values) ?? runCalcHealth(op, values) ?? runCalcTime(op, values);
+  const output =
+    runCalcCore(op, values) ??
+    runCalcHealth(op, values) ??
+    runCalcTime(op, values);
   if (!output) throw new Error("This calculator is not implemented yet.");
   return output;
 }

@@ -98,71 +98,71 @@ export function LandingCatalog({
       </div>
 
       <div className="collapsed-grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((item) => (
-            <motion.div
-              key={item.slug}
-              initial="rest"
-              animate="rest"
-              whileHover={reduce ? undefined : "hover"}
-              whileTap={reduce ? undefined : { scale: 0.995 }}
-              variants={{ rest: { y: 0 }, hover: { y: 0 } }}
-              transition={{ type: "spring", stiffness: 380, damping: 30 }}
-              className="h-full"
+        {visible.map((item) => (
+          <motion.div
+            key={item.slug}
+            initial="rest"
+            animate="rest"
+            whileHover={reduce ? undefined : "hover"}
+            whileTap={reduce ? undefined : { scale: 0.995 }}
+            variants={{ rest: { y: 0 }, hover: { y: 0 } }}
+            transition={{ type: "spring", stiffness: 380, damping: 30 }}
+            className="h-full"
+          >
+            <Link
+              href={`/category/${item.slug}`}
+              className="group flex h-full w-full items-start gap-3 bg-white p-4 transition-colors duration-200 hover:bg-paper-2/50"
+              style={{
+                backgroundImage: `linear-gradient(135deg, ${hexToRgba(item.theme.tile, 0.11)} 0%, rgba(255,255,255,0) 54%, ${hexToRgba(item.theme.tile, 0.05)} 100%)`,
+              }}
             >
-              <Link
-                href={`/category/${item.slug}`}
-                className="group flex h-full w-full items-start gap-3 bg-white p-4 transition-colors duration-200 hover:bg-paper-2/50"
+              <motion.span
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
                 style={{
-                  backgroundImage: `linear-gradient(135deg, ${hexToRgba(item.theme.tile, 0.11)} 0%, rgba(255,255,255,0) 54%, ${hexToRgba(item.theme.tile, 0.05)} 100%)`,
+                  background: tileGradient(item.theme.tile),
+                  boxShadow: tileShadow(item.theme.shadow),
                 }}
+                variants={{
+                  rest: { rotate: 0, scale: 1 },
+                  hover: { rotate: -6, scale: 1.07 },
+                }}
+                transition={{ type: "spring", stiffness: 380, damping: 18 }}
               >
-                <motion.span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
-                  style={{
-                    background: tileGradient(item.theme.tile),
-                    boxShadow: tileShadow(item.theme.shadow),
-                  }}
-                  variants={{
-                    rest: { rotate: 0, scale: 1 },
-                    hover: { rotate: -6, scale: 1.07 },
-                  }}
-                  transition={{ type: "spring", stiffness: 380, damping: 18 }}
-                >
-                  <CategoryIcon name={item.icon} className="h-5 w-5" />
-                </motion.span>
+                <CategoryIcon name={item.icon} className="h-5 w-5" />
+              </motion.span>
 
-                <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                    <span className="text-[13.5px] font-semibold tracking-[-0.02em]">
-                      {item.name}
-                    </span>
-                    <span className="mono-label text-[8px] text-muted/60">
-                      {item.count} tools
-                    </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <span className="text-[13.5px] font-semibold tracking-[-0.02em]">
+                    {item.name}
                   </span>
-                  <span className="mt-0.5 block truncate text-[11.5px] text-muted">
-                    {item.tagline}
-                  </span>
-                  <span className="mt-1 line-clamp-2 block text-[10.5px] leading-relaxed text-ink/45">
-                    {item.description}
+                  <span className="mono-label text-[8px] text-muted/60">
+                    {item.count} tools
                   </span>
                 </span>
+                <span className="mt-0.5 block truncate text-[11.5px] text-muted">
+                  {item.tagline}
+                </span>
+                <span className="mt-1 line-clamp-2 block text-[10.5px] leading-relaxed text-ink/45">
+                  {item.description}
+                </span>
+              </span>
 
-                <motion.span
-                  className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-dashed border-ink/30 bg-paper text-ink"
-                  variants={{
-                    rest: { rotate: 0, borderColor: "rgba(28,24,19,0.3)" },
-                    hover: { rotate: 45, borderColor: "rgba(28,24,19,0.6)" },
-                  }}
-                  transition={{ type: "spring", stiffness: 380, damping: 20 }}
-                >
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </motion.span>
-              </Link>
-            </motion.div>
-          ))}
-          <GridFillers count={visible.length} />
-        </div>
+              <motion.span
+                className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-dashed border-ink/30 bg-paper text-ink"
+                variants={{
+                  rest: { rotate: 0, borderColor: "rgba(28,24,19,0.3)" },
+                  hover: { rotate: 45, borderColor: "rgba(28,24,19,0.6)" },
+                }}
+                transition={{ type: "spring", stiffness: 380, damping: 20 }}
+              >
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </motion.span>
+            </Link>
+          </motion.div>
+        ))}
+        <GridFillers count={visible.length} />
+      </div>
     </div>
   );
 }

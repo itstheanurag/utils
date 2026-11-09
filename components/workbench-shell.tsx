@@ -15,10 +15,7 @@ import {
   toolsInCategory,
 } from "@/lib/registry";
 import { categoryTheme } from "@/lib/category-theme";
-import {
-  studioKindForCategory,
-  type StudioKind,
-} from "@/lib/studio-router";
+import { studioKindForCategory, type StudioKind } from "@/lib/studio-router";
 import { SidebarCategories } from "./sidebar-categories";
 import { ToolsSidebar } from "./tools-sidebar";
 import type { CatalogItem } from "./landing-catalog";
@@ -75,8 +72,7 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
       activeToolSlug = tool.slug;
     }
   } else if (segments[1] === "studio" && segments[2]) {
-    activeCategorySlug =
-      STUDIO_CATEGORY[segments[2] as StudioKind] ?? null;
+    activeCategorySlug = STUDIO_CATEGORY[segments[2] as StudioKind] ?? null;
   }
 
   const activeCategory = activeCategorySlug
@@ -213,9 +209,7 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
                       onClose={() => {
                         setRailDismissed(true);
                       }}
-                      studioHref={
-                        studioKind ? `/studio/${studioKind}` : null
-                      }
+                      studioHref={studioKind ? `/studio/${studioKind}` : null}
                     />
                   </motion.div>
                 )}

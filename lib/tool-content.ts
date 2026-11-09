@@ -53,10 +53,10 @@ const FORMULAS: Record<string, string> = {
     "Standard deviation = √(Σ(x − mean)² ÷ n), using the population formula.",
   fraction:
     "Fractions are converted to a common denominator, then added, subtracted, multiplied or divided as selected.",
-  "lcm-gcd":
-    "GCD is found with Euclid's algorithm; LCM = |a × b| ÷ GCD.",
+  "lcm-gcd": "GCD is found with Euclid's algorithm; LCM = |a × b| ÷ GCD.",
   "prime-check": "The number is tested against divisors up to its square root.",
-  "prime-factor": "The number is divided repeatedly by its smallest prime factors.",
+  "prime-factor":
+    "The number is divided repeatedly by its smallest prime factors.",
   quadratic: "Quadratic roots use x = (−b ± √(b² − 4ac)) ÷ 2a.",
   triangle: "Triangle area = ½ × base × height.",
   circle: "Circle area = πr²; circumference = 2πr.",
@@ -83,7 +83,8 @@ const FORMULAS: Record<string, string> = {
     "Payoff time is derived from the fixed-payment amortization formula, using the monthly interest rate.",
   "compound-interest":
     "Future value = P(1 + r/n)^(nt), plus the future value of regular monthly contributions.",
-  "simple-interest": "Simple interest = principal × annual rate × time in years.",
+  "simple-interest":
+    "Simple interest = principal × annual rate × time in years.",
   "savings-goal":
     "The required monthly saving is the remaining gap divided by the future-value-of-annuity factor.",
   retirement:
@@ -106,10 +107,8 @@ const FORMULAS: Record<string, string> = {
     "Total = subtotal × (1 − discount ÷ 100) × (1 + tax ÷ 100) + extra fees.",
   currency:
     "The result uses the exchange rate you provide: amount × rate. No live market data is fetched.",
-  "crypto-profit":
-    "Net profit = quantity × (sell price − buy price) − fees.",
-  inflation:
-    "Future purchasing power = amount ÷ (1 + inflation rate)^years.",
+  "crypto-profit": "Net profit = quantity × (sell price − buy price) − fees.",
+  inflation: "Future purchasing power = amount ÷ (1 + inflation rate)^years.",
   "aspect-ratio":
     "The missing dimension = (original dimension × target dimension) ÷ original matching dimension.",
 };
@@ -117,28 +116,23 @@ const FORMULAS: Record<string, string> = {
 const PROCESSING: Record<ToolUI, string> = {
   image:
     "Images are decoded and transformed with the Canvas API. Filters, resizing and format conversion happen locally, so the source file is never sent over the network.",
-  pdf:
-    "PDF pages are parsed and written with pdf-lib in the browser. The document stays on your device from upload to download.",
+  pdf: "PDF pages are parsed and written with pdf-lib in the browser. The document stays on your device from upload to download.",
   video:
     "Video work uses the browser's media APIs, canvas and WebCodecs where available. Encoding and frame extraction run locally.",
   audio:
     "Audio is decoded with the Web Audio API, processed with standard digital-signal operations, and encoded back to WAV in the browser.",
-  data:
-    "The input is parsed with JavaScript and transformed in memory. No server round-trip is needed.",
+  data: "The input is parsed with JavaScript and transformed in memory. No server round-trip is needed.",
   subtitle:
     "Subtitle files are parsed as text, adjusted with the selected timing or format options, and written back out as a downloadable file.",
-  calc:
-    "The calculator applies standard formulas with JavaScript number precision and shows the result immediately. Values are not sent anywhere.",
+  calc: "The calculator applies standard formulas with JavaScript number precision and shows the result immediately. Values are not sent anywhere.",
   color:
     "Colour values are converted with standard colour-space formulas and generated as CSS, design tokens or image palettes.",
   generator:
     "The generator produces its output locally from the options you choose. Random output uses the browser's built-in randomness.",
-  qr:
-    "QR codes are encoded with a local QR library and rendered as an image, SVG or data URL in the browser.",
+  qr: "QR codes are encoded with a local QR library and rendered as an image, SVG or data URL in the browser.",
   mockup:
     "Mockups are composed on a canvas from your artwork and the selected device or scene. The final image is rendered locally.",
-  text:
-    "Text is processed in the browser with JavaScript and downloaded from a local blob. Nothing is uploaded.",
+  text: "Text is processed in the browser with JavaScript and downloaded from a local blob. Nothing is uploaded.",
   special:
     "This utility runs entirely in your browser and does not depend on a backend service for its result.",
 };
