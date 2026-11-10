@@ -3,6 +3,7 @@ import { GIFEncoder, applyPalette, quantize } from "gifenc";
 import type { Field } from "./forms";
 import { canvasToBlob, clamp, formatBytes, loadImage, toNumber } from "./utils";
 import { audioBufferToWav } from "./audio-ops";
+import { fastCropExport } from "./fast-video-export";
 
 export type VideoOutput = {
   blob?: Blob;
@@ -16,6 +17,7 @@ type Options = Record<string, string | number | boolean | undefined>;
 
 export const videoFields: Record<string, Field[]> = {
   trim: [],
+  crop: [],
   compress: [
     {
       key: "maxWidth",
@@ -282,8 +284,10 @@ export async function recordCanvasVideo(
     bitrate?: number;
     rate?: number;
     angle?: number;
+    crop?: { x: number; y: number; width: number; height: number };
     watermark?: { text: string; position: string; color: string; size: number };
     onProgress?: (progress: number) => void;
+    signal?: AbortSignal;
   },
 ): Promise<{ blob: Blob; meta: string }> {
   const start = clamp(options.start ?? 0, 0, video.duration);
@@ -291,8 +295,15 @@ export async function recordCanvasVideo(
   const fps = options.fps ?? 30;
   const angle = options.angle ?? 0;
   const swap = angle === 90 || angle === 270;
-  const baseWidth = options.width ?? video.videoWidth;
-  const baseHeight = options.height ?? video.videoHeight;
+  const crop = options.crop;
+  const cropWidth = crop
+    ? Math.max(2, Math.round(video.videoWidth * crop.width))
+    : 0;
+  const cropHeight = crop
+    ? Math.max(2, Math.round(video.videoHeight * crop.height))
+    : 0;
+  const baseWidth = options.width ?? (crop ? cropWidth : video.videoWidth);
+  const baseHeight = options.height ?? (crop ? cropHeight : video.videoHeight);
   const width = swap ? baseHeight : baseWidth;
   const height = swap ? baseWidth : baseHeight;
   const canvas = document.createElement("canvas");
@@ -336,7 +347,10 @@ export async function recordCanvasVideo(
     recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
   });
 
-  video.muted = options.mute ?? false;
+  if (options.signal?.aborted) {
+    throw new DOMException("Export cancelled.", "AbortError");
+  }
+  video.muted = true;
   video.currentTime = start;
   await seek(video, start);
   video.playbackRate = options.rate ?? 1;
@@ -345,6 +359,11 @@ export async function recordCanvasVideo(
 
   await new Promise<void>((resolve) => {
     const draw = () => {
+      if (options.signal?.aborted) {
+        video.pause();
+        resolve();
+        return;
+      }
       const current = (video.currentTime - start) / Math.max(0.01, end - start);
       if (current < 0) {
         video.currentTime = start;
@@ -362,13 +381,27 @@ export async function recordCanvasVideo(
         context.translate(0, canvas.height);
         context.rotate(-Math.PI / 2);
       }
-      context.drawImage(
-        video,
-        0,
-        0,
-        swap ? canvas.height : canvas.width,
-        swap ? canvas.width : canvas.height,
-      );
+      if (crop) {
+        context.drawImage(
+          video,
+          video.videoWidth * clamp(crop.x, 0, 1),
+          video.videoHeight * clamp(crop.y, 0, 1),
+          Math.max(1, video.videoWidth * clamp(crop.width, 0, 1)),
+          Math.max(1, video.videoHeight * clamp(crop.height, 0, 1)),
+          0,
+          0,
+          canvas.width,
+          canvas.height,
+        );
+      } else {
+        context.drawImage(
+          video,
+          0,
+          0,
+          swap ? canvas.height : canvas.width,
+          swap ? canvas.width : canvas.height,
+        );
+      }
       context.restore();
       if (options.watermark) {
         const { text, position, color, size } = options.watermark;
@@ -404,6 +437,9 @@ export async function recordCanvasVideo(
   recorder.stop();
   combined.getTracks().forEach((track) => track.stop());
   const blob = await done;
+  if (options.signal?.aborted) {
+    throw new DOMException("Export cancelled.", "AbortError");
+  }
   const realtime = (end - start) / (options.rate ?? 1);
   return {
     blob,
@@ -416,6 +452,8 @@ export async function processVideo(
   files: File[],
   options: Options = {},
   textInput = "",
+  onProgress?: (progress: number, label?: string) => void,
+  signal?: AbortSignal,
 ): Promise<VideoOutput> {
   if (op === "record" || op === "screen-record") {
     throw new Error(
@@ -426,14 +464,86 @@ export async function processVideo(
   if (op === "slideshow") {
     if (files.length < 2)
       throw new Error("Choose at least two images for a slideshow.");
-    const width = clamp(toNumber(options.width, 1280), 320, 1920);
-    const height = clamp(toNumber(options.height, 720), 240, 1080);
+    if (signal?.aborted) throw new DOMException("Export cancelled.", "AbortError");
+
+    const width = clamp(toNumber(options.width, 1920), 160, 3840);
+    const height = clamp(toNumber(options.height, 1080), 90, 2160);
     const seconds = clamp(toNumber(options.duration, 2.5), 0.5, 10);
+    const fit = options.fit === "contain" ? "contain" : "cover";
+    const format = options.format === "gif" ? "gif" : "webm";
+    const images = await Promise.all(files.map((file) => loadImage(file)));
+
     const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
+    canvas.width = Math.round(width);
+    canvas.height = Math.round(height);
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Canvas unavailable.");
+
+    const drawImage = (image: HTMLImageElement) => {
+      context.fillStyle = "#0b0c09";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      const scale =
+        fit === "contain"
+          ? Math.min(
+              canvas.width / image.naturalWidth,
+              canvas.height / image.naturalHeight,
+            )
+          : Math.max(
+              canvas.width / image.naturalWidth,
+              canvas.height / image.naturalHeight,
+            );
+      const drawWidth = image.naturalWidth * scale;
+      const drawHeight = image.naturalHeight * scale;
+      context.drawImage(
+        image,
+        (canvas.width - drawWidth) / 2,
+        (canvas.height - drawHeight) / 2,
+        drawWidth,
+        drawHeight,
+      );
+    };
+
+    if (format === "gif") {
+      const framesPerImage = Math.min(
+        30,
+        Math.max(2, Math.round(seconds * 10)),
+      );
+      const delay = Math.round((seconds * 1000) / framesPerImage);
+      const gif = GIFEncoder();
+      let written = 0;
+      for (let index = 0; index < images.length; index++) {
+        if (signal?.aborted)
+          throw new DOMException("Export cancelled.", "AbortError");
+        drawImage(images[index]);
+        const data = context.getImageData(0, 0, canvas.width, canvas.height)
+          .data;
+        const palette = quantize(data, 256);
+        const indexed = applyPalette(data, palette);
+        for (let frame = 0; frame < framesPerImage; frame++) {
+          gif.writeFrame(indexed, canvas.width, canvas.height, {
+            palette,
+            delay,
+          });
+          written += 1;
+        }
+        onProgress?.(
+          ((index + 1) / images.length) * 0.95,
+          "Rendering GIF",
+        );
+      }
+      gif.finish();
+      const blob = new Blob([gif.bytes() as BlobPart], {
+        type: "image/gif",
+      });
+      onProgress?.(1, "Done");
+      return {
+        blob,
+        filename: "slideshow.gif",
+        previewUrl: URL.createObjectURL(blob),
+        meta: `${images.length} images · ${canvas.width}×${canvas.height} · ${written} frames`,
+      };
+    }
+
     const mimeType = supportMime([
       "video/webm;codecs=vp9",
       "video/webm;codecs=vp8",
@@ -444,31 +554,26 @@ export async function processVideo(
     const stream = canvas.captureStream(30);
     const recorder = new MediaRecorder(stream, {
       mimeType,
-      videoBitsPerSecond: 2_500_000,
+      videoBitsPerSecond: Math.min(
+        40_000_000,
+        Math.max(4_000_000, Math.round(canvas.width * canvas.height * 4)),
+      ),
     });
     const chunks: BlobPart[] = [];
     recorder.ondataavailable = (event) => {
       if (event.data.size) chunks.push(event.data);
     };
     recorder.start(100);
-    const images = await Promise.all(files.map((file) => loadImage(file)));
-    for (const image of images) {
-      const scale = Math.max(
-        width / image.naturalWidth,
-        height / image.naturalHeight,
-      );
-      const sw = width / scale;
-      const sh = height / scale;
-      context.drawImage(
-        image,
-        (image.naturalWidth - sw) / 2,
-        (image.naturalHeight - sh) / 2,
-        sw,
-        sh,
-        0,
-        0,
-        width,
-        height,
+    for (let index = 0; index < images.length; index++) {
+      if (signal?.aborted) {
+        recorder.stop();
+        stream.getTracks().forEach((track) => track.stop());
+        throw new DOMException("Export cancelled.", "AbortError");
+      }
+      drawImage(images[index]);
+      onProgress?.(
+        ((index + 0.5) / images.length) * 0.95,
+        "Rendering slideshow",
       );
       await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
     }
@@ -477,11 +582,12 @@ export async function processVideo(
     const blob = await new Promise<Blob>((resolve) => {
       recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
     });
+    onProgress?.(1, "Done");
     return {
       blob,
       filename: "slideshow.webm",
       previewUrl: URL.createObjectURL(blob),
-      meta: `${images.length} images`,
+      meta: `${images.length} images · ${canvas.width}×${canvas.height}`,
     };
   }
 
@@ -498,6 +604,30 @@ export async function processVideo(
         ? undefined
         : toNumber(options.end, video.duration),
   };
+
+  const exportWidth =
+    options.width === undefined
+      ? undefined
+      : Math.round(toNumber(options.width, video.videoWidth));
+  const exportHeight =
+    options.height === undefined
+      ? undefined
+      : Math.round(toNumber(options.height, video.videoHeight));
+
+  if (
+    [
+      "trim",
+      "compress",
+      "resize",
+      "rotate",
+      "mute",
+      "speed",
+      "watermark",
+      "webm",
+    ].includes(op)
+  ) {
+    onProgress?.(0, "Processing video");
+  }
 
   if (op === "metadata") {
     return {
@@ -637,6 +767,88 @@ export async function processVideo(
     }
   }
 
+  if (op === "crop") {
+    const cropX = clamp(toNumber(options.cropX, 0), 0, 0.98);
+    const cropY = clamp(toNumber(options.cropY, 0), 0, 0.98);
+    const cropWidth = clamp(
+      toNumber(options.cropWidth, 1),
+      0.02,
+      1 - cropX,
+    );
+    const cropHeight = clamp(
+      toNumber(options.cropHeight, 1),
+      0.02,
+      1 - cropY,
+    );
+    const start = range.start ?? 0;
+    const end = range.end ?? video.duration;
+    const fps = toNumber(options.fps, 30);
+    // Preserve the source's data rate instead of dropping every crop to a
+    // generic 2.5 Mbps export. Re-encoding is unavoidable, but matching the
+    // source bitrate keeps the visible quality close to the original.
+    const sourceBitrate = Math.round(
+      (file.size * 8) / Math.max(1, video.duration),
+    );
+    const exportBitrate = Math.min(
+      200_000_000,
+      Math.max(16_000_000, Math.round(sourceBitrate * 4)),
+    );
+
+    const fast = await fastCropExport(file, video, {
+      start,
+      end,
+      fps,
+      bitrate: exportBitrate,
+      width: exportWidth,
+      height: exportHeight,
+      crop: {
+        x: cropX,
+        y: cropY,
+        width: cropWidth,
+        height: cropHeight,
+      },
+      onProgress,
+      signal,
+    }).catch((error) => {
+      if ((error as DOMException)?.name === "AbortError") throw error;
+      return null;
+    });
+
+    if (fast) {
+      onProgress?.(1, "Done");
+      return {
+        blob: fast.blob,
+        filename: `${file.name.replace(/\.[^.]+$/, "")}-cropped.webm`,
+        previewUrl: URL.createObjectURL(fast.blob),
+        meta: fast.meta,
+      };
+    }
+
+    onProgress?.(0, "Recording in real time");
+    const { blob, meta } = await recordCanvasVideo(video, {
+      start,
+      end,
+      fps,
+      bitrate: exportBitrate,
+      width: exportWidth,
+      height: exportHeight,
+      crop: {
+        x: cropX,
+        y: cropY,
+        width: cropWidth,
+        height: cropHeight,
+      },
+      onProgress,
+      signal,
+    });
+    return {
+      blob,
+      filename: `${file.name.replace(/\.[^.]+$/, "")}-cropped.webm`,
+      previewUrl: URL.createObjectURL(blob),
+      meta,
+    };
+  }
+
   if (op === "trim") {
     const start = clamp(toNumber(options.start, 0), 0, video.duration);
     const end = clamp(toNumber(options.end, 10), start + 0.1, video.duration);
@@ -644,6 +856,10 @@ export async function processVideo(
       start,
       end,
       fps: toNumber(options.fps, 30),
+      width: exportWidth,
+      height: exportHeight,
+      onProgress,
+      signal,
     });
     return {
       blob,
@@ -657,10 +873,12 @@ export async function processVideo(
     const maxWidth = toNumber(options.maxWidth, 1280);
     const scale = Math.min(1, maxWidth / video.videoWidth);
     const { blob, meta } = await recordCanvasVideo(video, {
-      width: Math.round(video.videoWidth * scale),
-      height: Math.round(video.videoHeight * scale),
+      width: exportWidth ?? Math.round(video.videoWidth * scale),
+      height: exportHeight ?? Math.round(video.videoHeight * scale),
       bitrate: toNumber(options.bitrate, 1_500_000),
       ...range,
+      onProgress,
+      signal,
     });
     return {
       blob,
@@ -671,12 +889,14 @@ export async function processVideo(
   }
 
   if (op === "resize") {
-    const width = clamp(toNumber(options.width, 1280), 120, 3840);
-    const height = clamp(toNumber(options.height, 720), 120, 2160);
+    const width = clamp(exportWidth ?? toNumber(options.width, 1280), 120, 7680);
+    const height = clamp(exportHeight ?? toNumber(options.height, 720), 120, 4320);
     const { blob, meta } = await recordCanvasVideo(video, {
       width,
       height,
       ...range,
+      onProgress,
+      signal,
     });
     return {
       blob,
@@ -688,7 +908,7 @@ export async function processVideo(
 
   if (op === "rotate") {
     const angle = toNumber(options.angle, 90);
-    const { blob, meta } = await recordCanvasVideo(video, { angle, ...range });
+    const { blob, meta } = await recordCanvasVideo(video, { angle, width: exportWidth, height: exportHeight, ...range, onProgress, signal });
     return {
       blob,
       filename: `${file.name.replace(/\.[^.]+$/, "")}-rotated.webm`,
@@ -700,7 +920,11 @@ export async function processVideo(
   if (op === "mute") {
     const { blob, meta } = await recordCanvasVideo(video, {
       mute: true,
+      width: exportWidth,
+      height: exportHeight,
       ...range,
+      onProgress,
+      signal,
     });
     return {
       blob,
@@ -712,7 +936,7 @@ export async function processVideo(
 
   if (op === "speed") {
     const rate = clamp(toNumber(options.rate, 1.5), 0.25, 4);
-    const { blob, meta } = await recordCanvasVideo(video, { rate, ...range });
+    const { blob, meta } = await recordCanvasVideo(video, { rate, width: exportWidth, height: exportHeight, ...range, onProgress, signal });
     return {
       blob,
       filename: `${file.name.replace(/\.[^.]+$/, "")}-${rate}x.webm`,
@@ -729,7 +953,11 @@ export async function processVideo(
         color: String(options.color ?? "#ffffff"),
         size: toNumber(options.size, 36),
       },
+      width: exportWidth,
+      height: exportHeight,
       ...range,
+      onProgress,
+      signal,
     });
     return {
       blob,
@@ -742,7 +970,11 @@ export async function processVideo(
   if (op === "webm") {
     const { blob, meta } = await recordCanvasVideo(video, {
       fps: toNumber(options.fps, 30),
+      width: exportWidth,
+      height: exportHeight,
       ...range,
+      onProgress,
+      signal,
     });
     return {
       blob,

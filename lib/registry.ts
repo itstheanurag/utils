@@ -602,6 +602,14 @@ const rows: Record<string, Row[]> = {
       { badge: "popular" },
     ],
     [
+      "video-cropper",
+      "Video Cropper",
+      "Crop video freely or to a preset aspect ratio and export the result locally.",
+      "video",
+      "crop",
+      { badge: "new" },
+    ],
+    [
       "video-compressor",
       "Video Compressor",
       "Re-record video at a lower bitrate for a smaller file.",

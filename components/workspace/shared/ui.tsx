@@ -419,23 +419,39 @@ export function RunButton({
   loading,
   children,
   disabled,
+  progress,
 }: {
   onClick: () => void;
   loading?: boolean;
   children: React.ReactNode;
   disabled?: boolean;
+  progress?: number;
 }) {
+  const bar = typeof progress === "number" ? clamp01(progress) : null;
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={loading || disabled}
-      className="depth-ink inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-medium text-paper hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-50"
+      className="depth-ink relative inline-flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-ink px-5 text-sm font-medium text-paper hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-50"
     >
-      {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-      {children}
+      {bar !== null && bar > 0 && (
+        <span
+          aria-hidden="true"
+          className="absolute inset-y-0 left-0 bg-lime/25 transition-[width] duration-150"
+          style={{ width: `${Math.round(bar * 100)}%` }}
+        />
+      )}
+      <span className="relative flex items-center justify-center gap-2">
+        {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+        {children}
+      </span>
     </button>
   );
+}
+
+function clamp01(value: number) {
+  return Math.min(1, Math.max(0, value));
 }
 
 export function ToolPanel({

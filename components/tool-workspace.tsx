@@ -10,7 +10,8 @@ import { DataTool } from "./workspace/tools/data/data-tool";
 import { SubtitleTool } from "./workspace/tools/media/subtitle-tool";
 import { AudioTool } from "./workspace/tools/media/audio-tool";
 import { VideoTool } from "./workspace/tools/media/video-tool";
-import { VideoStudio } from "./workspace/studios/media/video-studio";
+import { VideoFileTool } from "./workspace/tools/media/video-file-tool";
+import { ImagesToVideoTool } from "./workspace/tools/media/images-to-video-tool";
 import { ColorTool } from "./workspace/tools/text/color-tool";
 import { CalcTool } from "./workspace/tools/data/calc-tool";
 import { GeneratorTool } from "./workspace/tools/data/generator-tool";
@@ -18,9 +19,9 @@ import { QrTool } from "./workspace/tools/data/qr-tool";
 import { MockupTool } from "./workspace/tools/media/mockup-tool";
 import { SpecialTool } from "./workspace/tools/special/special-tool";
 
-// Capture and composition still use the dedicated recorder / slideshow UI.
+// Capture tools still use the dedicated recorder UI; slideshows have their own composer.
 // Every file-based video operation runs inside the shared video studio.
-const CAPTURE_OPS = new Set(["record", "screen-record", "slideshow"]);
+const CAPTURE_OPS = new Set(["record", "screen-record"]);
 // These image tools are not single-asset edits: colour picking needs a live
 // sampler, Base64 input starts without a file, and collage composes many files.
 const IMAGE_LEGACY_OPS = new Set(["color-picker", "from-base64", "collage"]);
@@ -35,7 +36,9 @@ export function SingleToolWorkspace({ tool }: { tool: Tool }) {
     case "pdf":
       return <PdfTool tool={tool} />;
     case "video":
-      return <VideoTool tool={tool} />;
+      if (tool.op === "slideshow") return <ImagesToVideoTool tool={tool} />;
+      if (CAPTURE_OPS.has(tool.op)) return <VideoTool tool={tool} />;
+      return <VideoFileTool tool={tool} />;
     default:
       return <ToolWorkspace tool={tool} />;
   }
@@ -58,8 +61,9 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
     case "audio":
       return <AudioTool tool={tool} />;
     case "video":
+      if (tool.op === "slideshow") return <ImagesToVideoTool tool={tool} />;
       if (CAPTURE_OPS.has(tool.op)) return <VideoTool tool={tool} />;
-      return <VideoStudio tool={tool} />;
+      return <VideoFileTool tool={tool} />;
     case "color":
       return <ColorTool tool={tool} />;
     case "calc":

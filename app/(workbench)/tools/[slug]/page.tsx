@@ -19,7 +19,7 @@ import {
   tools,
 } from "@/lib/registry";
 import { categoryTheme } from "@/lib/category-theme";
-import { hexToRgba } from "@/lib/utils";
+import { toolCardBackground } from "@/lib/tool-tint";
 import { studioKindForCategory } from "@/lib/studio-router";
 import { STUDIOS_ENABLED } from "@/lib/studio-access";
 import {
@@ -535,13 +535,13 @@ export default async function ToolPage({
         </div>
 
         <ul className="collapsed-grid list-none grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          {related.map((item) => (
+          {related.map((item, index) => (
             <li key={item.slug} className="min-w-0">
               <Link
                 href={`/tools/${item.slug}`}
                 className="group flex h-full w-full flex-col bg-white p-4 transition-colors hover:bg-paper-2/50"
                 style={{
-                  backgroundImage: `linear-gradient(135deg, ${hexToRgba(theme.tile, 0.11)} 0%, rgba(255,255,255,0) 54%, ${hexToRgba(theme.tile, 0.05)} 100%)`,
+                  backgroundImage: toolCardBackground(theme, index),
                 }}
               >
                 <span className="flex items-start justify-between gap-2">

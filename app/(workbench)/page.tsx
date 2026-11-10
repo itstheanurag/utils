@@ -8,7 +8,7 @@ import { PartnerShelf } from "@/components/partner-shelf";
 import { partners } from "@/lib/partners";
 import type { CatalogItem } from "@/components/landing-catalog";
 import { categoryTheme } from "@/lib/category-theme";
-import { hexToRgba } from "@/lib/utils";
+import { toolCardBackground } from "@/lib/tool-tint";
 import {
   CATEGORY_COUNT,
   TOOL_COUNT,
@@ -91,13 +91,13 @@ export default function HomePage() {
         </div>
 
         <div className="collapsed-grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          {popular.map((tool) => (
+          {popular.map((tool, index) => (
             <Link
               key={tool.slug}
               href={`/tools/${tool.slug}`}
               className="group flex h-full w-full items-start gap-3 bg-white p-4 transition-colors duration-200 hover:bg-paper-2/50"
               style={{
-                backgroundImage: `linear-gradient(135deg, ${hexToRgba(tool.theme.tile, 0.11)} 0%, rgba(255,255,255,0) 54%, ${hexToRgba(tool.theme.tile, 0.05)} 100%)`,
+                backgroundImage: toolCardBackground(tool.theme, index),
               }}
             >
               <span

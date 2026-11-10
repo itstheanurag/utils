@@ -10,7 +10,7 @@ import {
   TOOL_COUNT,
 } from "@/lib/registry";
 import { categoryTheme } from "@/lib/category-theme";
-import { hexToRgba } from "@/lib/utils";
+import { toolCardBackground } from "@/lib/tool-tint";
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
 
@@ -155,13 +155,13 @@ export default function AllToolsPage() {
             </div>
 
             <ul className="collapsed-grid list-none grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-              {items.map((tool) => (
+              {items.map((tool, index) => (
                 <li key={tool.slug} className="min-w-0">
                   <Link
                     href={`/tools/${tool.slug}`}
                     className="group flex h-full w-full flex-col bg-white p-4 transition-colors hover:bg-paper-2/50"
                     style={{
-                      backgroundImage: `linear-gradient(135deg, ${hexToRgba(theme.tile, 0.11)} 0%, rgba(255,255,255,0) 54%, ${hexToRgba(theme.tile, 0.05)} 100%)`,
+                      backgroundImage: toolCardBackground(theme, index),
                     }}
                   >
                     <span className="flex w-full items-start justify-between gap-2">

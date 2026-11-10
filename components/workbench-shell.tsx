@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowRight, ChevronDown, LayoutGrid } from "lucide-react";
 import mascot from "@/public/mascot.png";
 import {
   CATEGORY_COUNT,
@@ -19,6 +20,11 @@ import { STUDIOS_ENABLED } from "@/lib/studio-access";
 import { studioKindForCategory, type StudioKind } from "@/lib/studio-router";
 import { SidebarCategories } from "./sidebar-categories";
 import { ToolsSidebar } from "./tools-sidebar";
+import { CategoryIcon } from "./icon";
+import {
+  MobileWorkbenchNav,
+  type MobilePanel,
+} from "./workbench-mobile-nav";
 import type { CatalogItem } from "./landing-catalog";
 
 const catalog: CatalogItem[] = categories.map((category) => ({
@@ -59,6 +65,8 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
   const reduce = useReducedMotion();
   const mainRef = useRef<HTMLElement>(null);
   const [railDismissed, setRailDismissed] = useState(false);
+  const [mobilePanel, setMobilePanel] = useState<MobilePanel>(null);
+  const closeMobilePanel = useCallback(() => setMobilePanel(null), []);
   const segments = pathname.split("/");
 
   let activeCategorySlug: string | null = null;
@@ -101,6 +109,7 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0 });
     setRailDismissed(false);
+    setMobilePanel(null);
   }, [pathname]);
 
   useEffect(() => {
@@ -139,11 +148,62 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
             <div className="ml-auto flex items-center gap-4">
               <Link
                 href="/tools"
-                className="text-[11px] text-muted transition hover:text-ink"
+                className="hidden text-[11px] text-muted transition hover:text-ink sm:inline"
               >
                 All {TOOL_COUNT} tools
               </Link>
             </div>
+          </div>
+
+          {/* Mobile access to the shelves and the active shelf's tools. */}
+          <div className="flex items-center gap-2 border-t border-dashed border-ink/20 px-4 py-2 lg:hidden">
+            <button
+              type="button"
+              onClick={() => setMobilePanel("categories")}
+              className="depth-raised flex shrink-0 items-center gap-2 rounded-lg border border-dashed border-ink/25 bg-white px-3 py-2 text-[11.5px] font-medium text-muted transition hover:border-ink/40 hover:text-ink"
+              aria-label="Browse tool shelves"
+            >
+              <LayoutGrid className="h-3.5 w-3.5" />
+              Shelves
+            </button>
+
+            {activeCategory && activeTheme ? (
+              <button
+                type="button"
+                onClick={() => setMobilePanel("tools")}
+                className="depth-raised flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-ink/15 bg-white px-2.5 py-1.5 text-left transition hover:border-ink/35"
+                aria-label={`Open ${activeCategory.name} tools`}
+              >
+                <span
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white"
+                  style={{
+                    background: `linear-gradient(145deg, color-mix(in srgb, white 16%, ${activeTheme.tile}) 0%, ${activeTheme.tile} 55%, color-mix(in srgb, black 7%, ${activeTheme.tile}) 100%)`,
+                  }}
+                >
+                  <CategoryIcon
+                    name={activeCategory.icon}
+                    className="h-3.5 w-3.5"
+                  />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[12px] font-medium text-ink">
+                    {activeCategory.name}
+                  </span>
+                  <span className="block font-mono text-[9px] text-muted/70">
+                    {activeTools.length} tools
+                  </span>
+                </span>
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted/60" />
+              </button>
+            ) : (
+              <Link
+                href="/tools"
+                className="depth-raised flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border border-ink/15 bg-white px-3 py-2 text-[11.5px] font-medium text-muted transition hover:border-ink/35 hover:text-ink"
+              >
+                <span className="truncate">All {TOOL_COUNT} tools</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+              </Link>
+            )}
           </div>
         </header>
 
@@ -181,9 +241,11 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
             />
           </aside>
 
-          {/* Tools rail, revealed by a category */}
+          {/* Tools rail, revealed by a category. Skip the mount animation so a
+              hard reload renders the final width immediately instead of sliding
+              the main column in from under the category rail. */}
           <motion.aside
-            initial={reduce ? false : { width: 0 }}
+            initial={false}
             animate={{ width: showToolsRail ? 284 : 0 }}
             transition={spring}
             aria-hidden={!showToolsRail}
@@ -262,6 +324,20 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
           </div>
         </footer>
       </div>
+
+      <MobileWorkbenchNav
+        panel={mobilePanel}
+        onClose={closeMobilePanel}
+        catalog={catalog}
+        activeCategorySlug={activeCategorySlug}
+        activeCategory={activeCategory}
+        activeTheme={activeTheme}
+        activeTools={activeTools}
+        activeToolSlug={activeToolSlug}
+        studioHref={
+          STUDIOS_ENABLED && studioKind ? `/studio/${studioKind}` : null
+        }
+      />
     </div>
   );
 }

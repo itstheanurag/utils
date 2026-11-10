@@ -65,32 +65,64 @@ export function VideoTool({ tool }: { tool: Tool }) {
   async function startRecording() {
     setError("");
     setResult(null);
+    let media: MediaStream | null = null;
     try {
-      const media =
-        isRecorder && tool.op === "screen-record"
-          ? await navigator.mediaDevices.getDisplayMedia({
-              video: true,
-              audio: true,
-            })
-          : await navigator.mediaDevices.getUserMedia({
-              video: true,
-              audio: true,
+      if (isRecorder && tool.op === "screen-record") {
+        try {
+          media = await navigator.mediaDevices.getDisplayMedia({
+            video: { frameRate: 30 },
+            audio: true,
+          });
+        } catch (err) {
+          // Some browsers reject the audio request before showing the picker.
+          // Retry video-only instead of failing the whole capture.
+          if (err instanceof TypeError) {
+            media = await navigator.mediaDevices.getDisplayMedia({
+              video: { frameRate: 30 },
+              audio: false,
             });
+          } else {
+            throw err;
+          }
+        }
+      } else {
+        media = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: true,
+        });
+      }
+
       setStream(media);
       const { recorder, blob } = recordLiveStream(media);
       recorderRef.current = recorder;
       blobPromiseRef.current = blob;
-      recorder.start(200);
+      // recordLiveStream() already starts the recorder.
       setRecording(true);
       setSeconds(0);
       timerRef.current = setInterval(
         () => setSeconds((value) => value + 1),
         1000,
       );
-    } catch {
-      setError(
-        "Camera or screen access was refused. Check your browser permissions and try again.",
-      );
+    } catch (err) {
+      media?.getTracks().forEach((track) => track.stop());
+      setStream(null);
+      const name = (err as DOMException)?.name;
+      if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+        setError(
+          "Camera or screen access was refused. Check your browser permissions and try again.",
+        );
+      } else if (name === "NotFoundError") {
+        setError(
+          isRecorder && tool.op === "screen-record"
+            ? "No screen or window was available to capture."
+            : "No camera was found on this device.",
+        );
+      } else {
+        setError(
+          (err as Error)?.message ||
+            "Could not start recording. Check your browser permissions and try again.",
+        );
+      }
     }
   }
 
