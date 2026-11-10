@@ -198,11 +198,37 @@ export const videoFields: Record<string, Field[]> = {
   "screen-record": [],
 };
 
+const trackedVideos = new Set<HTMLVideoElement>();
+let videoCleanupBound = false;
+
+function stopTrackedVideos() {
+  for (const video of trackedVideos) {
+    try {
+      video.pause();
+      video.muted = true;
+      video.removeAttribute("src");
+      video.load();
+    } catch {
+      // Best-effort cleanup only.
+    }
+  }
+  trackedVideos.clear();
+}
+
+function bindVideoCleanup() {
+  if (typeof window === "undefined" || videoCleanupBound) return;
+  videoCleanupBound = true;
+  window.addEventListener("pagehide", stopTrackedVideos);
+  window.addEventListener("beforeunload", stopTrackedVideos);
+}
+
 function makeVideo(): HTMLVideoElement {
   const video = document.createElement("video");
   video.playsInline = true;
   video.preload = "auto";
   video.crossOrigin = "anonymous";
+  bindVideoCleanup();
+  trackedVideos.add(video);
   return video;
 }
 

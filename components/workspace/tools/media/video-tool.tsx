@@ -44,6 +44,12 @@ export function VideoTool({ tool }: { tool: Tool }) {
     () => () => {
       stream?.getTracks().forEach((track) => track.stop());
       if (timerRef.current) clearInterval(timerRef.current);
+      if (
+        recorderRef.current &&
+        recorderRef.current.state !== "inactive"
+      ) {
+        recorderRef.current.stop();
+      }
     },
     [stream],
   );

@@ -116,6 +116,20 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
     previousCategoryIndex.current = categoryIndex;
   }, [categoryIndex]);
 
+  useEffect(() => {
+    const stopMedia = () => {
+      document
+        .querySelectorAll<HTMLMediaElement>("video, audio")
+        .forEach((media) => media.pause());
+    };
+    window.addEventListener("pagehide", stopMedia);
+    window.addEventListener("beforeunload", stopMedia);
+    return () => {
+      window.removeEventListener("pagehide", stopMedia);
+      window.removeEventListener("beforeunload", stopMedia);
+    };
+  }, []);
+
   const showToolsRail = Boolean(activeCategory) && !railDismissed;
 
   const spring = reduce

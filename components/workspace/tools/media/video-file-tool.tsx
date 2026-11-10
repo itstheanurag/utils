@@ -379,6 +379,19 @@ export function VideoFileTool({ tool }: { tool: Tool }) {
   }, [file]);
 
   useEffect(() => {
+    const stop = () => {
+      abortRef.current?.abort();
+      abortRef.current = null;
+      playerRef.current?.pause();
+    };
+    window.addEventListener("pagehide", stop);
+    return () => {
+      window.removeEventListener("pagehide", stop);
+      stop();
+    };
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";

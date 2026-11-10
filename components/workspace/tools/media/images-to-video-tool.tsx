@@ -122,6 +122,15 @@ export function ImagesToVideoTool({ tool }: { tool: Tool }) {
     [result],
   );
 
+  useEffect(() => {
+    const stop = () => abortRef.current?.abort();
+    window.addEventListener("pagehide", stop);
+    return () => {
+      window.removeEventListener("pagehide", stop);
+      stop();
+    };
+  }, []);
+
   function addFiles(list: FileList | File[] | null) {
     if (!list?.length) return;
     const incoming = Array.from(list).filter((file) =>
