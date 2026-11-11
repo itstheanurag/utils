@@ -4,6 +4,9 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { CategoryIcon } from "./icon";
 import type { CatalogItem } from "./landing-catalog";
+import { categoryBySlug, toolBySlug } from "@/lib/registry";
+import { categoryTheme } from "@/lib/category-theme";
+import { useRecentTools, formatRecentTime } from "@/lib/recent-tools";
 import { cn } from "@/lib/utils";
 
 const tileGradient = (tile: string) =>
@@ -13,6 +16,52 @@ const tileShadow = (shadow: string) =>
   `0 7px 14px -8px ${shadow}, inset 0 1px 0 rgba(255,255,255,0.5)`;
 
 const MotionLink = motion.create(Link);
+
+function RecentToolsSidebar() {
+  const recent = useRecentTools(4);
+  if (!recent.length) return null;
+
+  return (
+    <div className="mb-2 border-b border-dashed border-ink/20 pb-2">
+      <div className="flex items-center justify-between px-1.5 pb-1">
+        <span className="mono-label text-[9px] text-muted/60">Recent</span>
+        <Link
+          href="/recent"
+          className="font-mono text-[9px] text-muted/50 transition hover:text-ink"
+        >
+          view all
+        </Link>
+      </div>
+      <ul className="space-y-0.5">
+        {recent.map((entry) => {
+          const tool = toolBySlug.get(entry.slug);
+          if (!tool) return null;
+          const category = categoryBySlug.get(tool.category);
+          const theme = categoryTheme(tool.category);
+          return (
+            <li key={entry.slug}>
+              <Link
+                href={`/tools/${tool.slug}`}
+                className="group flex items-center gap-2 rounded-lg px-1.5 py-1 text-[11.5px] text-muted transition hover:bg-paper-2 hover:text-ink"
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: theme.tile }}
+                />
+                <span className="min-w-0 flex-1 truncate">{tool.name}</span>
+                <span className="shrink-0 font-mono text-[8px] text-muted/50">
+                  {formatRecentTime(entry.usedAt).replace(" ago", "")}
+                </span>
+                <span className="sr-only">{category?.name}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
 
 export function SidebarCategories({
   items,
@@ -30,6 +79,7 @@ export function SidebarCategories({
       aria-label="Tool categories"
       className="hide-scrollbar min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-4"
     >
+      <RecentToolsSidebar />
       <ul>
         {items.map((item) => {
           const active = item.slug === activeSlug;

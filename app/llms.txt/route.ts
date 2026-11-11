@@ -71,6 +71,10 @@ How the tools are built, how calculations work, privacy and limitations: ${BASE}
 
 Common questions about pricing, accounts, privacy, file limits and browser support: ${BASE}/faq
 
+## Contact
+
+Bugs, feature requests and anything else: ${BASE}/contact or support@utils.sbs
+
 ## Optional
 
 - Sitemap: ${BASE}/sitemap.xml

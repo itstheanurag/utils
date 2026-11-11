@@ -37,6 +37,7 @@ ${shelves}
 - All tools: ${BASE}/tools
 - Methodology: ${BASE}/methodology
 - FAQ: ${BASE}/faq
+- Contact: ${BASE}/contact (support@utils.sbs)
 - Privacy: ${BASE}/privacy
 - Sitemap: ${BASE}/sitemap.xml
 - Short overview: ${BASE}/llms.txt

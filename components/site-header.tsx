@@ -11,6 +11,7 @@ const links = [
   ["/tools", "All tools"],
   ["/methodology", "Methodology"],
   ["/faq", "FAQ"],
+  ["/contact", "Contact"],
 ];
 
 export function SiteHeader() {
@@ -67,6 +68,7 @@ export function SiteHeader() {
               ["/tools", "All tools"],
               ["/methodology", "Methodology"],
               ["/faq", "FAQ"],
+              ["/contact", "Contact"],
               ["/privacy", "Privacy"],
             ].map(([href, label]) => (
               <Link

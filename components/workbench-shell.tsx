@@ -18,6 +18,7 @@ import {
 import { categoryTheme } from "@/lib/category-theme";
 import { STUDIOS_ENABLED } from "@/lib/studio-access";
 import { studioKindForCategory, type StudioKind } from "@/lib/studio-router";
+import { recordRecentTool } from "@/lib/recent-tools";
 import { SidebarCategories } from "./sidebar-categories";
 import { ToolsSidebar } from "./tools-sidebar";
 import { CategoryIcon } from "./icon";
@@ -115,6 +116,10 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     previousCategoryIndex.current = categoryIndex;
   }, [categoryIndex]);
+
+  useEffect(() => {
+    if (activeToolSlug) recordRecentTool(activeToolSlug);
+  }, [activeToolSlug]);
 
   useEffect(() => {
     const stopMedia = () => {
@@ -319,11 +324,17 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
               <Link href="/tools" className="hover:text-ink">
                 All tools
               </Link>
+              <Link href="/recent" className="hover:text-ink">
+                Recent
+              </Link>
               <Link href="/methodology" className="hover:text-ink">
                 Methodology
               </Link>
               <Link href="/faq" className="hover:text-ink">
                 FAQ
+              </Link>
+              <Link href="/contact" className="hover:text-ink">
+                Contact
               </Link>
               <Link href="/privacy" className="hover:text-ink">
                 Privacy

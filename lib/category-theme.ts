@@ -23,6 +23,7 @@ const themes: Record<string, CategoryTheme> = {
   subtitle: theme("#eaf7ff", "#38bdf8", "#0284c7", "rgba(2, 132, 199, 0.28)"),
   pdf: theme("#fdeeee", "#fb7185", "#e11d48", "rgba(225, 29, 72, 0.3)"),
   docs: theme("#f2f8e8", "#a3e635", "#65a30d", "rgba(101, 163, 13, 0.28)"),
+  business: theme("#fff4e5", "#f59e0b", "#b45309", "rgba(180, 83, 9, 0.3)"),
   text: theme("#e9f7f2", "#2dd4bf", "#0d9488", "rgba(13, 148, 136, 0.3)"),
   developer: theme("#eaf1ff", "#60a5fa", "#2563eb", "rgba(37, 99, 235, 0.3)"),
   data: theme("#e9f7f2", "#2dd4bf", "#0d9488", "rgba(13, 148, 136, 0.3)"),

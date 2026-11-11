@@ -20,9 +20,31 @@ That is why everything here runs in your browser.
 00:00:08,300 --> 00:00:12,000
 No uploads. No accounts. Just the work.`;
 
+const SAMPLE_JSON = `[
+  {
+    "index": 1,
+    "start": 1,
+    "end": 4.2,
+    "text": "A good tool should get out of the way."
+  },
+  {
+    "index": 2,
+    "start": 4.4,
+    "end": 8.1,
+    "text": "That is why everything here runs in your browser."
+  },
+  {
+    "index": 3,
+    "start": 8.3,
+    "end": 12,
+    "text": "No uploads. No accounts. Just the work."
+  }
+]`;
+
 export function SubtitleTool({ tool }: { tool: Tool }) {
   const fields = subtitleFields[tool.op] ?? [];
-  const [input, setInput] = useState(SAMPLE_SRT);
+  const isJsonInput = tool.op === "from-json";
+  const [input, setInput] = useState(isJsonInput ? SAMPLE_JSON : SAMPLE_SRT);
   const [second, setSecond] = useState("");
   const [values, setValues] = useState<
     Record<string, string | number | boolean>
@@ -58,13 +80,17 @@ export function SubtitleTool({ tool }: { tool: Tool }) {
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <label className="text-[11px] font-medium text-ink/75">
-            {tool.op === "merge" ? "First subtitle file" : "Subtitle input"}
+            {tool.op === "merge"
+              ? "First subtitle file"
+              : isJsonInput
+                ? "Subtitle JSON"
+                : "Subtitle input"}
           </label>
           <label className="cursor-pointer text-[10px] text-muted underline decoration-line underline-offset-2 hover:text-ink">
-            Load .srt / .vtt
+            {isJsonInput ? "Load .json" : "Load .srt / .vtt"}
             <input
               type="file"
-              accept=".srt,.vtt,text/plain"
+              accept={isJsonInput ? ".json,application/json,text/plain" : ".srt,.vtt,text/plain"}
               className="sr-only"
               onChange={(event) => void loadFile(event.target.files?.[0])}
             />
@@ -108,7 +134,11 @@ export function SubtitleTool({ tool }: { tool: Tool }) {
           </div>
         )}
         <RunButton onClick={() => void run()} loading={loading}>
-          {tool.op === "merge" ? "Merge subtitles" : "Process subtitles"}
+          {tool.op === "merge"
+            ? "Merge subtitles"
+            : isJsonInput
+              ? "Convert to SRT"
+              : "Process subtitles"}
         </RunButton>
         <StatusLine
           error={error}
@@ -117,8 +147,9 @@ export function SubtitleTool({ tool }: { tool: Tool }) {
         <div className="flex items-start gap-2 rounded-xl border border-line bg-paper/40 p-3 text-[11px] leading-relaxed text-muted">
           <Captions className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <p>
-            Supports SRT and WebVTT. Cue times are parsed to the millisecond and
-            rebuilt without touching your video.
+            {isJsonInput
+              ? "Paste or load a JSON array of cues with start, end and text fields. Times can be seconds (4.2) or timestamps (00:00:04,200)."
+              : "Supports SRT and WebVTT. Cue times are parsed to the millisecond and rebuilt without touching your video."}
           </p>
         </div>
       </div>
@@ -132,11 +163,15 @@ export function SubtitleTool({ tool }: { tool: Tool }) {
                 ? "captions.json"
                 : "captions.srt"
           }
-          mime="text/plain"
-          label="Captions"
+          mime={tool.op === "to-json" ? "application/json" : "text/plain"}
+          label={tool.op === "to-json" ? "JSON" : "Captions"}
           meta={meta}
           rows={26}
-          placeholder="Your converted captions will appear here."
+          placeholder={
+            tool.op === "to-json"
+              ? "Your JSON cues will appear here."
+              : "Your converted captions will appear here."
+          }
         />
       </div>
     </div>

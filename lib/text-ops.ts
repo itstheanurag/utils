@@ -1020,6 +1020,198 @@ function buildInvoice(options: TextOptions, input: string): string {
   return `<article style="max-width:720px;margin:0 auto;font-family:system-ui,sans-serif;color:#12130f">\n  <header style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #12130f;padding-bottom:24px">\n    <div><h1 style="margin:0;font-size:32px">Invoice</h1><p style="margin:8px 0 0">${escapeHtml(number)}</p></div>\n    <div style="text-align:right"><strong>${escapeHtml(from)}</strong><p style="margin:8px 0 0">Issued ${new Date().toLocaleDateString()}</p></div>\n  </header>\n  <p style="margin:32px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em">Billed to</p>\n  <p style="margin:0"><strong>${escapeHtml(to)}</strong></p>\n  <table style="width:100%;margin:40px 0;border-collapse:collapse"><thead><tr style="text-align:left;border-bottom:1px solid #ddd"><th style="padding:12px 0">Description</th><th style="text-align:right">Amount</th></tr></thead><tbody><tr><td style="padding:16px 0">Professional services</td><td style="text-align:right">$${amount.toFixed(2)}</td></tr><tr><td style="padding:8px 0">Tax (${tax}%)</td><td style="text-align:right">$${(total - amount).toFixed(2)}</td></tr><tr style="border-top:2px solid #12130f;font-size:20px"><td style="padding:16px 0"><strong>Total</strong></td><td style="text-align:right"><strong>$${total.toFixed(2)}</strong></td></tr></tbody></table>\n  <p style="color:#666;font-size:14px">${escapeHtml(notes)}</p>\n</article>`;
 }
 
+function buildBusinessQuote(options: TextOptions, input: string): string {
+  const from = String(options.from ?? "Your Studio");
+  const to = String(options.to ?? "Client Name");
+  const number = String(options.number ?? "QT-001");
+  const amount = toNumber(options.amount, 0);
+  const tax = toNumber(options.tax, 0);
+  const total = amount * (1 + tax / 100);
+  const valid = String(options.valid ?? "30 days");
+  const notes = String(options.notes ?? input ?? "");
+  return `<article style="max-width:720px;margin:0 auto;font-family:system-ui,sans-serif;color:#12130f">\n  <header style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #12130f;padding-bottom:24px">\n    <div><h1 style="margin:0;font-size:32px">Quote</h1><p style="margin:8px 0 0">${escapeHtml(number)}</p></div>\n    <div style="text-align:right"><strong>${escapeHtml(from)}</strong><p style="margin:8px 0 0">Issued ${new Date().toLocaleDateString()}</p><p style="margin:4px 0 0">Valid for ${escapeHtml(valid)}</p></div>\n  </header>\n  <p style="margin:32px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em">Prepared for</p>\n  <p style="margin:0"><strong>${escapeHtml(to)}</strong></p>\n  <table style="width:100%;margin:40px 0;border-collapse:collapse"><thead><tr style="text-align:left;border-bottom:1px solid #ddd"><th style="padding:12px 0">Description</th><th style="text-align:right">Amount</th></tr></thead><tbody><tr><td style="padding:16px 0">Quoted work</td><td style="text-align:right">$${amount.toFixed(2)}</td></tr><tr><td style="padding:8px 0">Tax (${tax}%)</td><td style="text-align:right">$${(total - amount).toFixed(2)}</td></tr><tr style="border-top:2px solid #12130f;font-size:20px"><td style="padding:16px 0"><strong>Total</strong></td><td style="text-align:right"><strong>$${total.toFixed(2)}</strong></td></tr></tbody></table>\n  <p style="color:#666;font-size:14px;white-space:pre-line">${escapeHtml(notes)}</p>\n</article>`;
+}
+
+function buildReceipt(options: TextOptions, input: string): string {
+  const from = String(options.from ?? "Your Business");
+  const to = String(options.to ?? "Customer");
+  const number = String(options.number ?? "RCT-001");
+  const amount = toNumber(options.amount, 0);
+  const tax = toNumber(options.tax, 0);
+  const method = String(options.method ?? "Card");
+  const notes = String(options.notes ?? input ?? "");
+  const taxPortion = tax > 0 ? amount * (tax / (100 + tax)) : 0;
+  return `<article style="max-width:720px;margin:0 auto;font-family:system-ui,sans-serif;color:#12130f">\n  <header style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #12130f;padding-bottom:24px">\n    <div><h1 style="margin:0;font-size:32px">Receipt</h1><p style="margin:8px 0 0">${escapeHtml(number)}</p></div>\n    <div style="text-align:right"><strong>${escapeHtml(from)}</strong><p style="margin:8px 0 0">${new Date().toLocaleDateString()}</p></div>\n  </header>\n  <p style="margin:32px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em">Received from</p>\n  <p style="margin:0"><strong>${escapeHtml(to)}</strong></p>\n  <table style="width:100%;margin:40px 0;border-collapse:collapse"><tbody><tr><td style="padding:12px 0">Payment method</td><td style="text-align:right">${escapeHtml(method)}</td></tr>${tax > 0 ? `<tr><td style="padding:8px 0">Tax included (${tax}%)</td><td style="text-align:right">$${taxPortion.toFixed(2)}</td></tr>` : ""}<tr style="border-top:2px solid #12130f;font-size:20px"><td style="padding:16px 0"><strong>Total paid</strong></td><td style="text-align:right"><strong>$${amount.toFixed(2)}</strong></td></tr></tbody></table>\n  <p style="color:#666;font-size:14px;white-space:pre-line">${escapeHtml(notes)}</p>\n</article>`;
+}
+
+function buildPurchaseOrder(options: TextOptions, input: string): string {
+  const company = String(options.company ?? "Your Company");
+  const supplier = String(options.supplier ?? "Supplier");
+  const number = String(options.number ?? "PO-001");
+  const amount = toNumber(options.amount, 0);
+  const tax = toNumber(options.tax, 0);
+  const total = amount * (1 + tax / 100);
+  const delivery = String(options.delivery ?? "");
+  const notes = String(options.notes ?? input ?? "");
+  return `<article style="max-width:720px;margin:0 auto;font-family:system-ui,sans-serif;color:#12130f">\n  <header style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #12130f;padding-bottom:24px">\n    <div><h1 style="margin:0;font-size:32px">Purchase Order</h1><p style="margin:8px 0 0">${escapeHtml(number)}</p></div>\n    <div style="text-align:right"><strong>${escapeHtml(company)}</strong><p style="margin:8px 0 0">${new Date().toLocaleDateString()}</p></div>\n  </header>\n  <p style="margin:32px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em">Supplier</p>\n  <p style="margin:0"><strong>${escapeHtml(supplier)}</strong></p>\n  ${delivery ? `<p style="margin:16px 0 0;font-size:14px;color:#666">Deliver to: ${escapeHtml(delivery)}</p>` : ""}\n  <table style="width:100%;margin:40px 0;border-collapse:collapse"><thead><tr style="text-align:left;border-bottom:1px solid #ddd"><th style="padding:12px 0">Description</th><th style="text-align:right">Amount</th></tr></thead><tbody><tr><td style="padding:16px 0">Goods and services</td><td style="text-align:right">$${amount.toFixed(2)}</td></tr><tr><td style="padding:8px 0">Tax (${tax}%)</td><td style="text-align:right">$${(total - amount).toFixed(2)}</td></tr><tr style="border-top:2px solid #12130f;font-size:20px"><td style="padding:16px 0"><strong>Total</strong></td><td style="text-align:right"><strong>$${total.toFixed(2)}</strong></td></tr></tbody></table>\n  <p style="color:#666;font-size:14px;white-space:pre-line">${escapeHtml(notes)}</p>\n</article>`;
+}
+
+function buildPaymentReminder(options: TextOptions, input: string): string {
+  const from = String(options.from ?? "Your Business");
+  const client = String(options.client ?? "Client");
+  const invoice = String(options.invoice ?? "INV-001");
+  const amount = toNumber(options.amount, 0);
+  const due = String(options.due ?? "");
+  const tone = String(options.tone ?? "friendly");
+  const note = String(options.notes ?? input ?? "").trim();
+  const opening =
+    tone === "firm"
+      ? `I am writing about invoice ${invoice} for $${amount.toFixed(2)}, which was due${due ? ` on ${due}` : ""}. It remains unpaid.`
+      : tone === "professional"
+        ? `This is a reminder that invoice ${invoice} for $${amount.toFixed(2)} was due${due ? ` on ${due}` : ""}.`
+        : `I hope you are well. A quick reminder that invoice ${invoice} for $${amount.toFixed(2)} was due${due ? ` on ${due}` : ""}.`;
+  const close =
+    tone === "firm"
+      ? "Please confirm when payment will be made. If there is an issue with the invoice, let me know so we can resolve it."
+      : "If the payment is already on its way, please ignore this note. I am happy to resend the invoice if needed.";
+  return `Subject: Payment reminder — Invoice ${invoice}\n\nHello ${client},\n\n${opening}\n\n${note ? `${note}\n\n` : ""}${close}\n\nBest regards,\n${from}`;
+}
+
+function buildProposal(options: TextOptions, input: string): string {
+  const company = String(options.company ?? "Your Company");
+  const client = String(options.client ?? "Client");
+  const project = String(options.project ?? "Project");
+  const budget = String(options.budget ?? "To be agreed");
+  const timeline = String(options.timeline ?? "To be agreed");
+  const scope = String(options.notes ?? input ?? "").trim();
+  return `# ${project}\n\nPrepared for ${client} by ${company}\n\n## Overview\nThis proposal outlines the work, timeline and investment for ${project}. The goal is a clear, practical process with defined deliverables and a straightforward handoff.\n\n## Scope and deliverables\n${scope || "Discovery, planning, production and final delivery."}\n\n## Timeline\n${timeline}\n\n## Investment\n${budget}\n\n## Next steps\nReview this proposal and reply with any questions. Once approved, we will confirm the schedule and begin with a short kickoff.\n`;
+}
+
+function linkedinHeadlines(input: string): string {
+  const role = input.trim() || "product designer";
+  const title = titleCase(role);
+  return [
+    `${title} turning complex problems into simple, useful products`,
+    `${title} | research, craft and shipped work`,
+    `Helping teams ship better ${role} — one clear decision at a time`,
+    `${title} focused on clarity, craft and measurable outcomes`,
+    `I make ${role} feel effortless for the people who use it`,
+    `${title} · accessible experiences that hold up in the real world`,
+    `From first idea to launch: ${title} with a bias for shipping`,
+    `${title} who cares about the details and the outcome`,
+    `Making ${role} clearer, faster and easier to maintain`,
+    `${title} — strategy, collaboration and thoughtful execution`,
+  ].join("\n");
+}
+
+function youtubeTitles(input: string): string {
+  const topic = input.trim() || "your topic";
+  const title = titleCase(topic);
+  return [
+    `${title}: The Complete Beginner's Guide`,
+    `I Tried ${title} for 30 Days — Here's What Happened`,
+    `${title} in 10 Minutes`,
+    `5 ${title} Mistakes Everyone Makes`,
+    `The Truth About ${title}`,
+    `How to Get Started With ${title}`,
+    `${title} — What Nobody Tells You`,
+    `The Fastest Way to Learn ${title}`,
+    `${title} Explained Simply`,
+    `Stop Doing This With ${title}`,
+  ].join("\n");
+}
+
+function youtubeDescription(input: string): string {
+  const topic = input.trim() || "your topic";
+  const title = titleCase(topic);
+  return `${title} — a practical walkthrough.\n\nIn this video we cover the essentials, the common mistakes and a simple process you can follow.\n\nChapters\n00:00 Intro\n00:45 Why ${topic} matters\n02:10 Getting started\n05:30 A practical example\n08:15 Common mistakes\n10:00 Next steps\n\nResources\n- Add your links here\n- Add your tools here\n\n#${alphanumeric(topic).split(/\s+/).filter(Boolean).slice(0, 3).join(" #") || "tutorial"}`;
+}
+
+function pinterestDescriptions(input: string): string {
+  const topic = input.trim() || "your idea";
+  const title = titleCase(topic);
+  return [
+    `${title}: a simple idea worth saving. Save this pin for later and follow for more practical inspiration.`,
+    `Looking for ${topic} ideas? This pin breaks it down into a clear, easy-to-try starting point.`,
+    `${title} made simple. Pin it now, come back when you are ready to make it.`,
+    `A useful ${topic} reference — clear steps, fewer decisions and a result you can actually finish.`,
+    `Save this ${topic} guide for your next project. Practical, approachable and easy to share.`,
+  ].join("\n\n");
+}
+
+function redditTitles(input: string): string {
+  const topic = input.trim() || "your topic";
+  const title = titleCase(topic);
+  return [
+    `${title}: what actually worked for me`,
+    `I spent a month learning ${title} — here is what surprised me`,
+    `A practical guide to ${title} for beginners`,
+    `What do you wish you knew before starting ${title}?`,
+    `${title}: common mistakes and how to avoid them`,
+    `Honest thoughts on ${title} after trying it`,
+    `Looking for advice on ${title} — where should I start?`,
+    `The ${title} checklist I wish I had earlier`,
+    `Is ${title} worth it? My experience so far`,
+    `A few lessons from ${title} that changed my approach`,
+  ].join("\n");
+}
+
+function redactText(text: string, options: TextOptions): string {
+  const marker = String(options.replacement ?? "██████");
+  const custom = String(options.custom ?? "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  let output = text;
+  if (String(options.cards) === "true") {
+    output = output.replace(/\b(?:\d[ -]*?){13,19}\b/g, marker);
+  }
+  if (String(options.phones) === "true") {
+    output = output.replace(/\+?\d[\d\s().-]{6,}\d/g, marker);
+  }
+  if (String(options.emails) === "true") {
+    output = output.replace(
+      /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,
+      marker,
+    );
+  }
+  if (String(options.urls) === "true") {
+    output = output.replace(/https?:\/\/\S+/gi, marker);
+  }
+  for (const term of custom) {
+    output = output.split(term).join(marker);
+  }
+  return output;
+}
+
+function checkRedactions(text: string): string {
+  const markers = text.match(/(?:█{2,}|\[REDACTED\]|<REDACTED>|\*{3,}|X{3,})/gi);
+  const emails = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi);
+  const cards = text.match(/\b(?:\d[ -]*?){13,19}\b/g);
+  const phones = text.match(/\+?\d[\d\s().-]{6,}\d/g);
+  const urls = text.match(/https?:\/\/\S+/gi);
+  const concerns: string[] = [];
+  if (emails?.length) concerns.push(`${emails.length} email address(es)`);
+  if (cards?.length) concerns.push(`${cards.length} card-like number(s)`);
+  if (phones?.length) concerns.push(`${phones.length} phone-like number(s)`);
+  if (urls?.length) concerns.push(`${urls.length} URL(s)`);
+
+  return [
+    `Redaction markers: ${markers?.length ?? 0}`,
+    `Email addresses: ${emails?.length ?? 0}`,
+    `Card-like numbers: ${cards?.length ?? 0}`,
+    `Phone-like numbers: ${phones?.length ?? 0}`,
+    `URLs: ${urls?.length ?? 0}`,
+    "",
+    concerns.length
+      ? `Potential leftovers to review:\n${concerns.map((item) => `• ${item}`).join("\n")}`
+      : "No obvious sensitive patterns found.",
+    "",
+    "This is a text check, not a guarantee. Always inspect the final document before sharing it.",
+  ].join("\n");
+}
+
 function buildSignature(options: TextOptions): string {
   const name = String(options.name ?? "Alex Morgan");
   const role = String(options.role ?? "Product Designer");
@@ -1625,6 +1817,22 @@ export async function runTextOp(
       return `Characters: ${text.length} / 5,000\nRemaining: ${Math.max(0, 5000 - text.length)}\nFirst 157 characters appear in search snippets.`;
     case "limit-facebook":
       return `Characters: ${text.length}\nVisual truncation: ~${text.length > 477 ? "477+ characters — use “see more” deliberately." : "likely fully visible."}\nLinks detected: ${(text.match(/https?:\/\//g) ?? []).length}`;
+    case "limit-threads":
+      return `Characters: ${text.length} / 500\nRemaining: ${Math.max(0, 500 - text.length)}\n${text.length > 500 ? "Over the limit. Consider splitting into a thread." : "Fits in a single Threads post."}`;
+    case "text-redact":
+      return redactText(text, options);
+    case "redaction-check":
+      return checkRedactions(text);
+    case "linkedin-headline":
+      return linkedinHeadlines(text);
+    case "youtube-title":
+      return youtubeTitles(text);
+    case "youtube-description":
+      return youtubeDescription(text);
+    case "pinterest-description":
+      return pinterestDescriptions(text);
+    case "reddit-title":
+      return redditTitles(text);
     case "hashtags":
       return generateHashtags(text);
     case "hashtag-sets":
@@ -1719,6 +1927,16 @@ export async function runTextOp(
       return buildSignature(options);
     case "invoice":
       return buildInvoice(options, text);
+    case "business-quote":
+      return buildBusinessQuote(options, text);
+    case "receipt":
+      return buildReceipt(options, text);
+    case "purchase-order":
+      return buildPurchaseOrder(options, text);
+    case "payment-reminder":
+      return buildPaymentReminder(options, text);
+    case "proposal":
+      return buildProposal(options, text);
     case "cover-letter":
       return buildCoverLetter(options, text);
     case "resume":

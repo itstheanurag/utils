@@ -124,6 +124,11 @@ function autoRunSafe(op: string): boolean {
     "text-to-pdf",
     "signature",
     "invoice",
+    "business-quote",
+    "receipt",
+    "purchase-order",
+    "payment-reminder",
+    "proposal",
     "cover-letter",
     "resume",
     "meeting",
@@ -300,6 +305,15 @@ export function TextTool({ tool }: { tool: Tool }) {
     if (tool.op.includes("sql")) return "query.sql";
     if (tool.op === "markdown-to-html") return "document.html";
     if (tool.op === "html-to-markdown") return "document.md";
+    if (
+      tool.op === "invoice" ||
+      tool.op === "business-quote" ||
+      tool.op === "receipt" ||
+      tool.op === "purchase-order"
+    )
+      return `${tool.slug}.html`;
+    if (tool.op === "payment-reminder" || tool.op === "proposal")
+      return `${tool.slug}.txt`;
     if (tool.op === "sitemap") return "sitemap.xml";
     if (tool.op === "robots") return "robots.txt";
     return `${tool.slug}.txt`;
@@ -424,7 +438,10 @@ export function TextTool({ tool }: { tool: Tool }) {
             mime={
               tool.op.includes("html") ||
               tool.op === "signature" ||
-              tool.op === "invoice"
+              tool.op === "invoice" ||
+              tool.op === "business-quote" ||
+              tool.op === "receipt" ||
+              tool.op === "purchase-order"
                 ? "text/html"
                 : undefined
             }

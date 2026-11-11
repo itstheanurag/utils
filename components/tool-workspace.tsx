@@ -2,9 +2,11 @@
 
 import type { Tool } from "@/lib/registry";
 import { TextTool } from "./workspace/tools/text/text-tool";
+import { SocialFontGenerator } from "./workspace/tools/social/font-generator";
 import { ImageTool } from "./workspace/tools/media/image-tool";
 import { ImageStudio } from "./workspace/studios/media/image-studio";
 import { PdfTool } from "./workspace/tools/documents/pdf-tool";
+import { PdfRedactor } from "./workspace/tools/documents/pdf-redactor";
 import { PdfStudio } from "./workspace/studios/documents/pdf-studio";
 import { DataTool } from "./workspace/tools/data/data-tool";
 import { SubtitleTool } from "./workspace/tools/media/subtitle-tool";
@@ -34,6 +36,7 @@ export function SingleToolWorkspace({ tool }: { tool: Tool }) {
     case "image":
       return <ImageTool tool={tool} />;
     case "pdf":
+      if (tool.op === "redact") return <PdfRedactor />;
       return <PdfTool tool={tool} />;
     case "video":
       if (tool.op === "slideshow") return <ImagesToVideoTool tool={tool} />;
@@ -47,11 +50,13 @@ export function SingleToolWorkspace({ tool }: { tool: Tool }) {
 export function ToolWorkspace({ tool }: { tool: Tool }) {
   switch (tool.ui) {
     case "text":
+      if (tool.op === "social-fonts") return <SocialFontGenerator />;
       return <TextTool tool={tool} />;
     case "image":
       if (IMAGE_LEGACY_OPS.has(tool.op)) return <ImageTool tool={tool} />;
       return <ImageStudio tool={tool} />;
     case "pdf":
+      if (tool.op === "redact") return <PdfRedactor />;
       if (PDF_LEGACY_OPS.has(tool.op)) return <PdfTool tool={tool} />;
       return <PdfStudio tool={tool} />;
     case "data":

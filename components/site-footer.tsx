@@ -83,6 +83,9 @@ export function SiteFooter() {
               <Link href="/faq" className="transition hover:text-ink">
                 FAQ
               </Link>
+              <Link href="/contact" className="transition hover:text-ink">
+                Contact
+              </Link>
               <Link href="/privacy" className="transition hover:text-ink">
                 Privacy
               </Link>
