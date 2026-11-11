@@ -28,11 +28,11 @@ export function GET() {
 
   const body = `# utils.sbs
 
-> utils.sbs is a free catalogue of ${TOOL_COUNT} browser-based utilities across ${CATEGORY_COUNT} categories. Tools run locally when the browser platform allows it, require no account, and do not ask users to install software.
+> utils.sbs is a free catalogue of ${TOOL_COUNT} browser-based utilities across ${CATEGORY_COUNT} categories, alongside a growing set of studios and players that are still in progress. Tools run locally when the browser platform allows it, require no account, and do not ask users to install software.
 
 ## What this site is
 
-utils.sbs is a collection of small, focused tools for common file, text, data, media and calculation jobs. Each tool has its own page with a description, how it works, inputs, and a browser workspace.
+utils.sbs is a collection of small, focused tools for common file, text, data, media and calculation jobs, plus richer studios for image, video, audio, PDF and screenshot work. The studios and players are actively being built. Each tool has its own page with a description, how it works, inputs, and a browser workspace.
 
 - Pricing: free, no paid tiers
 - Accounts: none required

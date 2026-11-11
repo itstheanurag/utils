@@ -17,6 +17,60 @@ type Options = Record<string, string | number | boolean | undefined>;
 
 export const videoFields: Record<string, Field[]> = {
   trim: [],
+  cut: [],
+  caption: [
+    {
+      key: "text",
+      label: "Caption",
+      type: "text",
+      defaultValue: "Add your caption",
+      full: true,
+    },
+    {
+      key: "position",
+      label: "Position",
+      type: "select",
+      defaultValue: "bottom-center",
+      options: [
+        { value: "bottom-center", label: "Bottom centre" },
+        { value: "bottom-left", label: "Bottom left" },
+        { value: "top-center", label: "Top centre" },
+        { value: "center", label: "Centre" },
+      ],
+    },
+    { key: "color", label: "Text colour", type: "color", defaultValue: "#ffffff" },
+    {
+      key: "size",
+      label: "Font size",
+      type: "number",
+      defaultValue: 34,
+      min: 12,
+      max: 96,
+      suffix: "px",
+    },
+  ],
+  zoom: [
+    {
+      key: "mode",
+      label: "Motion",
+      type: "select",
+      defaultValue: "in",
+      options: [
+        { value: "in", label: "Zoom in" },
+        { value: "out", label: "Zoom out" },
+      ],
+    },
+    {
+      key: "amount",
+      label: "Intensity",
+      type: "range",
+      defaultValue: 15,
+      min: 2,
+      max: 40,
+      step: 1,
+      suffix: "%",
+    },
+  ],
   crop: [],
   compress: [
     {
@@ -298,6 +352,24 @@ async function seekAndDraw(
   return drawFrame(video, width, height);
 }
 
+function roundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+) {
+  const r = Math.min(radius, width / 2, height / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + width, y, x + width, y + height, r);
+  ctx.arcTo(x + width, y + height, x, y + height, r);
+  ctx.arcTo(x, y + height, x, y, r);
+  ctx.arcTo(x, y, x + width, y, r);
+  ctx.closePath();
+}
+
 export async function recordCanvasVideo(
   video: HTMLVideoElement,
   options: {
@@ -312,6 +384,13 @@ export async function recordCanvasVideo(
     angle?: number;
     crop?: { x: number; y: number; width: number; height: number };
     watermark?: { text: string; position: string; color: string; size: number };
+    caption?: {
+      text: string;
+      position: string;
+      color: string;
+      size: number;
+    };
+    zoom?: { mode: "in" | "out"; amount: number };
     onProgress?: (progress: number) => void;
     signal?: AbortSignal;
   },
@@ -395,6 +474,11 @@ export async function recordCanvasVideo(
         video.currentTime = start;
       }
       const elapsed = video.currentTime;
+      const progress = clamp(
+        (elapsed - start) / Math.max(0.01, end - start),
+        0,
+        1,
+      );
       context.save();
       context.clearRect(0, 0, canvas.width, canvas.height);
       if (angle === 90) {
@@ -406,6 +490,16 @@ export async function recordCanvasVideo(
       } else if (angle === 270) {
         context.translate(0, canvas.height);
         context.rotate(-Math.PI / 2);
+      }
+      const zoomAmount = options.zoom ? clamp(options.zoom.amount, 0, 0.9) : 0;
+      if (zoomAmount > 0) {
+        const scale =
+          1 +
+          zoomAmount *
+            (options.zoom?.mode === "out" ? 1 - progress : progress);
+        context.translate(canvas.width / 2, canvas.height / 2);
+        context.scale(scale, scale);
+        context.translate(-canvas.width / 2, -canvas.height / 2);
       }
       if (crop) {
         context.drawImage(
@@ -448,6 +542,47 @@ export async function recordCanvasVideo(
             : margin + size;
         context.fillText(text, x, y);
         context.globalAlpha = 1;
+      }
+      if (options.caption?.text.trim()) {
+        const { text, position, color, size } = options.caption;
+        const fontSize = clamp(size, 10, 160);
+        context.save();
+        context.font = `600 ${fontSize}px system-ui, sans-serif`;
+        context.textBaseline = "middle";
+        context.textAlign = "center";
+        const maxWidth = canvas.width * 0.86;
+        const textWidth = Math.min(
+          maxWidth,
+          context.measureText(text).width,
+        );
+        const padX = fontSize * 0.55;
+        const padY = fontSize * 0.34;
+        const boxWidth = textWidth + padX * 2;
+        const boxHeight = fontSize + padY * 2;
+        const margin = fontSize * 0.8;
+        const centerX = position.includes("left")
+          ? margin + boxWidth / 2
+          : position.includes("right")
+            ? canvas.width - margin - boxWidth / 2
+            : canvas.width / 2;
+        const centerY = position.includes("top")
+          ? margin + boxHeight / 2
+          : position.includes("bottom")
+            ? canvas.height - margin - boxHeight / 2
+            : canvas.height / 2;
+        context.fillStyle = "rgba(12, 14, 10, 0.72)";
+        roundRect(
+          context,
+          centerX - boxWidth / 2,
+          centerY - boxHeight / 2,
+          boxWidth,
+          boxHeight,
+          boxHeight / 2,
+        );
+        context.fill();
+        context.fillStyle = color;
+        context.fillText(text, centerX, centerY + 1, maxWidth);
+        context.restore();
       }
       options.onProgress?.(Math.min(1, Math.max(0, current)));
       if (elapsed >= end - 0.03 || video.ended) {
@@ -643,6 +778,9 @@ export async function processVideo(
   if (
     [
       "trim",
+      "cut",
+      "caption",
+      "zoom",
       "compress",
       "resize",
       "rotate",
@@ -890,6 +1028,82 @@ export async function processVideo(
     return {
       blob,
       filename: `${file.name.replace(/\.[^.]+$/, "")}-trimmed.webm`,
+      previewUrl: URL.createObjectURL(blob),
+      meta,
+    };
+  }
+
+  if (op === "cut") {
+    const start = clamp(
+      options.start === undefined ? 0 : toNumber(options.start, 0),
+      0,
+      video.duration,
+    );
+    const end = clamp(
+      options.end === undefined ? video.duration : toNumber(options.end, video.duration),
+      start + 0.1,
+      video.duration,
+    );
+    const { blob, meta } = await recordCanvasVideo(video, {
+      start,
+      end,
+      fps: toNumber(options.fps, 30),
+      width: exportWidth,
+      height: exportHeight,
+      onProgress,
+      signal,
+    });
+    return {
+      blob,
+      filename: `${file.name.replace(/\.[^.]+$/, "")}-cut.webm`,
+      previewUrl: URL.createObjectURL(blob),
+      meta,
+    };
+  }
+
+  if (op === "caption") {
+    const start = range.start ?? 0;
+    const end = range.end ?? video.duration;
+    const { blob, meta } = await recordCanvasVideo(video, {
+      start,
+      end,
+      caption: {
+        text: String(options.text ?? "Add your caption"),
+        position: String(options.position ?? "bottom-center"),
+        color: String(options.color ?? "#ffffff"),
+        size: toNumber(options.size, 34),
+      },
+      width: exportWidth,
+      height: exportHeight,
+      onProgress,
+      signal,
+    });
+    return {
+      blob,
+      filename: `${file.name.replace(/\.[^.]+$/, "")}-captioned.webm`,
+      previewUrl: URL.createObjectURL(blob),
+      meta,
+    };
+  }
+
+  if (op === "zoom") {
+    const start = range.start ?? 0;
+    const end = range.end ?? video.duration;
+    const { blob, meta } = await recordCanvasVideo(video, {
+      start,
+      end,
+      zoom: {
+        mode: options.mode === "out" ? "out" : "in",
+        amount: clamp(toNumber(options.amount, 15) / 100, 0.02, 0.4),
+      },
+      width: exportWidth,
+      height: exportHeight,
+      onProgress,
+      signal,
+    });
+    return {
+      blob,
+      filename: `${file.name.replace(/\.[^.]+$/, "")}-zoom.webm`,
       previewUrl: URL.createObjectURL(blob),
       meta,
     };

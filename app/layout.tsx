@@ -17,7 +17,7 @@ const siteJsonLd = {
       name: "utils.sbs",
       url: siteUrl,
       description:
-        "Free browser-based tools for images, PDFs, video, audio, text, data, SEO, design and everyday calculations.",
+        "Free browser-based tools for images, PDFs, video, audio, text, data, SEO, design and everyday calculations — plus a growing set of studios and players in progress.",
       inLanguage: "en",
       isAccessibleForFree: true,
     },
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     template: "%s · utils.sbs",
   },
   description:
-    "584 free browser-based tools across 29 categories: images, PDFs, video, audio, data, SEO, design, mockups and more. Nothing is uploaded.",
+    "Free browser-based tools across images, PDFs, video, audio, data, SEO, design and more. Studios and players are a work in progress. Nothing is uploaded.",
   keywords: [
     "online tools",
     "browser tools",
@@ -52,12 +52,12 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "utils.sbs",
     title: "utils.sbs — tools for everything",
-    description: "584 private, browser-based tools. No uploads, no accounts.",
+    description: "584 private, browser-based tools — plus studios and players in progress. No uploads, no accounts.",
   },
   twitter: {
     card: "summary_large_image",
     title: "utils.sbs — tools for everything",
-    description: "584 private, browser-based tools. No uploads, no accounts.",
+    description: "584 private, browser-based tools — plus studios and players in progress. No uploads, no accounts.",
   },
   robots: {
     index: true,

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Captions,
   Crop,
   FileText,
   FileVideo,
@@ -15,10 +16,12 @@ import {
   RotateCcw,
   RotateCw,
   Scissors,
+  Slice,
   Sparkles,
   VolumeX,
   Wand2,
   Zap,
+  ZoomIn,
 } from "lucide-react";
 import type { Tool } from "@/lib/registry";
 import {
@@ -28,8 +31,9 @@ import {
   videoFields,
 } from "@/lib/video-ops";
 import { defaultValues } from "@/lib/forms";
-import { FileDrop, FieldInput, RunButton, StatusLine } from "@/components/workspace/shared/ui";
+import { FieldInput, RunButton, StatusLine } from "@/components/workspace/shared/ui";
 import { ActionRail, type StudioAction } from "@/components/studio/action-rail";
+import { StudioLanding } from "@/components/studio/studio-landing";
 import {
   StudioHint,
   StudioPanel,
@@ -47,6 +51,9 @@ type Values = Record<string, string | number | boolean>;
 
 const ACTIONS: StudioAction[] = [
   { id: "trim", label: "Trim", group: "Edit", icon: Scissors, hint: "Cut a section" },
+  { id: "cut", label: "Cut", group: "Edit", icon: Slice, hint: "Keep only the selection" },
+  { id: "caption", label: "Caption", group: "Add", icon: Captions, hint: "Burn in a caption" },
+  { id: "zoom", label: "Zoom", group: "Add", icon: ZoomIn, hint: "Ken Burns motion" },
   { id: "compress", label: "Compress", group: "Edit", icon: Zap, hint: "Smaller file" },
   { id: "resize", label: "Resize", group: "Edit", icon: Crop, hint: "Resolution presets" },
   { id: "rotate", label: "Rotate", group: "Edit", icon: RotateCw, hint: "Rotate 90–270°" },
@@ -54,7 +61,7 @@ const ACTIONS: StudioAction[] = [
   { id: "mute", label: "Mute", group: "Edit", icon: VolumeX, hint: "Remove audio" },
   { id: "watermark", label: "Watermark", group: "Edit", icon: Wand2, hint: "Burn in text" },
   { id: "webm", label: "WebM", group: "Convert", icon: FileVideo, hint: "Re-encode to WebM" },
-  { id: "audio", label: "Extract audio", group: "Convert", icon: Music, hint: "Video → WAV" },
+  { id: "audio", label: "Audio", group: "Convert", icon: Music, hint: "Extract the soundtrack" },
   { id: "gif", label: "GIF", group: "Convert", icon: Sparkles, hint: "Range → GIF" },
   { id: "frame", label: "Still frame", group: "Capture", icon: ImageIcon, hint: "Full-resolution PNG" },
   { id: "frames", label: "Frame pack", group: "Capture", icon: Images, hint: "ZIP of frames" },
@@ -71,6 +78,24 @@ const ACTION_DETAILS: Record<
     description: "Drag the in and out points on the filmstrip, then export only that section.",
     run: "Trim & export",
     tip: "Export re-records the selection in real time and keeps the audio track.",
+  },
+  cut: {
+    title: "Cut the clip",
+    description: "Pick the part you want on the timeline. Everything outside the selection is dropped.",
+    run: "Cut & export",
+    tip: "The selection becomes the new clip. Audio travels with the picture.",
+  },
+  caption: {
+    title: "Burn in a caption",
+    description: "Write a caption and place it on the video for the selected range.",
+    run: "Add caption",
+    tip: "Captions are drawn into every frame, so they survive downloads and re-uploads.",
+  },
+  zoom: {
+    title: "Add motion with a zoom",
+    description: "A slow Ken Burns zoom in or out across the selected range.",
+    run: "Apply zoom",
+    tip: "Keep the intensity subtle — 10–20% reads as movement without distortion.",
   },
   compress: {
     title: "Shrink the file",
@@ -245,6 +270,7 @@ export function VideoStudio({
   const [result, setResult] = useState<StudioOutput | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [stageDragging, setStageDragging] = useState(false);
   const playerRef = useRef<HTMLVideoElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -426,36 +452,29 @@ export function VideoStudio({
       : undefined;
 
   const stage = !file ? (
-    <div
-      className={cn(
-        "rounded-2xl border border-ink/10 bg-card p-4 sm:p-5",
-        variant === "page" && "flex h-full min-h-[520px] flex-col justify-center",
-      )}
-    >
-      <FileDrop
-        files={[]}
-        onFiles={(next) => chooseFile(next[0])}
-        accept="video/*"
-        label="Drop a video to open the studio"
-        hint="MP4, WebM or MOV · nothing is uploaded"
-      />
-      <div className="mt-4 grid gap-2 sm:grid-cols-3">
-        {[
-          { icon: Scissors, title: "Trim", copy: "Set in and out points on the filmstrip." },
-          { icon: Sparkles, title: "Convert", copy: "GIF, WebM, audio or a frame pack — same source." },
-          { icon: Wand2, title: "Edit", copy: "Compress, resize, rotate, mute or watermark." },
-        ].map((item) => (
-          <div key={item.title} className="rounded-xl border border-line bg-paper/50 p-3">
-            <item.icon className="h-3.5 w-3.5 text-muted" />
-            <p className="mt-2 text-[11px] font-medium">{item.title}</p>
-            <p className="mt-0.5 text-[10px] leading-relaxed text-muted">{item.copy}</p>
-          </div>
-        ))}
-      </div>
-      <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-muted/70">
-        Load once · apply any action · export
-      </p>
-    </div>
+    <StudioLanding
+      eyebrow="Video studio"
+      title="Start with a clip"
+      description="MP4, WebM or MOV. Nothing is uploaded — trimming, captions and effects render in this tab."
+      accept="a video"
+      features={[
+        { icon: Scissors, title: "Cut & trim", copy: "Set in and out points on the filmstrip." },
+        { icon: Captions, title: "Caption & zoom", copy: "Burn captions and Ken Burns motion into the clip." },
+        { icon: Sparkles, title: "Convert & export", copy: "GIF, WebM, audio or a frame pack — same source." },
+      ]}
+      icon={Film}
+      iconBadge={Play}
+      chooseLabel="Choose video"
+      onChoose={() => inputRef.current?.click()}
+      onDrop={(files) => chooseFile(files?.[0])}
+      dragging={stageDragging}
+      onDraggingChange={setStageDragging}
+      secondary={
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1.5 text-[10px] text-muted">
+          audio kept · timeline included
+        </span>
+      }
+    />
   ) : src ? (
     <div
       className={cn(
@@ -482,6 +501,20 @@ export function VideoStudio({
         className="max-h-[340px] w-full bg-ink"
       />
       <div className="space-y-3 border-t border-line p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="mono-label text-muted">Timeline</span>
+          <div className="flex flex-wrap items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-muted/70">
+            <span className="rounded-full border border-line bg-card px-2 py-0.5">
+              Video
+            </span>
+            <span className="rounded-full border border-line bg-card px-2 py-0.5">
+              Audio
+            </span>
+            <span className="rounded-full border border-line bg-card px-2 py-0.5">
+              {action === "caption" ? "Caption" : "Selection"}
+            </span>
+          </div>
+        </div>
         <VideoTimeline
           duration={duration}
           start={range.start}
@@ -675,17 +708,52 @@ export function VideoStudio({
 
   const inspector = (
     <StudioPanel
-      eyebrow={ACTIONS.find((item) => item.id === action)?.group ?? "Edit"}
-      title={details.title}
-      description={details.description}
+      eyebrow={!file ? "Get started" : ACTIONS.find((item) => item.id === action)?.group ?? "Edit"}
+      title={!file ? "One timeline, every tool" : details.title}
+      description={
+        !file
+          ? "Load a clip once, then cut, caption, add motion or convert it. The timeline keeps your in and out points across tools."
+          : details.description
+      }
     >
       {!file || !meta ? (
-        <div className="flex min-h-[140px] flex-col items-center justify-center rounded-xl border border-dashed border-ink/15 bg-paper/40 p-4 text-center">
-          <Film className="h-5 w-5 text-muted/60" />
-          <p className="mt-2 text-[11px] text-muted">
-            {file ? "Reading video metadata…" : "Load a video to unlock this action."}
-          </p>
-        </div>
+        file ? (
+          <div className="flex min-h-[140px] flex-col items-center justify-center rounded-xl border border-dashed border-ink/15 bg-paper/40 p-4 text-center">
+            <Film className="h-5 w-5 text-muted/60" />
+            <p className="mt-2 text-[11px] text-muted">
+              Reading video metadata…
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <ol className="space-y-3">
+              {[
+                { title: "Load once", copy: "Drop or browse an MP4, WebM or MOV clip." },
+                { title: "Work on the timeline", copy: "Set in and out points, then cut, caption, zoom or mute." },
+                { title: "Export the render", copy: "Download the processed WebM when it finishes." },
+              ].map((step, index) => (
+                <li key={step.title} className="flex gap-3">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line bg-paper/70 font-mono text-[9px] text-muted">
+                    0{index + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-medium">{step.title}</p>
+                    <p className="mt-0.5 text-[10px] leading-relaxed text-muted">
+                      {step.copy}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line bg-card py-2 text-[11px] font-medium text-muted transition hover:border-ink/30 hover:text-ink"
+            >
+              <Film className="h-3.5 w-3.5" /> Choose video
+            </button>
+          </div>
+        )
       ) : (
         <>
           {rangeSummary}

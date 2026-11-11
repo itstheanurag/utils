@@ -2,24 +2,29 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  AppWindow,
   ArrowUpRight,
   Camera,
   Check,
   Circle,
   Copy,
   Download,
+  Globe,
   Image as ImageIcon,
+  ImagePlus,
+  Layers,
   MousePointer2,
+  Palette,
   Redo2,
   RotateCcw,
   Square,
+  Trash2,
   Type as TypeIcon,
   Undo2,
   Wand2,
   X,
 } from "lucide-react";
 import {
-  FileDrop,
   RunButton,
   StatusLine,
 } from "@/components/workspace/shared/ui";
@@ -41,9 +46,29 @@ import {
   IMAGE_EXPORT_SIZES,
   type StudioExportSelection,
 } from "@/lib/export-options";
-import { cn, downloadBlob } from "@/lib/utils";
+import { clamp, cn, downloadBlob } from "@/lib/utils";
 
-type Tool = "move" | "text" | "arrow" | "rect" | "ellipse" | "highlight" | "blur" | "pixelate";
+type Tool =
+  | "move"
+  | "text"
+  | "arrow"
+  | "rect"
+  | "ellipse"
+  | "highlight"
+  | "blur"
+  | "pixelate"
+  | "frame"
+  | "backdrop"
+  | "shadow"
+  | "extras";
+
+type DesignTool = "frame" | "backdrop" | "shadow" | "extras";
+
+const isDesignTool = (tool: Tool): tool is DesignTool =>
+  tool === "frame" ||
+  tool === "backdrop" ||
+  tool === "shadow" ||
+  tool === "extras";
 
 type Annotation = {
   id: string;
@@ -61,7 +86,21 @@ type Annotation = {
 type Background = {
   id: string;
   name: string;
-  colors: [string, string];
+  colors: string[];
+  angle?: number;
+  kind?: "linear" | "radial" | "mesh" | "solid";
+  group: string;
+};
+
+type Overlay = {
+  id: string;
+  name: string;
+  image: HTMLImageElement;
+  url: string;
+  x: number;
+  y: number;
+  width: number;
+  opacity: number;
 };
 
 const TOOLS: StudioAction[] = [
@@ -73,17 +112,47 @@ const TOOLS: StudioAction[] = [
   { id: "highlight", label: "Highlight", group: "Annotate", icon: Wand2, hint: "Draw attention" },
   { id: "blur", label: "Blur", group: "Redact", icon: ImageIcon, hint: "Blur a region" },
   { id: "pixelate", label: "Pixelate", group: "Redact", icon: Redo2, hint: "Pixelate a region" },
+  { id: "frame", label: "Frame", group: "Design", icon: AppWindow, hint: "Browser chrome, aspect and URL" },
+  { id: "backdrop", label: "Backdrop", group: "Design", icon: Palette, hint: "Gradient background" },
+  { id: "shadow", label: "Shadow", group: "Design", icon: Layers, hint: "Shadow, padding and radius" },
+  { id: "extras", label: "Images", group: "Design", icon: ImagePlus, hint: "Add logos and stickers" },
 ];
 
 const BACKGROUNDS: Background[] = [
-  { id: "paper", name: "Paper", colors: ["#fbf8f3", "#f4ede4"] },
-  { id: "sunset", name: "Sunset", colors: ["#ffedd5", "#fecaca"] },
-  { id: "mint", name: "Mint", colors: ["#e9f7f2", "#d9f5e8"] },
-  { id: "lilac", name: "Lilac", colors: ["#f2ecff", "#e0d4ff"] },
-  { id: "sky", name: "Sky", colors: ["#eaf7ff", "#bfe9ff"] },
-  { id: "brand", name: "Brand", colors: ["#c2410c", "#ea580c"] },
-  { id: "ink", name: "Ink", colors: ["#1c1813", "#2f2820"] },
-  { id: "sand", name: "Sand", colors: ["#fdeccd", "#f7d8a1"] },
+  // Neutral
+  { id: "paper", name: "Paper", colors: ["#fbf8f3", "#f1e7d8"], angle: 135, group: "Neutral" },
+  { id: "cream", name: "Cream", colors: ["#fff8ed", "#ffe3c2"], angle: 140, group: "Neutral" },
+  { id: "sand", name: "Sand", colors: ["#fdeccd", "#f6d59b"], angle: 160, group: "Neutral" },
+  { id: "gold", name: "Gold", colors: ["#fef3c7", "#fcd34d"], angle: 145, group: "Neutral" },
+  { id: "halo", name: "Halo", colors: ["#fffdf5", "#f7d9a8", "#f3c98b"], kind: "radial", group: "Neutral" },
+  { id: "linen", name: "Linen", colors: ["#f7f1e8", "#e7dccb", "#d9cbb5"], angle: 155, group: "Neutral" },
+  // Pastel
+  { id: "sunset", name: "Sunset", colors: ["#ffe9d6", "#fecaca"], angle: 150, group: "Pastel" },
+  { id: "coral", name: "Coral", colors: ["#ffe4e6", "#fda4af"], angle: 135, group: "Pastel" },
+  { id: "rose", name: "Rose", colors: ["#fdf2f8", "#fbcfe8"], angle: 125, group: "Pastel" },
+  { id: "mint", name: "Mint", colors: ["#e9f7f2", "#c9f2df"], angle: 130, group: "Pastel" },
+  { id: "emerald", name: "Emerald", colors: ["#d1fae5", "#6ee7b7"], angle: 140, group: "Pastel" },
+  { id: "sky", name: "Sky", colors: ["#eaf7ff", "#bfe9ff"], angle: 135, group: "Pastel" },
+  { id: "ocean", name: "Ocean", colors: ["#e0f2fe", "#7dd3fc"], angle: 150, group: "Pastel" },
+  // Violet
+  { id: "lilac", name: "Lilac", colors: ["#f2ecff", "#d8ccff"], angle: 130, group: "Violet" },
+  { id: "violet", name: "Violet", colors: ["#ede9fe", "#c4b5fd"], angle: 145, group: "Violet" },
+  { id: "glow", name: "Glow", colors: ["#f5f0ff", "#d9c8ff", "#ffffff"], kind: "radial", group: "Violet" },
+  { id: "dusk", name: "Dusk", colors: ["#312e81", "#7c3aed"], angle: 140, group: "Violet" },
+  // Vivid
+  { id: "brand", name: "Brand", colors: ["#c2410c", "#ea580c"], angle: 135, group: "Vivid" },
+  { id: "ember", name: "Ember", colors: ["#7c2d12", "#f97316"], angle: 155, group: "Vivid" },
+  { id: "aurora", name: "Aurora", colors: ["#312e81", "#7c3aed", "#0ea5e9", "#22d3ee"], angle: 120, kind: "mesh", group: "Vivid" },
+  // Dark
+  { id: "ink", name: "Ink", colors: ["#1c1813", "#3a3026"], angle: 135, group: "Dark" },
+  { id: "slate", name: "Slate", colors: ["#1e293b", "#475569"], angle: 145, group: "Dark" },
+  { id: "midnight", name: "Midnight", colors: ["#0f172a", "#1e3a8a"], angle: 135, group: "Dark" },
+  { id: "forest", name: "Forest", colors: ["#052e2b", "#0f766e"], angle: 150, group: "Dark" },
+  // Solid
+  { id: "white", name: "White", colors: ["#ffffff", "#ffffff"], kind: "solid", group: "Solid" },
+  { id: "bone", name: "Bone", colors: ["#f6f1e7", "#f6f1e7"], kind: "solid", group: "Solid" },
+  { id: "lime", name: "Lime", colors: ["#f4cf6a", "#f4cf6a"], kind: "solid", group: "Solid" },
+  { id: "charcoal", name: "Charcoal", colors: ["#26231d", "#26231d"], kind: "solid", group: "Solid" },
 ];
 
 const ASPECTS = [
@@ -99,6 +168,21 @@ const FORMATS = [
   ["jpeg", "JPEG"],
   ["webp", "WebP"],
 ] as const;
+
+function backgroundCss(background: Background): string {
+  const stops = background.colors.join(", ");
+  if (background.kind === "solid") return background.colors[0];
+  if (background.kind === "radial")
+    return `radial-gradient(circle at 50% 32%, ${stops})`;
+  if (background.kind === "mesh") {
+    const layers = background.colors.map(
+      (color, index) =>
+        `radial-gradient(circle at ${20 + index * 20}% ${25 + (index % 2) * 40}%, ${color}, transparent 62%)`,
+    );
+    return `${layers.join(", ")}, ${background.colors[0]}`;
+  }
+  return `linear-gradient(${background.angle ?? 135}deg, ${stops})`;
+}
 
 function makeId() {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -124,6 +208,31 @@ function roundRect(
   ctx.closePath();
 }
 
+function roundedRectCorners(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radii: [number, number, number, number],
+) {
+  const limit = Math.min(width, height) / 2;
+  const [tl, tr, br, bl] = radii.map((value) =>
+    Math.max(0, Math.min(value, limit)),
+  );
+  ctx.beginPath();
+  ctx.moveTo(x + tl, y);
+  ctx.lineTo(x + width - tr, y);
+  ctx.arcTo(x + width, y, x + width, y + tr, tr);
+  ctx.lineTo(x + width, y + height - br);
+  ctx.arcTo(x + width, y + height, x + width - br, y + height, br);
+  ctx.lineTo(x + bl, y + height);
+  ctx.arcTo(x, y + height, x, y + height - bl, bl);
+  ctx.lineTo(x, y + tl);
+  ctx.arcTo(x, y, x + tl, y, tl);
+  ctx.closePath();
+}
+
 function annotationCenter(annotation: Annotation) {
   return {
     x: (annotation.x1 + annotation.x2) / 2,
@@ -144,9 +253,14 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
   const [strength, setStrength] = useState(12);
   const [backgroundId, setBackgroundId] = useState("paper");
   const [padding, setPadding] = useState(64);
-  const [radius, setRadius] = useState(16);
+  const [frameRadius, setFrameRadius] = useState(16);
+  const [imageRadius, setImageRadius] = useState(10);
+  const [imageScale, setImageScale] = useState(1);
   const [shadow, setShadow] = useState<"none" | "soft" | "strong">("soft");
-  const [frame, setFrame] = useState<"none" | "light" | "dark">("none");
+  const [frame, setFrame] = useState<"none" | "light" | "dark">("light");
+  const [url, setUrl] = useState("utils.sbs");
+  const [overlays, setOverlays] = useState<Overlay[]>([]);
+  const [selectedOverlayId, setSelectedOverlayId] = useState<string | null>(null);
   const [aspect, setAspect] = useState<(typeof ASPECTS)[number][0]>("16:9");
   const [format, setFormat] = useState<(typeof FORMATS)[number][0]>("png");
   const [exportScale, setExportScale] = useState<ExportResolution>("2");
@@ -154,24 +268,42 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [stageDragging, setStageDragging] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const baseCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const overlayInputRef = useRef<HTMLInputElement>(null);
   const imageUrlRef = useRef<string | null>(null);
   const dragRef = useRef<Annotation | null>(null);
+  const overlayDragRef = useRef<{ id: string; dx: number; dy: number } | null>(null);
+  const overlaysRef = useRef<Overlay[]>([]);
 
+  const aspectRatio = (() => {
+    if (aspect === "16:9") return 16 / 9;
+    if (aspect === "4:3") return 4 / 3;
+    if (aspect === "1:1") return 1;
+    if (aspect === "9:16") return 9 / 16;
+    return image ? image.naturalWidth / image.naturalHeight : 16 / 9;
+  })();
+
+  const frameBarBase = frame === "none" ? 0 : 46;
+
+  // Size the composition so the screenshot can be drawn at its native
+  // resolution. This keeps exports sharp instead of upscaling a fixed
+  // 1200px canvas.
   const baseWidth = (() => {
-    if (aspect === "1:1") return 1000;
-    if (aspect === "9:16") return 675;
-    return 1200;
+    const fallback = aspect === "1:1" ? 1000 : aspect === "9:16" ? 675 : 1200;
+    if (!image) return fallback;
+    const widthForImage = image.naturalWidth + padding * 2;
+    const widthForHeight =
+      (image.naturalHeight + padding * 2 + frameBarBase) * aspectRatio;
+    return Math.min(
+      8192,
+      Math.max(fallback, Math.ceil(Math.max(widthForImage, widthForHeight))),
+    );
   })();
-  const baseHeight = (() => {
-    if (aspect === "16:9") return Math.round(baseWidth / (16 / 9));
-    if (aspect === "4:3") return Math.round(baseWidth / (4 / 3));
-    if (aspect === "1:1") return baseWidth;
-    if (aspect === "9:16") return Math.round(baseWidth / (9 / 16));
-    return image ? Math.round(baseWidth / (image.naturalWidth / image.naturalHeight)) : Math.round(baseWidth / (16 / 9));
-  })();
+
+  const baseHeight = Math.max(1, Math.round(baseWidth / aspectRatio));
 
   const background = BACKGROUNDS.find((item) => item.id === backgroundId) ?? BACKGROUNDS[0];
 
@@ -207,6 +339,66 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
 
   async function blobToFile(blob: Blob, name: string) {
     return new File([blob], name, { type: blob.type || "image/png" });
+  }
+
+  function addOverlays(files: FileList | null) {
+    Array.from(files ?? []).forEach((file) => {
+      if (!file.type.startsWith("image/")) return;
+      const objectUrl = URL.createObjectURL(file);
+      const next = new Image();
+      next.onload = () => {
+        setOverlays((current) => [
+          ...current,
+          {
+            id: makeId(),
+            name: file.name,
+            image: next,
+            url: objectUrl,
+            x: 0.8,
+            y: 0.78,
+            width: 0.22,
+            opacity: 1,
+          },
+        ]);
+        setNotice("Extra image added. Drag it on the canvas to place it.");
+      };
+      next.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        setError("That extra image could not be opened.");
+      };
+      next.src = objectUrl;
+    });
+  }
+
+  function removeOverlay(id: string) {
+    setOverlays((current) => {
+      const target = current.find((item) => item.id === id);
+      if (target) URL.revokeObjectURL(target.url);
+      return current.filter((item) => item.id !== id);
+    });
+    setSelectedOverlayId((current) => (current === id ? null : current));
+  }
+
+  function updateOverlay(
+    id: string,
+    patch: Partial<Pick<Overlay, "x" | "y" | "width" | "opacity">>,
+  ) {
+    setOverlays((current) =>
+      current.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+    );
+  }
+
+  function overlayMetrics(overlay: Overlay) {
+    const width = overlay.width * baseWidth;
+    const height =
+      width *
+      (overlay.image.naturalHeight / Math.max(1, overlay.image.naturalWidth));
+    return {
+      width,
+      height,
+      x: overlay.x * baseWidth - width / 2,
+      y: overlay.y * baseHeight - height / 2,
+    };
   }
 
   async function captureScreen() {
@@ -275,27 +467,99 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
     [],
   );
 
+  useEffect(() => {
+    overlaysRef.current = overlays;
+  }, [overlays]);
+
+  useEffect(
+    () => () => {
+      overlaysRef.current.forEach((item) => URL.revokeObjectURL(item.url));
+    },
+    [],
+  );
+
   function drawBase(
     ctx: CanvasRenderingContext2D,
     width: number,
     height: number,
     scale: number,
   ) {
-    const gradient = ctx.createLinearGradient(0, 0, width, height);
-    gradient.addColorStop(0, background.colors[0]);
-    gradient.addColorStop(1, background.colors[1]);
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, width, height);
+    const kind = background.kind ?? "linear";
+    if (kind === "solid") {
+      ctx.fillStyle = background.colors[0];
+      ctx.fillRect(0, 0, width, height);
+    } else if (kind === "radial") {
+      const radial = ctx.createRadialGradient(
+        width / 2,
+        height * 0.32,
+        0,
+        width / 2,
+        height * 0.32,
+        Math.max(width, height) * 0.78,
+      );
+      background.colors.forEach((color, index) => {
+        radial.addColorStop(
+          index / Math.max(1, background.colors.length - 1),
+          color,
+        );
+      });
+      ctx.fillStyle = radial;
+      ctx.fillRect(0, 0, width, height);
+    } else if (kind === "mesh") {
+      ctx.fillStyle = background.colors[0];
+      ctx.fillRect(0, 0, width, height);
+      background.colors.forEach((color, index) => {
+        const cx = width * (0.2 + index * 0.2);
+        const cy = height * (0.25 + (index % 2) * 0.4);
+        const glow = ctx.createRadialGradient(
+          cx,
+          cy,
+          0,
+          cx,
+          cy,
+          Math.max(width, height) * 0.7,
+        );
+        glow.addColorStop(0, color);
+        glow.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, width, height);
+      });
+    } else {
+      const angle = ((background.angle ?? 135) * Math.PI) / 180;
+      const centerX = width / 2;
+      const centerY = height / 2;
+      const length =
+        Math.abs(width * Math.cos(angle)) + Math.abs(height * Math.sin(angle));
+      const dx = (Math.cos(angle) * length) / 2;
+      const dy = (Math.sin(angle) * length) / 2;
+      const gradient = ctx.createLinearGradient(
+        centerX - dx,
+        centerY - dy,
+        centerX + dx,
+        centerY + dy,
+      );
+      const stops =
+        background.colors.length > 1
+          ? background.colors
+          : [background.colors[0], background.colors[0]];
+      stops.forEach((color, index) => {
+        gradient.addColorStop(index / Math.max(1, stops.length - 1), color);
+      });
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+    }
 
     if (!image) return;
 
     const pad = padding * scale;
     const contentW = width - pad * 2;
     const contentH = height - pad * 2;
-    const frameBar = frame === "none" ? 0 : 38 * scale;
+    const frameBar = frame === "none" ? 0 : 46 * scale;
     const fitW = Math.max(40, contentW);
     const fitH = Math.max(40, contentH - frameBar);
-    const ratio = Math.min(fitW / image.naturalWidth, fitH / image.naturalHeight);
+    const ratio =
+      Math.min(fitW / image.naturalWidth, fitH / image.naturalHeight) *
+      imageScale;
     const drawW = image.naturalWidth * ratio;
     const drawH = image.naturalHeight * ratio;
     const x = pad + (contentW - drawW) / 2;
@@ -304,7 +568,8 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
     const cardY = y;
     const cardW = drawW;
     const cardH = drawH + frameBar;
-    const cardRadius = (radius + (frame === "none" ? 0 : 6)) * scale;
+    const cardRadius =
+      (frame === "none" ? imageRadius : frameRadius) * scale;
 
     if (frame !== "none" || shadow !== "none") {
       ctx.save();
@@ -320,39 +585,107 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
     }
 
     if (frame !== "none") {
+      const chromeHeight = frameBar;
       ctx.save();
       roundRect(ctx, cardX, cardY, cardW, cardH, cardRadius);
       ctx.clip();
-      ctx.fillStyle = frame === "dark" ? "#2f2820" : "#f4ede4";
-      ctx.fillRect(cardX, cardY, cardW, frameBar);
-      const dotY = cardY + frameBar / 2;
-      const dotR = 4 * scale;
+      ctx.fillStyle = frame === "dark" ? "#2b241d" : "#f4ede4";
+      ctx.fillRect(cardX, cardY, cardW, chromeHeight);
+
+      const dotY = cardY + chromeHeight / 2;
+      const dotR = 3.6 * scale;
       ["#f87171", "#fbbf24", "#4ade80"].forEach((dot, index) => {
         ctx.beginPath();
-        ctx.arc(cardX + (16 + index * 14) * scale, dotY, dotR, 0, Math.PI * 2);
+        ctx.arc(cardX + (16 + index * 13) * scale, dotY, dotR, 0, Math.PI * 2);
         ctx.fillStyle = dot;
         ctx.fill();
       });
-      ctx.fillStyle = frame === "dark" ? "#fbf8f3" : "#746c61";
-      ctx.font = `${11 * scale}px "Instrument Sans", sans-serif`;
-      ctx.textAlign = "center";
+
+      const pillX = cardX + 58 * scale;
+      const pillW = Math.max(24 * scale, cardW - (pillX - cardX) - 16 * scale);
+      const pillH = Math.min(26 * scale, chromeHeight - 14 * scale);
+      ctx.fillStyle = frame === "dark" ? "#17130f" : "#ffffff";
+      roundRect(ctx, pillX, dotY - pillH / 2, pillW, pillH, pillH / 2);
+      ctx.fill();
+      if (frame === "light") {
+        ctx.strokeStyle = "rgba(28,24,19,0.08)";
+        ctx.lineWidth = Math.max(1, scale);
+        ctx.stroke();
+      }
+
+      const mutedText = frame === "dark" ? "#b7ab9c" : "#8b8175";
+      const lockX = pillX + 12 * scale;
+      const lockW = 7 * scale;
+      const lockH = 5.5 * scale;
+      ctx.strokeStyle = mutedText;
+      ctx.lineWidth = Math.max(1, 1.1 * scale);
+      ctx.beginPath();
+      ctx.arc(
+        lockX + lockW / 2,
+        dotY - lockH / 2,
+        lockW * 0.36,
+        Math.PI,
+        0,
+      );
+      ctx.stroke();
+      ctx.fillStyle = mutedText;
+      roundRect(ctx, lockX, dotY - 1 * scale, lockW, lockH, 1.2 * scale);
+      ctx.fill();
+
+      ctx.fillStyle = frame === "dark" ? "#e5ddd2" : "#5f574d";
+      ctx.font = `500 ${10.5 * scale}px "Instrument Sans", sans-serif`;
+      ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      ctx.fillText("utils.sbs", cardX + cardW / 2, dotY);
+      const textX = lockX + lockW + 7 * scale;
+      ctx.save();
+      roundRect(ctx, pillX, dotY - pillH / 2, pillW, pillH, pillH / 2);
+      ctx.clip();
+      ctx.fillText(
+        url.trim() || "utils.sbs",
+        textX,
+        dotY,
+        Math.max(10, pillX + pillW - textX - 10 * scale),
+      );
+      ctx.restore();
       ctx.restore();
     }
 
     ctx.save();
-    roundRect(
-      ctx,
-      x,
-      y + frameBar,
-      drawW,
-      drawH,
-      frame === "none" ? radius * scale : Math.max(0, radius * scale),
-    );
+    if (frame === "none") {
+      roundedRectCorners(ctx, x, y, drawW, drawH, [
+        imageRadius * scale,
+        imageRadius * scale,
+        imageRadius * scale,
+        imageRadius * scale,
+      ]);
+    } else {
+      roundedRectCorners(ctx, x, y + frameBar, drawW, drawH, [
+        0,
+        0,
+        imageRadius * scale,
+        imageRadius * scale,
+      ]);
+    }
     ctx.clip();
     ctx.drawImage(image, x, y + frameBar, drawW, drawH);
     ctx.restore();
+
+    for (const overlay of overlays) {
+      const oWidth = Math.max(8, overlay.width * width);
+      const oHeight =
+        oWidth *
+        (overlay.image.naturalHeight /
+          Math.max(1, overlay.image.naturalWidth));
+      const oX = overlay.x * width - oWidth / 2;
+      const oY = overlay.y * height - oHeight / 2;
+      ctx.save();
+      ctx.globalAlpha = clamp(overlay.opacity, 0, 1);
+      ctx.shadowColor = "rgba(28,24,19,0.28)";
+      ctx.shadowBlur = 18 * scale;
+      ctx.shadowOffsetY = 8 * scale;
+      ctx.drawImage(overlay.image, oX, oY, oWidth, oHeight);
+      ctx.restore();
+    }
   }
 
   function drawAnnotations(
@@ -466,11 +799,15 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
     image,
     annotations,
     draft,
+    overlays,
     backgroundId,
     padding,
-    radius,
+    frameRadius,
+    imageRadius,
+    imageScale,
     shadow,
     frame,
+    url,
     baseWidth,
     baseHeight,
   ]);
@@ -485,8 +822,31 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
   }
 
   function startAnnotation(event: React.PointerEvent<HTMLCanvasElement>) {
-    if (!image || tool === "move") return;
+    if (!image || isDesignTool(tool)) return;
     const p = point(event);
+    if (tool === "move") {
+      for (let index = overlays.length - 1; index >= 0; index--) {
+        const overlay = overlays[index];
+        const metrics = overlayMetrics(overlay);
+        if (
+          p.x >= metrics.x &&
+          p.x <= metrics.x + metrics.width &&
+          p.y >= metrics.y &&
+          p.y <= metrics.y + metrics.height
+        ) {
+          overlayDragRef.current = {
+            id: overlay.id,
+            dx: p.x - (metrics.x + metrics.width / 2),
+            dy: p.y - (metrics.y + metrics.height / 2),
+          };
+          setSelectedOverlayId(overlay.id);
+          event.currentTarget.setPointerCapture(event.pointerId);
+          return;
+        }
+      }
+      setSelectedOverlayId(null);
+      return;
+    }
     if (tool === "text") {
       if (!text.trim()) return;
       setAnnotations((current) => [
@@ -522,6 +882,15 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
   }
 
   function moveAnnotation(event: React.PointerEvent<HTMLCanvasElement>) {
+    if (overlayDragRef.current) {
+      const drag = overlayDragRef.current;
+      const p = point(event);
+      updateOverlay(drag.id, {
+        x: clamp((p.x - drag.dx) / Math.max(1, baseWidth), 0, 1),
+        y: clamp((p.y - drag.dy) / Math.max(1, baseHeight), 0, 1),
+      });
+      return;
+    }
     if (!dragRef.current) return;
     const p = point(event);
     const next = { ...dragRef.current, x2: p.x, y2: p.y };
@@ -530,6 +899,11 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
   }
 
   function endAnnotation(event: React.PointerEvent<HTMLCanvasElement>) {
+    if (overlayDragRef.current) {
+      overlayDragRef.current = null;
+      event.currentTarget.releasePointerCapture(event.pointerId);
+      return;
+    }
     if (!dragRef.current) return;
     const p = point(event);
     const next = { ...dragRef.current, x2: p.x, y2: p.y };
@@ -568,7 +942,7 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
         canvas.toBlob(
           (value) => (value ? resolve(value) : reject(new Error("Export failed."))),
           mime,
-          0.92,
+          0.98,
         ),
       );
       if (action === "copy") {
@@ -615,7 +989,7 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
     const blob = await canvasToBlob(
       canvas,
       format,
-      Number(selection.quality) || 0.92,
+      Number(selection.quality) || 0.98,
     );
     downloadBlob(blob, `screenshot.${canvasExtension(format)}`);
     setNotice(
@@ -626,6 +1000,9 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
   function clearAll() {
     if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
     imageUrlRef.current = null;
+    overlays.forEach((item) => URL.revokeObjectURL(item.url));
+    setOverlays([]);
+    setSelectedOverlayId(null);
     setImage(null);
     setImageName(null);
     setAnnotations([]);
@@ -703,15 +1080,45 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
         </div>
       )}
       {(tool === "text" || tool === "arrow") && (
-        <label className="mt-3 flex items-center justify-between text-[11px] font-medium text-ink/75">
-          Colour
-          <input
-            type="color"
-            value={color}
-            onChange={(event) => setColor(event.target.value)}
-            className="h-7 w-9 rounded border border-line bg-card"
-          />
-        </label>
+        <div className="mt-3">
+          <p className="mb-1.5 text-[11px] font-medium text-ink/75">Colour</p>
+          <div className="flex flex-wrap gap-1.5">
+            {[
+              "#e11d48",
+              "#f97316",
+              "#facc15",
+              "#4ade80",
+              "#22d3ee",
+              "#60a5fa",
+              "#a78bfa",
+              "#ffffff",
+              "#1c1813",
+            ].map((swatch) => (
+              <button
+                key={swatch}
+                type="button"
+                onClick={() => setColor(swatch)}
+                aria-label={`Use colour ${swatch}`}
+                className={cn(
+                  "h-6 w-6 rounded-full border border-line transition",
+                  color.toLowerCase() === swatch.toLowerCase()
+                    ? "ring-2 ring-ink ring-offset-1 ring-offset-card"
+                    : "hover:border-ink/40",
+                )}
+                style={{ background: swatch }}
+              />
+            ))}
+          </div>
+          <label className="mt-2 flex items-center justify-between text-[10px] text-muted">
+            Custom
+            <input
+              type="color"
+              value={color}
+              onChange={(event) => setColor(event.target.value)}
+              className="h-6 w-8 rounded border border-line bg-card"
+            />
+          </label>
+        </div>
       )}
       <div className="mt-3 flex gap-2">
         <button
@@ -734,90 +1141,565 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
     </StudioPanel>
   );
 
-  const stylePanel = (
-    <StudioPanel eyebrow="Style" title="Frame the screenshot">
-      <div className="space-y-3">
-        <div>
-          <p className="text-[10px] font-medium text-ink/70">Background</p>
-          <div className="mt-1.5 grid grid-cols-4 gap-1.5">
-            {BACKGROUNDS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setBackgroundId(item.id)}
-                aria-label={item.name}
-                className={cn(
-                  "h-8 rounded-lg border",
-                  backgroundId === item.id ? "border-ink ring-1 ring-ink" : "border-line",
-                )}
-                style={{
-                  background: `linear-gradient(135deg, ${item.colors[0]}, ${item.colors[1]})`,
-                }}
-              />
-            ))}
+  const stylePresets: {
+    id: string;
+    name: string;
+    frame: "none" | "light" | "dark";
+    shadow: "none" | "soft" | "strong";
+    radius: number;
+  }[] = [
+    { id: "default", name: "Default", frame: "light", shadow: "soft", radius: 16 },
+    { id: "glass", name: "Glass", frame: "light", shadow: "strong", radius: 26 },
+    { id: "midnight", name: "Midnight", frame: "dark", shadow: "strong", radius: 26 },
+    { id: "outline", name: "Outline", frame: "none", shadow: "none", radius: 0 },
+    { id: "bold", name: "Bold", frame: "light", shadow: "strong", radius: 12 },
+    { id: "soft", name: "Soft", frame: "light", shadow: "soft", radius: 24 },
+    { id: "emerald", name: "Emerald", frame: "light", shadow: "soft", radius: 18 },
+    { id: "mono", name: "Mono", frame: "dark", shadow: "soft", radius: 8 },
+  ];
+
+  function applyPreset(preset: (typeof stylePresets)[number]) {
+    setFrame(preset.frame);
+    setShadow(preset.shadow);
+    setFrameRadius(preset.radius);
+  }
+
+  const activePreset = stylePresets.find(
+    (preset) =>
+      preset.frame === frame &&
+      preset.shadow === shadow &&
+      preset.radius === frameRadius,
+  );
+
+  const backgroundGroups = Array.from(
+    new Set(BACKGROUNDS.map((item) => item.group)),
+  );
+
+  const backdropPanel = (
+    <StudioPanel
+      eyebrow="Backdrop"
+      title="Choose a background"
+      description="Grouped by mood. Gradients, glows and solids are baked into the export."
+    >
+      <div className="space-y-4">
+        {backgroundGroups.map((group) => (
+          <div key={group}>
+            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted/70">
+              {group}
+            </p>
+            <div className="mt-1.5 grid grid-cols-2 gap-2">
+              {BACKGROUNDS.filter((item) => item.group === group).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setBackgroundId(item.id)}
+                  aria-label={item.name}
+                  className={cn(
+                    "group relative overflow-hidden rounded-xl border text-left transition duration-150",
+                    backgroundId === item.id
+                      ? "border-ink ring-2 ring-ink"
+                      : "border-line hover:border-ink/40",
+                  )}
+                >
+                  <span
+                    className="block h-16 w-full"
+                    style={{ background: backgroundCss(item) }}
+                  />
+                  <span className="flex items-center justify-between gap-2 border-t border-line/70 bg-card px-2 py-1.5">
+                    <span className="truncate text-[10px] font-medium">
+                      {item.name}
+                    </span>
+                    <span className="flex shrink-0 -space-x-0.5">
+                      {item.colors.slice(0, 3).map((color, index) => (
+                        <span
+                          key={`${color}-${index}`}
+                          className="h-2.5 w-2.5 rounded-full border border-white/70"
+                          style={{ background: color }}
+                        />
+                      ))}
+                    </span>
+                  </span>
+                  {backgroundId === item.id && (
+                    <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-ink text-paper">
+                      <Check className="h-2.5 w-2.5" />
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-        <label className="block text-[10px] font-medium text-ink/70">
-          Aspect
-          <select
-            value={aspect}
-            onChange={(event) => setAspect(event.target.value as (typeof ASPECTS)[number][0])}
-            className="mt-1 h-8 w-full rounded-lg border border-line bg-card px-2 text-[11px] outline-none"
-          >
-            {ASPECTS.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label} · {value}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block text-[10px] font-medium text-ink/70">
-          Frame
-          <select
-            value={frame}
-            onChange={(event) => setFrame(event.target.value as typeof frame)}
-            className="mt-1 h-8 w-full rounded-lg border border-line bg-card px-2 text-[11px] outline-none"
-          >
-            <option value="none">None</option>
-            <option value="light">Browser — light</option>
-            <option value="dark">Browser — dark</option>
-          </select>
-        </label>
-        <label className="block text-[10px] font-medium text-ink/70">
-          Shadow
-          <select
-            value={shadow}
-            onChange={(event) => setShadow(event.target.value as typeof shadow)}
-            className="mt-1 h-8 w-full rounded-lg border border-line bg-card px-2 text-[11px] outline-none"
-          >
-            <option value="none">None</option>
-            <option value="soft">Soft</option>
-            <option value="strong">Strong</option>
-          </select>
-        </label>
-        <label className="block text-[10px] font-medium text-ink/70">
-          Padding · {padding}px
-          <input
-            type="range"
-            min={0}
-            max={160}
-            value={padding}
-            onChange={(event) => setPadding(Number(event.target.value))}
-            className="mt-1 w-full"
-          />
-        </label>
-        <label className="block text-[10px] font-medium text-ink/70">
-          Corner radius · {radius}px
-          <input
-            type="range"
-            min={0}
-            max={48}
-            value={radius}
-            onChange={(event) => setRadius(Number(event.target.value))}
-            className="mt-1 w-full"
-          />
-        </label>
+        ))}
       </div>
+    </StudioPanel>
+  );
+
+  const framePanel = (
+    <StudioPanel
+      eyebrow="Frame"
+      title="Browser window"
+      description="Presets change the frame, corners and shadow only — your backdrop stays put."
+    >
+      <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted/70">
+        Frame presets
+      </p>
+      <div className="mt-2 grid grid-cols-2 gap-2.5">
+        {stylePresets.map((preset) => {
+          const selected = activePreset?.id === preset.id;
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => applyPreset(preset)}
+              className={cn(
+                "group relative overflow-hidden rounded-xl border text-left transition duration-150",
+                selected
+                  ? "border-ink ring-2 ring-ink"
+                  : "border-line hover:border-ink/40",
+              )}
+            >
+              <span className="flex h-16 items-center justify-center bg-paper-2/60 p-2.5">
+                <span
+                  className={cn(
+                    "block h-11 w-full border border-line bg-card/95",
+                    preset.frame === "dark" && "border-white/10 bg-ink/85",
+                    preset.frame === "none" && "border-transparent bg-card/80",
+                    preset.shadow === "soft" && "shadow-[0_3px_8px_-2px_rgba(20,21,15,0.35)]",
+                    preset.shadow === "strong" && "shadow-[0_6px_14px_-2px_rgba(20,21,15,0.5)]",
+                  )}
+                  style={{ borderRadius: preset.radius / 2 }}
+                >
+                  {preset.frame !== "none" && (
+                    <span className="flex h-3 items-center gap-0.5 rounded-t-md border-b border-line/60 bg-paper/80 px-1.5">
+                      <span className="h-1 w-1 rounded-full bg-[#f87171]" />
+                      <span className="h-1 w-1 rounded-full bg-[#fbbf24]" />
+                      <span className="h-1 w-1 rounded-full bg-[#4ade80]" />
+                      <span className="ml-1 h-1 w-8 rounded-full bg-line" />
+                    </span>
+                  )}
+                </span>
+              </span>
+              <span className="flex items-center justify-between gap-2 bg-card px-2.5 py-2">
+                <span className="text-[10px] font-medium">{preset.name}</span>
+                <span className="font-mono text-[8px] uppercase tracking-[0.1em] text-muted/60">
+                  {preset.frame === "none" ? "flat" : preset.frame}
+                </span>
+              </span>
+              {selected && (
+                <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-ink text-paper">
+                  <Check className="h-2.5 w-2.5" />
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <p className="mt-5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted/70">
+        Browser chrome
+      </p>
+      <div className="mt-2 grid grid-cols-3 gap-2">
+        {([
+          { id: "none", label: "None" },
+          { id: "light", label: "Light" },
+          { id: "dark", label: "Dark" },
+        ] as const).map((option) => {
+          const selected = frame === option.id;
+          return (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => setFrame(option.id)}
+              className={cn(
+                "relative rounded-xl border p-2 text-left transition duration-150",
+                selected
+                  ? "border-ink ring-2 ring-ink"
+                  : "border-line hover:border-ink/40",
+              )}
+            >
+              <span
+                className={cn(
+                  "flex h-9 items-center gap-0.5 rounded-md border px-1.5",
+                  option.id === "dark"
+                    ? "border-ink/40 bg-ink"
+                    : "border-line bg-paper/70",
+                )}
+              >
+                {option.id !== "none" && (
+                  <>
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#f87171]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#fbbf24]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" />
+                    <span
+                      className={cn(
+                        "ml-1 h-2 flex-1 rounded-full",
+                        option.id === "dark" ? "bg-paper/25" : "bg-line",
+                      )}
+                    />
+                  </>
+                )}
+              </span>
+              <span className="mt-1.5 flex items-center justify-between">
+                <span className="text-[9px] font-medium">{option.label}</span>
+                {selected && (
+                  <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-ink text-paper">
+                    <Check className="h-2 w-2" />
+                  </span>
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {frame !== "none" && (
+        <label className="mt-4 block text-[10px] font-medium text-ink/70">
+          Address bar
+          <span className="relative mt-1 block">
+            <Globe className="pointer-events-none absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted/60" />
+            <input
+              value={url}
+              onChange={(event) => setUrl(event.target.value)}
+              placeholder="yourdomain.com"
+              className="h-9 w-full rounded-lg border border-line bg-card pl-7 pr-2 font-mono text-[11px] outline-none transition focus:border-ink/40"
+            />
+          </span>
+        </label>
+      )}
+
+      <p className="mt-5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted/70">
+        Frame radius
+      </p>
+      <div className="mt-2 grid grid-cols-4 gap-1.5">
+        {[0, 8, 16, 24].map((value) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => setFrameRadius(value)}
+            className={cn(
+              "rounded-lg border py-2 text-center transition duration-150",
+              frameRadius === value
+                ? "border-ink ring-2 ring-ink"
+                : "border-line hover:border-ink/40",
+            )}
+          >
+            <span className="mx-auto block h-5 w-7 border border-ink/40 bg-paper/70" style={{ borderRadius: value / 2 }} />
+            <span className="mt-1 block font-mono text-[9px] text-muted">{value}px</span>
+          </button>
+        ))}
+      </div>
+      <label className="mt-2 block text-[10px] text-muted">
+        Custom · {frameRadius}px
+        <input
+          type="range"
+          min={0}
+          max={48}
+          value={frameRadius}
+          onChange={(event) => setFrameRadius(Number(event.target.value))}
+          className="mt-1 w-full"
+        />
+      </label>
+
+      <p className="mt-5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted/70">
+        Image radius
+      </p>
+      <p className="mt-1 text-[10px] leading-relaxed text-muted">
+        {frame === "none"
+          ? "All four corners of the screenshot round independently of the frame."
+          : "The frame is attached, so only the bottom corners of the image round."}
+      </p>
+      <div className="mt-2 grid grid-cols-4 gap-1.5">
+        {[0, 6, 12, 24].map((value) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => setImageRadius(value)}
+            className={cn(
+              "rounded-lg border py-2 text-center transition duration-150",
+              imageRadius === value
+                ? "border-ink ring-2 ring-ink"
+                : "border-line hover:border-ink/40",
+            )}
+          >
+            <span
+              className="mx-auto block h-5 w-7 border border-ink/40 bg-paper/70"
+              style={{
+                borderRadius:
+                  frame === "none"
+                    ? value / 2
+                    : `0 0 ${value / 2}px ${value / 2}px`,
+              }}
+            />
+            <span className="mt-1 block font-mono text-[9px] text-muted">{value}px</span>
+          </button>
+        ))}
+      </div>
+      <label className="mt-2 block text-[10px] text-muted">
+        Custom · {imageRadius}px
+        <input
+          type="range"
+          min={0}
+          max={48}
+          value={imageRadius}
+          onChange={(event) => setImageRadius(Number(event.target.value))}
+          className="mt-1 w-full"
+        />
+      </label>
+
+      <p className="mt-5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted/70">
+        Image size
+      </p>
+      <label className="mt-2 block text-[10px] text-muted">
+        Scale · {Math.round(imageScale * 100)}%
+        <input
+          type="range"
+          min={40}
+          max={100}
+          step={1}
+          value={Math.round(imageScale * 100)}
+          onChange={(event) => setImageScale(Number(event.target.value) / 100)}
+          className="mt-1 w-full"
+        />
+      </label>
+      <div className="mt-1.5 flex flex-wrap gap-1.5">
+        {[40, 60, 80, 100].map((value) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => setImageScale(value / 100)}
+            className={cn(
+              "rounded-full border px-2.5 py-1 text-[10px] font-medium transition",
+              Math.round(imageScale * 100) === value
+                ? "border-ink bg-ink text-paper"
+                : "border-line bg-card text-muted hover:border-ink/30 hover:text-ink",
+            )}
+          >
+            {value}%
+          </button>
+        ))}
+      </div>
+
+      <p className="mt-5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted/70">
+        Aspect
+      </p>
+      <div className="mt-2 grid grid-cols-2 gap-1.5">
+        {ASPECTS.map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => setAspect(value)}
+            className={cn(
+              "rounded-lg border px-2.5 py-2 text-left text-[10px] font-medium transition duration-150",
+              aspect === value
+                ? "border-ink ring-2 ring-ink"
+                : "border-line hover:border-ink/40",
+            )}
+          >
+            {label}
+            <span className="ml-1 font-mono text-[9px] text-muted/70">{value}</span>
+          </button>
+        ))}
+      </div>
+    </StudioPanel>
+  );
+
+  const layoutPanel = (
+    <StudioPanel
+      eyebrow="Layout"
+      title="Shadow and spacing"
+      description="Control the depth of the window and the air around it."
+    >
+      <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted/70">
+        Shadow
+      </p>
+      <div className="mt-2 grid grid-cols-3 gap-2">
+        {([
+          { id: "none", label: "None", depth: "" },
+          { id: "soft", label: "Soft", depth: "shadow-[0_4px_10px_-2px_rgba(20,21,15,0.35)]" },
+          { id: "strong", label: "Strong", depth: "shadow-[0_8px_18px_-2px_rgba(20,21,15,0.5)]" },
+        ] as const).map((option) => {
+          const selected = shadow === option.id;
+          return (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => setShadow(option.id)}
+              className={cn(
+                "relative rounded-xl border p-2 text-center transition duration-150",
+                selected
+                  ? "border-ink ring-2 ring-ink"
+                  : "border-line hover:border-ink/40",
+              )}
+            >
+              <span className="flex h-14 items-center justify-center rounded-md bg-paper/60">
+                <span className={cn("h-7 w-10 rounded-sm bg-card", option.depth)} />
+              </span>
+              <span className="mt-1.5 flex items-center justify-between">
+                <span className="text-[9px] font-medium">{option.label}</span>
+                {selected && (
+                  <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-ink text-paper">
+                    <Check className="h-2 w-2" />
+                  </span>
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <label className="mt-5 block text-[10px] font-medium text-ink/70">
+        Padding · {padding}px
+        <input
+          type="range"
+          min={0}
+          max={160}
+          value={padding}
+          onChange={(event) => setPadding(Number(event.target.value))}
+          className="mt-1 w-full"
+        />
+      </label>
+      <div className="mt-1.5 flex flex-wrap gap-1.5">
+        {[0, 32, 64, 96, 128].map((value) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => setPadding(value)}
+            className={cn(
+              "rounded-full border px-2.5 py-1 text-[10px] font-medium transition",
+              padding === value
+                ? "border-ink bg-ink text-paper"
+                : "border-line bg-card text-muted hover:border-ink/30 hover:text-ink",
+            )}
+          >
+            {value}px
+          </button>
+        ))}
+      </div>
+    </StudioPanel>
+  );
+
+  const extrasPanel = (
+    <StudioPanel
+      eyebrow="Extras"
+      title="Add images"
+      description="Drop a logo, badge or product shot onto the canvas. Switch to Move and drag it to place it."
+    >
+      <input
+        ref={overlayInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="sr-only"
+        onChange={(event) => {
+          addOverlays(event.target.files);
+          event.target.value = "";
+        }}
+      />
+      <button
+        type="button"
+        onClick={() => overlayInputRef.current?.click()}
+        className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line bg-card py-2 text-[11px] font-medium text-muted transition hover:border-ink/30 hover:text-ink"
+      >
+        <ImagePlus className="h-3.5 w-3.5" /> Add image
+      </button>
+
+      {overlays.length === 0 ? (
+        <p className="mt-2 text-[10px] leading-relaxed text-muted">
+          Transparent PNGs work best for logos. Extras keep their own size,
+          opacity and position.
+        </p>
+      ) : (
+        <div className="mt-3 space-y-2">
+          {overlays.map((overlay) => (
+            <div
+              key={overlay.id}
+              className={cn(
+                "rounded-xl border p-2.5 transition",
+                selectedOverlayId === overlay.id
+                  ? "border-ink/30 bg-paper/60"
+                  : "border-line bg-paper/30",
+              )}
+            >
+              <div className="flex items-center gap-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={overlay.url}
+                  alt=""
+                  className="h-8 w-8 rounded-md border border-line bg-card object-contain"
+                />
+                <button
+                  type="button"
+                  onClick={() => setSelectedOverlayId(overlay.id)}
+                  className="min-w-0 flex-1 truncate text-left text-[11px] font-medium"
+                >
+                  {overlay.name}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeOverlay(overlay.id)}
+                  aria-label={`Remove ${overlay.name}`}
+                  className="rounded p-1 text-muted transition hover:text-ink"
+                >
+                  <Trash2 className="h-3 w-3" />
+                </button>
+              </div>
+
+              <label className="mt-2 block text-[9px] text-muted">
+                Size · {Math.round(overlay.width * 100)}%
+                <input
+                  type="range"
+                  min={5}
+                  max={90}
+                  value={Math.round(overlay.width * 100)}
+                  onChange={(event) =>
+                    updateOverlay(overlay.id, {
+                      width: Number(event.target.value) / 100,
+                    })
+                  }
+                  className="mt-1 w-full"
+                />
+              </label>
+              <label className="mt-1 block text-[9px] text-muted">
+                Opacity · {Math.round(overlay.opacity * 100)}%
+                <input
+                  type="range"
+                  min={10}
+                  max={100}
+                  value={Math.round(overlay.opacity * 100)}
+                  onChange={(event) =>
+                    updateOverlay(overlay.id, {
+                      opacity: Number(event.target.value) / 100,
+                    })
+                  }
+                  className="mt-1 w-full"
+                />
+              </label>
+
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <span className="text-[9px] text-muted">Position</span>
+                <div className="grid grid-cols-3 gap-1">
+                  {[0.12, 0.5, 0.88].map((y) =>
+                    [0.12, 0.5, 0.88].map((x) => (
+                      <button
+                        key={`${x}-${y}`}
+                        type="button"
+                        aria-label={`Place at ${x} ${y}`}
+                        onClick={() => updateOverlay(overlay.id, { x, y })}
+                        className={cn(
+                          "h-3 w-3 rounded-[3px] border transition",
+                          Math.abs(overlay.x - x) < 0.02 &&
+                            Math.abs(overlay.y - y) < 0.02
+                            ? "border-ink bg-ink"
+                            : "border-line bg-card hover:border-ink/40",
+                        )}
+                      />
+                    )),
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </StudioPanel>
   );
 
@@ -914,42 +1796,205 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
           qualities: EXPORT_QUALITIES,
           defaultFormat: "png",
           defaultSize: "2",
-          defaultQuality: "0.92",
+          defaultQuality: "1",
         }}
         onExport={exportWithOptions}
         onClear={clearAll}
         rail={<ActionRail actions={TOOLS} active={tool} onSelect={(id) => setTool(id as Tool)} />}
         stage={
           empty ? (
-            <div className="flex h-full min-h-[520px] flex-col justify-center gap-4 rounded-2xl border border-dashed border-ink/20 bg-card p-6">
-              <FileDrop
-                files={[]}
-                onFiles={(files) => files[0] && loadImage(files[0])}
-                accept="image/*"
-                label="Drop a screenshot to start"
-                hint="Paste from clipboard or capture your screen"
+            <div className="relative flex h-full min-h-[540px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-ink/10 bg-paper-2/20 px-4 py-10 sm:px-8">
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 opacity-60"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(rgba(28,24,19,0.10) 1px, transparent 1px)",
+                  backgroundSize: "18px 18px",
+                }}
               />
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => void captureScreen()}
-                  disabled={capturing}
-                  className="depth-ink inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-[11px] font-medium text-paper hover:bg-ink-soft disabled:opacity-50"
+              <div
+                aria-hidden
+                className="pointer-events-none absolute left-1/2 top-0 h-[380px] w-[680px] -translate-x-1/2 rounded-full bg-lime/25 blur-[110px]"
+              />
+              <div className="relative w-full max-w-[720px]">
+                <div className="flex items-end justify-between gap-4">
+                  <div>
+                    <p className="mono-label text-muted/70">Screenshot studio</p>
+                    <h1 className="serif mt-2 text-[28px] leading-none tracking-[-0.03em] text-ink">
+                      Frame it like a real browser
+                    </h1>
+                    <p className="mt-2 max-w-[460px] text-[11.5px] leading-relaxed text-muted">
+                      Capture or drop a screenshot, annotate it, then wrap it in a
+                      browser window with a gradient backdrop. Everything runs in
+                      this tab.
+                    </p>
+                  </div>
+                  <span className="hidden shrink-0 items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-muted sm:inline-flex">
+                    <span className="h-1.5 w-1.5 rounded-full bg-lime-deep" />
+                    Local only
+                  </span>
+                </div>
+
+                <div
+                  onDragOver={(event) => {
+                    event.preventDefault();
+                    setStageDragging(true);
+                  }}
+                  onDragLeave={() => setStageDragging(false)}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    setStageDragging(false);
+                    const file = event.dataTransfer.files?.[0];
+                    if (file) loadImage(file);
+                  }}
+                  className={cn(
+                    "group mt-5 overflow-hidden rounded-2xl border bg-card p-1.5 shadow-[0_28px_70px_-40px_rgba(20,21,15,0.5)] transition",
+                    stageDragging ? "border-ink/40" : "border-ink/15",
+                  )}
                 >
-                  <Camera className="h-3.5 w-3.5 text-lime" />
-                  {capturing ? "Capturing…" : "Capture screen"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => inputRef.current?.click()}
-                  className="depth-raised inline-flex items-center gap-2 rounded-full border border-line bg-card px-4 py-2 text-[11px] font-medium text-muted hover:text-ink"
-                >
-                  <ImageIcon className="h-3.5 w-3.5" /> Upload image
-                </button>
+                  <div className="overflow-hidden rounded-xl border border-line">
+                    <div className="flex items-center gap-3 border-b border-line bg-paper/80 px-3 py-2.5">
+                      <div className="flex shrink-0 gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#f87171]" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#fbbf24]" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#4ade80]" />
+                      </div>
+                      <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-card px-3 py-1.5">
+                        <Globe className="h-3 w-3 shrink-0 text-muted/70" />
+                        <input
+                          value={url}
+                          onChange={(event) => setUrl(event.target.value)}
+                          placeholder="yourdomain.com"
+                          aria-label="Preview address bar"
+                          className="min-w-0 flex-1 bg-transparent font-mono text-[10px] text-ink outline-none placeholder:text-muted/50"
+                        />
+                      </div>
+                      <span className="hidden shrink-0 font-mono text-[9px] uppercase tracking-[0.12em] text-muted/60 sm:inline">
+                        Browser
+                      </span>
+                    </div>
+
+                    <div
+                      className="relative h-[230px] overflow-hidden sm:h-[260px]"
+                      style={{
+                        background: backgroundCss(background),
+                      }}
+                    >
+                      <div className="absolute inset-0 p-6 opacity-40">
+                        <div className="flex h-full gap-3">
+                          <div className="hidden w-20 rounded-lg bg-ink/10 sm:block" />
+                          <div className="min-w-0 flex-1">
+                            <div className="h-2.5 w-1/3 rounded-full bg-ink/20" />
+                            <div className="mt-2 h-2 w-2/3 rounded-full bg-ink/10" />
+                            <div className="mt-4 grid grid-cols-3 gap-2">
+                              <div className="h-14 rounded-lg bg-ink/10" />
+                              <div className="h-14 rounded-lg bg-ink/10" />
+                              <div className="h-14 rounded-lg bg-ink/10" />
+                            </div>
+                            <div className="mt-2 h-2 w-1/2 rounded-full bg-ink/10" />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div
+                        className={cn(
+                          "absolute inset-0 flex flex-col items-center justify-center bg-card/55 px-6 text-center backdrop-blur-[1px] transition",
+                          stageDragging && "bg-lime/25",
+                        )}
+                      >
+                        <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-ink/10 bg-card shadow-[0_10px_24px_-16px_rgba(20,21,15,0.5)]">
+                          <Camera className="h-5 w-5 text-ink/70" />
+                          <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-lime text-ink">
+                            <ImageIcon className="h-3 w-3" />
+                          </span>
+                        </span>
+                        <p className="mt-3 text-[15px] font-medium tracking-[-0.01em]">
+                          {stageDragging
+                            ? "Drop to open the studio"
+                            : "Drop your screenshot here"}
+                        </p>
+                        <p className="mt-1 max-w-[340px] text-[11px] leading-relaxed text-muted">
+                          PNG, JPEG, WebP or GIF — or capture your screen. The
+                          browser chrome and backdrop are applied after.
+                        </p>
+                        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => inputRef.current?.click()}
+                            className="depth-ink inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-[11px] font-medium text-paper transition hover:bg-ink-soft"
+                          >
+                            <ImagePlus className="h-3.5 w-3.5 text-lime" /> Upload
+                            screenshot
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void captureScreen()}
+                            disabled={capturing}
+                            className="inline-flex items-center gap-2 rounded-full border border-line bg-card px-3 py-2 text-[10px] font-medium text-muted transition hover:border-ink/30 hover:text-ink disabled:opacity-50"
+                          >
+                            <Camera className="h-3 w-3" />
+                            {capturing ? "Capturing…" : "Capture screen"}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-3 flex items-center gap-3">
+                  <span className="mono-label shrink-0 text-muted/70">Backdrop</span>
+                  <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5">
+                    {BACKGROUNDS.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setBackgroundId(item.id)}
+                        aria-label={item.name}
+                        title={item.name}
+                        className={cn(
+                          "h-6 w-9 shrink-0 rounded-md border transition",
+                          backgroundId === item.id
+                            ? "border-ink ring-1 ring-ink"
+                            : "border-line hover:border-ink/40",
+                        )}
+                        style={{
+                          background: backgroundCss(item),
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <span className="hidden shrink-0 font-mono text-[9px] uppercase tracking-[0.12em] text-muted/60 sm:inline">
+                    {background.name}
+                  </span>
+                </div>
+
+                <div className="mt-4 grid overflow-hidden rounded-xl border border-line bg-card/60 sm:grid-cols-3">
+                  {[
+                    { icon: Camera, title: "Capture", copy: "Grab your screen or paste from the clipboard." },
+                    { icon: Wand2, title: "Annotate", copy: "Arrows, highlights, text, blur and pixelate." },
+                    { icon: ImageIcon, title: "Frame & export", copy: "Browser chrome, gradients, padding and shadow." },
+                  ].map((item, index) => (
+                    <div key={item.title} className="p-3.5">
+                      <div className="flex items-center justify-between">
+                        <item.icon className="h-3.5 w-3.5 text-muted" />
+                        <span className="font-mono text-[9px] text-muted/50">
+                          0{index + 1}
+                        </span>
+                      </div>
+                      <p className="mt-3 text-[11px] font-medium">{item.title}</p>
+                      <p className="mt-0.5 text-[10px] leading-relaxed text-muted">
+                        {item.copy}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <p className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-muted/70">
+                  <span>Capture · annotate · frame · export</span>
+                  <span>Undo any step</span>
+                </p>
               </div>
-              <p className="text-center text-[10px] text-muted">
-                Or simply press ⌘V / Ctrl+V with a screenshot on your clipboard.
-              </p>
             </div>
           ) : (
             <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-ink/10 bg-card">
@@ -1004,7 +2049,9 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
                   onPointerUp={endAnnotation}
                   className={cn(
                     "max-h-full max-w-full object-contain shadow-[0_12px_32px_-18px_rgba(28,24,19,0.4)]",
-                    tool === "move" ? "cursor-default" : "cursor-crosshair",
+                    tool === "move" || isDesignTool(tool)
+                      ? "cursor-default"
+                      : "cursor-crosshair",
                   )}
                 />
               </div>
@@ -1012,34 +2059,58 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
           )
         }
         inspector={
-          <div className="flex min-h-0 flex-col gap-3 overflow-y-auto pr-0.5">
-            {empty && (
-              <StudioPanel eyebrow="Start" title="Add a screenshot">
-                <div className="grid gap-2">
+          <div className="flex min-h-0 flex-col gap-3">
+            {!isDesignTool(tool) && empty && (
+              <StudioPanel
+                eyebrow="Get started"
+                title="One canvas, every annotation"
+                description="Capture or load a screenshot, mark it up, then frame it for sharing. Nothing is uploaded."
+                className="flex-1"
+              >
+                <div className="space-y-3">
+                  <ol className="space-y-3">
+                    {[
+                      { title: "Capture or load", copy: "Grab your screen, upload a file or paste with ⌘V." },
+                      { title: "Annotate", copy: "Arrows, text, highlights, blur and pixelate stay on the canvas." },
+                      { title: "Frame & export", copy: "Add browser chrome, a gradient and padding, then download." },
+                    ].map((step, index) => (
+                      <li key={step.title} className="flex gap-3">
+                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line bg-paper/70 font-mono text-[9px] text-muted">
+                          0{index + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-medium">{step.title}</p>
+                          <p className="mt-0.5 text-[10px] leading-relaxed text-muted">
+                            {step.copy}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
                   <button
                     type="button"
                     onClick={() => void captureScreen()}
                     disabled={capturing}
-                    className="depth-ink inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-ink text-[11px] font-medium text-paper hover:bg-ink-soft disabled:opacity-50"
+                    className="depth-ink inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-ink text-[11px] font-medium text-paper hover:bg-ink-soft disabled:opacity-50"
                   >
                     <Camera className="h-3.5 w-3.5 text-lime" /> Capture screen
                   </button>
                   <button
                     type="button"
                     onClick={() => inputRef.current?.click()}
-                    className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-line bg-card text-[11px] font-medium text-muted hover:text-ink"
+                    className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-line bg-card text-[11px] font-medium text-muted hover:text-ink"
                   >
                     <ImageIcon className="h-3.5 w-3.5" /> Upload image
                   </button>
-                  <p className="mt-1 text-[10px] leading-relaxed text-muted">
-                    You can also paste a screenshot with ⌘V / Ctrl+V.
-                  </p>
                 </div>
               </StudioPanel>
             )}
-            {!empty && toolPanel}
-            {!empty && stylePanel}
-            {!empty && exportPanel}
+            {!isDesignTool(tool) && !empty && toolPanel}
+            {!isDesignTool(tool) && !empty && exportPanel}
+            {isDesignTool(tool) && tool === "frame" && framePanel}
+            {isDesignTool(tool) && tool === "backdrop" && backdropPanel}
+            {isDesignTool(tool) && tool === "shadow" && layoutPanel}
+            {isDesignTool(tool) && tool === "extras" && extrasPanel}
           </div>
         }
       />

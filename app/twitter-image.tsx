@@ -10,9 +10,9 @@ export default async function Image() {
     eyebrow: "utils.sbs",
     title: "Tools for the small jobs in between.",
     description:
-      "584 free browser-based tools across 29 categories. No uploads, no accounts, no install.",
+      "584 free browser-based tools, plus studios and players in progress. No uploads, no accounts, no install.",
     accent: "#d8f36b",
-    meta: "584 tools · 29 categories",
+    meta: "584 tools · studios + players in progress",
     variant: "landing",
   });
 }

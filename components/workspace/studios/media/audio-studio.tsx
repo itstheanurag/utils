@@ -32,6 +32,7 @@ import {
   StatusLine,
 } from "@/components/workspace/shared/ui";
 import { ActionRail, type StudioAction } from "@/components/studio/action-rail";
+import { StudioLanding } from "@/components/studio/studio-landing";
 import {
   StudioHint,
   StudioPanel,
@@ -187,6 +188,7 @@ export function AudioStudio({
   const [values, setValues] = useState<Record<string, Values>>({});
   const [extras, setExtras] = useState<File[]>([]);
   const [result, setResult] = useState<AudioOutput | null>(null);
+  const [stageDragging, setStageDragging] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [viewerWidth, setViewerWidth] = useState(900);
@@ -434,37 +436,29 @@ export function AudioStudio({
   const selectionLabel = `${selection.start.toFixed(2)}s → ${selection.end.toFixed(2)}s`;
 
   const stage = !file ? (
-    <div className="flex h-full min-h-[520px] flex-col justify-center gap-4 rounded-2xl border border-dashed border-ink/20 bg-card p-6">
-      <FileDrop
-        files={[]}
-        onFiles={(files) => files[0] && void decodeFile(files[0])}
-        accept="audio/*"
-        label="Drop an audio file to open the studio"
-        hint="MP3, WAV, OGG, M4A or FLAC · nothing is uploaded"
-      />
-      <div className="grid gap-2 sm:grid-cols-3">
-        {[
-          { icon: Scissors, title: "Edit", copy: "Trim, fade, normalize, change speed or pitch." },
-          { icon: Eraser, title: "Clean", copy: "Noise gate, hum removal, compressor and EQ." },
-          { icon: FileText, title: "Export", copy: "Clean WAV output, plus metadata and Base64." },
-        ].map((item) => (
-          <div key={item.title} className="rounded-xl border border-line bg-paper/50 p-3">
-            <item.icon className="h-3.5 w-3.5 text-muted" />
-            <p className="mt-2 text-[11px] font-medium">{item.title}</p>
-            <p className="mt-0.5 text-[10px] leading-relaxed text-muted">{item.copy}</p>
-          </div>
-        ))}
-      </div>
-      <div className="mt-1 flex justify-center">
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-[10px] text-muted hover:text-ink"
-        >
-          <Mic2 className="h-3 w-3" /> Choose audio
-        </button>
-      </div>
-    </div>
+    <StudioLanding
+      eyebrow="Audio studio"
+      title="Start with a sound"
+      description="MP3, WAV, OGG, M4A or FLAC. Trimming, cleanup and levels all run in this tab."
+      accept="an audio file"
+      features={[
+        { icon: Scissors, title: "Edit", copy: "Trim, fade, normalize, change speed or pitch." },
+        { icon: Eraser, title: "Clean", copy: "Noise gate, hum removal, compressor and EQ." },
+        { icon: FileText, title: "Export", copy: "Clean WAV output, plus metadata and Base64." },
+      ]}
+      icon={AudioLines}
+      iconBadge={Waves}
+      chooseLabel="Choose audio"
+      onChoose={() => inputRef.current?.click()}
+      onDrop={(files) => files?.[0] && void decodeFile(files[0])}
+      dragging={stageDragging}
+      onDraggingChange={setStageDragging}
+      secondary={
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1.5 text-[10px] text-muted">
+          waveform preview · WAV export
+        </span>
+      }
+    />
   ) : (
     <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-ink/10 bg-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper/60 px-3 py-2">

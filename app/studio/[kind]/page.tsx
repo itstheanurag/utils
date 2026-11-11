@@ -43,7 +43,7 @@ export async function generateMetadata({
   if (!studio) return {};
   return {
     title: studio,
-    description: `${studio} — a focused browser workspace for editing files locally.`,
+    description: `${studio} — a focused browser workspace for editing files locally. Work in progress.`,
     robots: { index: false, follow: true },
   };
 }

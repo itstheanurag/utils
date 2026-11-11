@@ -4,33 +4,29 @@ import { useEffect, useRef, useState } from "react";
 import {
   Camera,
   Circle,
-  Code2,
   Contrast,
   Crop,
   Droplets,
+  Eraser,
   Expand,
-  FileImage,
-  FileText,
   FlipHorizontal,
   Frame,
-  Globe,
   Grid2x2,
-  Grid3x3,
   Image as ImageIcon,
   ImagePlus,
   IdCard,
-  Minimize2,
+  Layers,
   Palette,
   PenTool,
   Repeat,
   RotateCcw,
   RotateCw,
-  Share2,
   Sparkles,
   Square,
   Stamp,
   Sun,
   Type,
+  Undo2,
   UserRound,
   Wand2,
   Zap,
@@ -41,6 +37,7 @@ import { imageFields, processImage } from "@/lib/image-ops";
 import { defaultValues } from "@/lib/forms";
 import { FileDrop, FieldInput, RunButton, StatusLine } from "@/components/workspace/shared/ui";
 import { ActionRail, type StudioAction } from "@/components/studio/action-rail";
+import { StudioLanding } from "@/components/studio/studio-landing";
 import {
   CropStage,
   CROP_RATIOS,
@@ -72,6 +69,7 @@ type Values = Record<string, string | number | boolean>;
 
 const ACTIONS: StudioAction[] = [
   { id: "crop", label: "Crop", group: "Edit", icon: Crop, hint: "Choose an area" },
+  { id: "straighten", label: "Straighten", group: "Edit", icon: RotateCcw, hint: "Fix a tilted horizon" },
   { id: "resize", label: "Resize", group: "Edit", icon: Expand, hint: "Width and height" },
   { id: "rotate", label: "Rotate", group: "Edit", icon: RotateCw, hint: "90, 180 or 270°" },
   { id: "flip", label: "Flip", group: "Edit", icon: FlipHorizontal, hint: "Mirror the image" },
@@ -89,23 +87,15 @@ const ACTIONS: StudioAction[] = [
   { id: "pixelate", label: "Pixelate", group: "Enhance", icon: Grid2x2, hint: "Retro pixel look" },
   { id: "vignette", label: "Vignette", group: "Enhance", icon: Circle, hint: "Darken the edges" },
   { id: "sketch", label: "Sketch", group: "Enhance", icon: PenTool, hint: "Pencil-style edges" },
+  { id: "backdrop", label: "Backdrop", group: "Add", icon: Layers, hint: "Place the image on a colour" },
+  { id: "remove-bg", label: "Remove BG", group: "Add", icon: Eraser, hint: "Key out a flat background" },
   { id: "watermark", label: "Watermark", group: "Add", icon: Stamp, hint: "Stamp text" },
   { id: "text", label: "Text", group: "Add", icon: Type, hint: "Overlay a headline" },
   { id: "watermark-image", label: "Logo", group: "Add", icon: ImagePlus, hint: "Place a logo" },
   { id: "profile", label: "Profile", group: "Add", icon: UserRound, hint: "Avatar shapes" },
   { id: "passport", label: "Passport", group: "Add", icon: IdCard, hint: "Print-ready photo" },
   { id: "polaroid", label: "Polaroid", group: "Add", icon: Camera, hint: "Instant-film frame" },
-  { id: "compress", label: "Compress", group: "Convert", icon: Zap, hint: "Smaller file" },
-  { id: "convert", label: "Convert", group: "Convert", icon: Repeat, hint: "PNG, JPEG or WebP" },
-  { id: "webp", label: "WebP", group: "Convert", icon: FileImage, hint: "Modern WebP" },
-  { id: "social-resize", label: "Social", group: "Convert", icon: Share2, hint: "Platform presets" },
-  { id: "compress-size", label: "Target size", group: "Convert", icon: Minimize2, hint: "Hit a KB target" },
-  { id: "metadata", label: "Inspect", group: "Export", icon: FileText, hint: "Read image details" },
-  { id: "to-base64", label: "Base64", group: "Export", icon: Code2, hint: "Data URI" },
-  { id: "split", label: "Split", group: "Export", icon: Grid3x3, hint: "Tile grid ZIP" },
-  { id: "favicon", label: "Favicon", group: "Export", icon: Globe, hint: "Icon kit ZIP" },
-  { id: "to-pdf", label: "PDF", group: "Export", icon: FileText, hint: "Image → PDF" },
-  { id: "ascii", label: "ASCII", group: "Export", icon: Type, hint: "Text-art export" },
+  { id: "compress", label: "Compress", group: "Export", icon: Zap, hint: "Smaller file" },
 ];
 
 const ACTION_DETAILS: Record<
@@ -117,6 +107,24 @@ const ACTION_DETAILS: Record<
     description: "Drag a box or pick a ratio, then export the selected area at full resolution.",
     run: "Crop image",
     tip: "Drag inside the selection to move it. Drag the lime handles to resize.",
+  },
+  straighten: {
+    title: "Straighten the horizon",
+    description: "Nudge the image by a fraction of a degree to level tilted shots.",
+    run: "Straighten image",
+    tip: "The canvas grows to fit the rotation, so keep angles small.",
+  },
+  backdrop: {
+    title: "Place on a backdrop",
+    description: "Add breathing room around the image with a flat colour and rounded corners.",
+    run: "Apply backdrop",
+    tip: "Backdrops are useful for product shots and social posts that need margins.",
+  },
+  "remove-bg": {
+    title: "Remove a flat background",
+    description: "Keys out the colour around the edges. Best for logos, products and screenshots.",
+    run: "Remove background",
+    tip: "Raise tolerance for busy edges, lower it if part of the subject disappears.",
   },
   resize: {
     title: "Set the output size",
@@ -310,12 +318,6 @@ const ACTION_DETAILS: Record<
     run: "Generate favicons",
     tip: "The source is centre-cropped to a square first.",
   },
-  "to-pdf": {
-    title: "Wrap the image in a PDF",
-    description: "Make a one-page PDF, or add more images as extra pages.",
-    run: "Create PDF",
-    tip: "Each added image becomes one A4 page, centred and scaled to fit.",
-  },
   ascii: {
     title: "Turn the image into ASCII",
     description: "Sample luminance into a monochrome text-art grid.",
@@ -407,6 +409,13 @@ export function ImageStudio({
   const [result, setResult] = useState<StudioOutput | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [previewLive, setPreviewLive] = useState(true);
+  const [stageDragging, setStageDragging] = useState(false);
+  const [applied, setApplied] = useState<
+    { id: string; label: string; file: File }[]
+  >([]);
+  const originalFileRef = useRef<File | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -459,7 +468,7 @@ export function ImageStudio({
     ...(values[action] ?? {}),
   };
   const details = ACTION_DETAILS[action] ?? ACTION_DETAILS.crop;
-  const supportsExtras = action === "watermark-image" || action === "to-pdf";
+  const supportsExtras = action === "watermark-image";
   const resizeW = clamp(
     Math.round(Number(activeValues.width ?? naturalW) || 0),
     1,
@@ -478,6 +487,7 @@ export function ImageStudio({
     (action === "watermark-image" ? extras.length > 0 : true);
 
   function setValue(key: string, value: string | number | boolean) {
+    setPreviewLive(true);
     setValues((current) => ({
       ...current,
       [action]: { ...(current[action] ?? {}), [key]: value },
@@ -485,6 +495,7 @@ export function ImageStudio({
   }
 
   function chooseRatio(next: number | null) {
+    setPreviewLive(true);
     const effective = next === 0 ? naturalW / naturalH : next;
     setRatio(effective);
     if (!crop || !effective || !naturalW || !naturalH) return;
@@ -492,6 +503,7 @@ export function ImageStudio({
   }
 
   function setResize(dimension: "width" | "height", raw: number) {
+    setPreviewLive(true);
     const value = clamp(Math.round(raw || 0), 1, 8192);
     if (dimension === "width") {
       setValue("width", value);
@@ -511,12 +523,14 @@ export function ImageStudio({
   }
 
   function applyScale(percent: number) {
+    setPreviewLive(true);
     if (!naturalW || !naturalH) return;
     setValue("width", Math.max(1, Math.round((naturalW * percent) / 100)));
     setValue("height", Math.max(1, Math.round((naturalH * percent) / 100)));
   }
 
   function previewFilter(): string {
+    if (!previewLive) return "none";
     const preset = String(activeValues.preset ?? "warm");
     const presets: Record<string, string> = {
       warm: "saturate(1.08) sepia(0.16) contrast(1.03)",
@@ -538,6 +552,9 @@ export function ImageStudio({
   }
 
   function previewTransform(): string | undefined {
+    if (!previewLive) return undefined;
+    if (action === "straighten")
+      return `rotate(${Number(activeValues.angle ?? 0)}deg)`;
     if (action === "rotate")
       return `rotate(${Number(activeValues.angle ?? 90)}deg)`;
     if (action === "flip") {
@@ -550,6 +567,7 @@ export function ImageStudio({
   }
 
   function previewRadius(): string | undefined {
+    if (!previewLive) return undefined;
     if (action === "rounded")
       return `${clamp(Number(activeValues.radius ?? 20), 0, 50)}%`;
     if (action === "circle") return "9999px";
@@ -557,6 +575,7 @@ export function ImageStudio({
   }
 
   function previewShadow(): string | undefined {
+    if (!previewLive) return undefined;
     if (action === "border") {
       const width = Math.max(0, Number(activeValues.borderWidth ?? 24));
       return `0 0 0 ${width}px ${String(activeValues.color ?? "#ffffff")}`;
@@ -587,7 +606,7 @@ export function ImageStudio({
       }
       const files = supportsExtras ? [file, ...extras] : [file];
       const output = await processImage(action, files, options);
-      setResult(output);
+      if (!applyOutput(output)) setResult(output);
     } catch (err) {
       setResult(null);
       setError((err as Error).message);
@@ -626,7 +645,8 @@ export function ImageStudio({
     }
     if (source.type === "application/pdf") {
       downloadBlob(source, output.filename ?? "image.pdf");
-      setResult(output);
+      setNotice("PDF exported.");
+      setError("");
       return;
     }
     const image = await loadBlobImage(source);
@@ -648,17 +668,19 @@ export function ImageStudio({
     );
     const base = (output.filename ?? file.name).replace(/\.[^.]+$/, "");
     downloadBlob(blob, `${base}.${canvasExtension(format)}`);
-    setResult(output);
+    setNotice(`Exported as ${format.toUpperCase()}.`);
     setError("");
   }
 
   function useAsSource(blob: Blob, filename: string) {
-    setFile(
-      new File([blob], filename, {
-        type: blob.type || "image/png",
-        lastModified: Date.now(),
-      }),
-    );
+    const next = new File([blob], filename, {
+      type: blob.type || "image/png",
+      lastModified: Date.now(),
+    });
+    originalFileRef.current = next;
+    setApplied([]);
+    setPreviewLive(true);
+    setFile(next);
   }
 
   function chooseFile(next: File | undefined) {
@@ -668,7 +690,64 @@ export function ImageStudio({
       return;
     }
     setError("");
+    setNotice("");
+    setPreviewLive(true);
+    originalFileRef.current = next;
+    setApplied([]);
     setFile(next);
+  }
+
+  function labelFor(id: string) {
+    return ACTIONS.find((item) => item.id === id)?.label ?? id;
+  }
+
+  function applyOutput(output: StudioOutput) {
+    const blob = output.blob;
+    if (!blob || !blob.type.startsWith("image/")) return false;
+    const next = new File([blob], output.filename ?? file?.name ?? "image.png", {
+      type: blob.type,
+      lastModified: Date.now(),
+    });
+    setApplied((current) => [
+      ...current,
+      { id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, label: labelFor(action), file: next },
+    ]);
+    setFile(next);
+    setPreviewLive(false);
+    setError("");
+    setNotice(`${labelFor(action)} applied to the image.`);
+    return true;
+  }
+
+  function revertTo(index: number) {
+    const target =
+      index >= 0 && applied[index]
+        ? applied[index].file
+        : originalFileRef.current;
+    if (!target) return;
+    setApplied((current) => current.slice(0, index + 1));
+    setFile(target);
+    setPreviewLive(false);
+    setError("");
+    setNotice(
+      index >= 0
+        ? `Reverted to ${applied[index].label}.`
+        : "Reverted to the original image.",
+    );
+  }
+
+  function undoEdit() {
+    if (!applied.length) return;
+    revertTo(applied.length - 2);
+  }
+
+  function resetEdits() {
+    if (!originalFileRef.current) return;
+    setApplied([]);
+    setFile(originalFileRef.current);
+    setPreviewLive(false);
+    setError("");
+    setNotice("Reset to the original image.");
   }
 
   const detail = file
@@ -676,36 +755,32 @@ export function ImageStudio({
     : undefined;
 
   const stage = !file ? (
-    <div
-      className={cn(
-        "rounded-2xl border border-ink/10 bg-card p-4 sm:p-5",
-        variant === "page" && "flex h-full min-h-[520px] flex-col justify-center",
-      )}
-    >
-      <FileDrop
-        files={[]}
-        onFiles={(next) => chooseFile(next[0])}
-        accept="image/*"
-        label="Drop an image to open the studio"
-        hint="PNG, JPG, WebP or GIF · nothing is uploaded"
-      />
-      <div className="mt-4 grid gap-2 sm:grid-cols-3">
-        {[
-          { icon: Crop, title: "Edit", copy: "Crop, resize, rotate or flip on the stage." },
-          { icon: Palette, title: "Enhance", copy: "Filters, blur, sharpen, sketch and more." },
-          { icon: Repeat, title: "Export", copy: "Convert, compress, favicon, PDF, Base64." },
-        ].map((item) => (
-          <div key={item.title} className="rounded-xl border border-line bg-paper/50 p-3">
-            <item.icon className="h-3.5 w-3.5 text-muted" />
-            <p className="mt-2 text-[11px] font-medium">{item.title}</p>
-            <p className="mt-0.5 text-[10px] leading-relaxed text-muted">{item.copy}</p>
-          </div>
-        ))}
-      </div>
-      <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-muted/70">
-        Load once · apply any action · export
-      </p>
-    </div>
+    <StudioLanding
+      eyebrow="Image studio"
+      title="Start with an image"
+      description="PNG, JPEG, WebP or GIF. Nothing is uploaded — every edit happens in this tab."
+      accept="an image"
+      features={[
+        { icon: Crop, title: "Edit", copy: "Crop, resize, rotate or flip on the stage." },
+        { icon: Palette, title: "Enhance", copy: "Filters, blur, sharpen, sketch and more." },
+        { icon: Repeat, title: "Export", copy: "Convert, compress, favicon, PDF, Base64." },
+      ]}
+      icon={ImageIcon}
+      iconBadge={ImagePlus}
+      chooseLabel="Choose image"
+      onChoose={() => inputRef.current?.click()}
+      onDrop={(files) => chooseFile(files?.[0])}
+      dragging={stageDragging}
+      onDraggingChange={setStageDragging}
+      secondary={
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1.5 text-[10px] text-muted">
+          or paste
+          <kbd className="rounded border border-line bg-paper px-1.5 py-0.5 font-mono text-[9px] text-ink/70">
+            ⌘V
+          </kbd>
+        </span>
+      }
+    />
   ) : (
     <div
       className={cn(
@@ -884,20 +959,11 @@ export function ImageStudio({
         files={extras}
         onFiles={setExtras}
         accept="image/*"
-        multiple={action === "to-pdf"}
         compact
-        label={
-          action === "watermark-image"
-            ? "Drop the logo image"
-            : "Add more images as extra PDF pages"
-        }
-        hint={
-          action === "watermark-image"
-            ? "transparent PNG works best"
-            : "optional · page 1 is the main image"
-        }
+        label="Drop the logo image"
+        hint="transparent PNG works best"
       />
-      {action === "watermark-image" && extras.length === 0 && (
+      {extras.length === 0 && (
         <p className="mt-2 text-[10px] leading-relaxed text-muted">
           Add a second image for the logo before exporting.
         </p>
@@ -907,19 +973,88 @@ export function ImageStudio({
 
   const inspector = (
     <StudioPanel
-      eyebrow={ACTIONS.find((item) => item.id === action)?.group ?? "Edit"}
-      title={details.title}
-      description={details.description}
+      eyebrow={!file ? "Get started" : ACTIONS.find((item) => item.id === action)?.group ?? "Edit"}
+      title={!file ? "One canvas, every tool" : details.title}
+      description={
+        !file
+          ? "Load an image once, then apply any action to it. Effects stay on the canvas and can be undone at any time."
+          : details.description
+      }
     >
       {!file ? (
-        <div className="flex min-h-[140px] flex-col items-center justify-center rounded-xl border border-dashed border-ink/15 bg-paper/40 p-4 text-center">
-          <ImageIcon className="h-5 w-5 text-muted/60" />
-          <p className="mt-2 text-[11px] text-muted">
-            Load an image to unlock this action.
-          </p>
+        <div className="space-y-3">
+          <ol className="space-y-3">
+            {[
+              { title: "Load once", copy: "Drop, browse or paste an image onto the canvas." },
+              { title: "Edit in place", copy: "Every tool works on the same image. Applied effects stick until you revert them." },
+              { title: "Export when ready", copy: "Pick a format, size and quality from the header." },
+            ].map((step, index) => (
+              <li key={step.title} className="flex gap-3">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line bg-paper/70 font-mono text-[9px] text-muted">
+                  0{index + 1}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-medium">{step.title}</p>
+                  <p className="mt-0.5 text-[10px] leading-relaxed text-muted">
+                    {step.copy}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line bg-card py-2 text-[11px] font-medium text-muted transition hover:border-ink/30 hover:text-ink"
+          >
+            <ImagePlus className="h-3.5 w-3.5" /> Choose image
+          </button>
         </div>
       ) : (
         <>
+          {applied.length > 0 && (
+            <div className="mb-3 rounded-xl border border-line bg-paper/50 p-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[10px] font-medium text-ink/70">
+                  Applied edits · {applied.length}
+                </p>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={undoEdit}
+                    className="inline-flex items-center gap-1 rounded-md border border-line bg-card px-1.5 py-1 text-[9px] font-medium text-muted transition hover:border-ink/30 hover:text-ink"
+                  >
+                    <Undo2 className="h-2.5 w-2.5" /> Undo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={resetEdits}
+                    className="inline-flex items-center gap-1 rounded-md border border-line bg-card px-1.5 py-1 text-[9px] font-medium text-muted transition hover:border-ink/30 hover:text-ink"
+                  >
+                    <RotateCcw className="h-2.5 w-2.5" /> Reset
+                  </button>
+                </div>
+              </div>
+              <div className="mt-2 flex flex-wrap gap-1">
+                {applied.map((edit, index) => (
+                  <button
+                    key={edit.id}
+                    type="button"
+                    onClick={() => revertTo(index)}
+                    title={`Revert to after ${edit.label}`}
+                    className={cn(
+                      "rounded-full border px-2 py-0.5 text-[9px] font-medium transition",
+                      index === applied.length - 1
+                        ? "border-ink/25 bg-card text-ink"
+                        : "border-line bg-card/70 text-muted hover:border-ink/30 hover:text-ink",
+                    )}
+                  >
+                    {edit.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {cropSummary}
           {resizeControls}
           {metadataInfo}
@@ -948,7 +1083,9 @@ export function ImageStudio({
             <StatusLine
               loading={loading}
               error={error}
-              success={result ? "Finished locally in this tab." : undefined}
+              success={
+                notice || (result ? "Finished locally in this tab." : undefined)
+              }
             />
           </div>
           <p className="mt-2 text-[10px] leading-relaxed text-muted">
@@ -992,6 +1129,10 @@ export function ImageStudio({
         onClear={() => {
           setFile(null);
           setResult(null);
+          setApplied([]);
+          setNotice("");
+          setPreviewLive(true);
+          originalFileRef.current = null;
         }}
         rail={
           <ActionRail
@@ -1000,16 +1141,20 @@ export function ImageStudio({
             onSelect={(id) => {
               setAction(id);
               setError("");
+              setNotice("");
+              setPreviewLive(true);
             }}
           />
         }
         stage={stage}
         inspector={inspector}
         output={
-          <StudioOutputCard
-            output={result}
-            onUseAsSource={(blob, filename) => useAsSource(blob, filename)}
-          />
+          result ? (
+            <StudioOutputCard
+              output={result}
+              onUseAsSource={(blob, filename) => useAsSource(blob, filename)}
+            />
+          ) : undefined
         }
       />
     </>

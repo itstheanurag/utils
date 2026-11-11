@@ -17,6 +17,9 @@ export type StudioAssetInfo = {
  */
 export const RANGE_OPS = new Set([
   "trim",
+  "cut",
+  "caption",
+  "zoom",
   "crop",
   "compress",
   "resize",

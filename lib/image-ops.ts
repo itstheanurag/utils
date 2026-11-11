@@ -304,6 +304,61 @@ export const imageFields: Record<string, Field[]> = {
       suffix: "%",
     },
   ],
+  backdrop: [
+    { key: "color", label: "Background colour", type: "color", defaultValue: "#f4cf6a" },
+    {
+      key: "padding",
+      label: "Padding",
+      type: "range",
+      defaultValue: 48,
+      min: 0,
+      max: 300,
+      step: 4,
+      suffix: "px",
+    },
+    {
+      key: "radius",
+      label: "Image radius",
+      type: "range",
+      defaultValue: 12,
+      min: 0,
+      max: 120,
+      step: 2,
+      suffix: "px",
+    },
+  ],
+  "remove-bg": [
+    {
+      key: "tolerance",
+      label: "Colour tolerance",
+      type: "range",
+      defaultValue: 26,
+      min: 4,
+      max: 120,
+      step: 2,
+    },
+    {
+      key: "softness",
+      label: "Edge softness",
+      type: "range",
+      defaultValue: 12,
+      min: 0,
+      max: 60,
+      step: 2,
+    },
+  ],
+  straighten: [
+    {
+      key: "angle",
+      label: "Angle",
+      type: "range",
+      defaultValue: 0,
+      min: -45,
+      max: 45,
+      step: 0.5,
+      suffix: "°",
+    },
+  ],
   "social-resize": [
     {
       key: "preset",
@@ -1134,6 +1189,125 @@ export async function processImage(
       filename: `${name}.${format.ext}`,
       previewUrl: URL.createObjectURL(blob),
       meta: `${formatBytes(file.size)} → ${formatBytes(blob.size)}`,
+    };
+  }
+
+  if (op === "backdrop") {
+    const pad = Math.round(clamp(toNumber(options.padding, 48), 0, 600));
+    const radius = Math.round(clamp(toNumber(options.radius, 12), 0, 240));
+    const c = canvas(image.naturalWidth + pad * 2, image.naturalHeight + pad * 2);
+    const context = ctxOf(c);
+    context.fillStyle = String(options.color ?? "#f4cf6a");
+    context.fillRect(0, 0, c.width, c.height);
+    if (radius > 0) {
+      roundedRect(context, pad, pad, image.naturalWidth, image.naturalHeight, radius);
+      context.clip();
+    }
+    context.drawImage(image, pad, pad);
+    const blob = await canvasToBlob(c, "image/png");
+    return {
+      blob,
+      filename: `${name}-backdrop.png`,
+      previewUrl: URL.createObjectURL(blob),
+      meta: `${c.width}×${c.height}px`,
+    };
+  }
+
+  if (op === "remove-bg") {
+    const c = canvas(image.naturalWidth, image.naturalHeight);
+    const context = ctxOf(c);
+    context.drawImage(image, 0, 0);
+    const frame = context.getImageData(0, 0, c.width, c.height);
+    const data = frame.data;
+    const sample = (sx: number, sy: number) => {
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      let count = 0;
+      const size = Math.max(2, Math.round(Math.min(c.width, c.height) * 0.01));
+      for (let y = sy; y < Math.min(c.height, sy + size); y++) {
+        for (let x = sx; x < Math.min(c.width, sx + size); x++) {
+          const index = (y * c.width + x) * 4;
+          r += data[index];
+          g += data[index + 1];
+          b += data[index + 2];
+          count += 1;
+        }
+      }
+      return count
+        ? [r / count, g / count, b / count]
+        : [255, 255, 255];
+    };
+    const corners = [
+      sample(0, 0),
+      sample(Math.max(0, c.width - 8), 0),
+      sample(0, Math.max(0, c.height - 8)),
+      sample(Math.max(0, c.width - 8), Math.max(0, c.height - 8)),
+    ];
+    const bg = corners.reduce(
+      (acc, item) => [acc[0] + item[0] / 4, acc[1] + item[1] / 4, acc[2] + item[2] / 4],
+      [0, 0, 0],
+    );
+    const tolerance = clamp(toNumber(options.tolerance, 26), 2, 200);
+    const softness = clamp(toNumber(options.softness, 12), 0, 120);
+    for (let index = 0; index < data.length; index += 4) {
+      const distance = Math.hypot(
+        data[index] - bg[0],
+        data[index + 1] - bg[1],
+        data[index + 2] - bg[2],
+      );
+      if (distance <= tolerance) {
+        data[index + 3] = 0;
+      } else if (softness > 0 && distance <= tolerance + softness) {
+        data[index + 3] = Math.round(
+          ((distance - tolerance) / softness) * data[index + 3],
+        );
+      }
+    }
+    context.putImageData(frame, 0, 0);
+    const blob = await canvasToBlob(c, "image/png");
+    return {
+      blob,
+      filename: `${name}-no-bg.png`,
+      previewUrl: URL.createObjectURL(blob),
+      meta: "Transparent PNG",
+    };
+  }
+
+  if (op === "straighten") {
+    const angle = clamp(toNumber(options.angle, 0), -45, 45);
+    if (Math.abs(angle) < 0.1) {
+      const blob = await canvasToBlob(
+        (() => {
+          const c = canvas(image.naturalWidth, image.naturalHeight);
+          ctxOf(c).drawImage(image, 0, 0);
+          return c;
+        })(),
+        "image/png",
+      );
+      return {
+        blob,
+        filename: `${name}-straight.png`,
+        previewUrl: URL.createObjectURL(blob),
+      };
+    }
+    const radians = (angle * Math.PI) / 180;
+    const cos = Math.abs(Math.cos(radians));
+    const sin = Math.abs(Math.sin(radians));
+    const c = canvas(
+      Math.round(image.naturalWidth * cos + image.naturalHeight * sin),
+      Math.round(image.naturalWidth * sin + image.naturalHeight * cos),
+    );
+    const context = ctxOf(c);
+    context.translate(c.width / 2, c.height / 2);
+    context.rotate(radians);
+    context.drawImage(image, -image.naturalWidth / 2, -image.naturalHeight / 2);
+    const blob = await canvasToBlob(c, "image/png");
+    return {
+      blob,
+      filename: `${name}-straight.png`,
+      previewUrl: URL.createObjectURL(blob),
+      meta: `${angle.toFixed(1)}°`,
     };
   }
 

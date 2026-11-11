@@ -43,6 +43,7 @@ import {
   StatusLine,
 } from "@/components/workspace/shared/ui";
 import { ActionRail, type StudioAction } from "@/components/studio/action-rail";
+import { StudioLanding } from "@/components/studio/studio-landing";
 import {
   StudioHint,
   StudioPanel,
@@ -273,6 +274,7 @@ export function PdfStudio({
   const [thumbnails, setThumbnails] = useState<Thumb[]>([]);
   const [pagesLoading, setPagesLoading] = useState(false);
   const [truncated, setTruncated] = useState(false);
+  const [stageDragging, setStageDragging] = useState(false);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [order, setOrder] = useState<number[]>([]);
   const [values, setValues] = useState<Record<string, Values>>({});
@@ -584,30 +586,25 @@ export function PdfStudio({
   );
 
   const viewer = !activeDoc ? (
-    <div className="flex h-full min-h-[520px] flex-col justify-center gap-4 rounded-2xl border border-dashed border-ink/20 bg-card p-6">
-      <FileDrop
-        files={[]}
-        onFiles={(files) => addDocs(files)}
-        accept="application/pdf"
-        multiple
-        label="Drop PDFs to open the studio"
-        hint="One or more PDFs · nothing is uploaded"
-      />
-      <div className="grid gap-2 sm:grid-cols-3">
-        {[
-          { icon: ArrowUpDown, title: "Organize", copy: "Reorder, rotate, extract, delete, split or merge." },
-          { icon: Stamp, title: "Enhance", copy: "Add text, watermark, page numbers, forms or signatures." },
-          { icon: Images, title: "Convert", copy: "Images, text, compressed PDFs and Base64." },
-        ].map((item) => (
-          <div key={item.title} className="rounded-xl border border-line bg-paper/50 p-3">
-            <item.icon className="h-3.5 w-3.5 text-muted" />
-            <p className="mt-2 text-[11px] font-medium">{item.title}</p>
-            <p className="mt-0.5 text-[10px] leading-relaxed text-muted">{item.copy}</p>
-          </div>
-        ))}
-      </div>
-      <div className="flex items-center justify-center gap-2">{documentPicker}</div>
-    </div>
+    <StudioLanding
+      eyebrow="PDF studio"
+      title="Start with a document"
+      description="One or more PDFs. Reorder, annotate, merge, split and convert — nothing leaves this tab."
+      accept="PDFs"
+      features={[
+        { icon: ArrowUpDown, title: "Organize", copy: "Reorder, rotate, extract, delete, split or merge." },
+        { icon: Stamp, title: "Enhance", copy: "Add text, watermark, page numbers, forms or signatures." },
+        { icon: Images, title: "Convert", copy: "Images, text, compressed PDFs and Base64." },
+      ]}
+      icon={FileText}
+      iconBadge={Plus}
+      chooseLabel="Add PDFs"
+      onChoose={() => docsInputRef.current?.click()}
+      onDrop={(files) => addDocs(files)}
+      dragging={stageDragging}
+      onDraggingChange={setStageDragging}
+      secondary={documentPicker}
+    />
   ) : (
     <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-ink/10 bg-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper/60 px-3 py-2">

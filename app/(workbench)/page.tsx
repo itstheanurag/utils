@@ -58,7 +58,7 @@ export default function HomePage() {
 
           <p className="mx-auto mt-4 max-w-lg text-[13.5px] leading-relaxed text-muted sm:text-[14px]">
             Local-first utilities that open instantly. No sign-in, no uploads
-            and no install.
+            and no install. Studios and players are a work in progress.
           </p>
         </div>
       </section>

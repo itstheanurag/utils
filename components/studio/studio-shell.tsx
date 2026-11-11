@@ -116,13 +116,13 @@ export function StudioShell({
 
       <div
         className={cn(
-          "studio-canvas grid gap-2 p-2 sm:p-3",
+          "studio-canvas grid",
           isPage && "min-h-0 flex-1 overflow-hidden",
           "@5xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.42fr)] @7xl:grid-cols-[184px_minmax(0,1fr)_minmax(300px,0.4fr)]",
         )}
       >        <div
           className={cn(
-            "order-1 min-w-0 @5xl:col-span-2 @5xl:row-start-1 @7xl:col-span-1 @7xl:col-start-1 @7xl:row-start-1",
+            "order-1 min-w-0 -mt-px @5xl:col-span-2 @5xl:row-start-1 @7xl:col-span-1 @7xl:col-start-1 @7xl:row-start-1",
             isPage && "min-h-0 overflow-hidden",
           )}
         >
@@ -130,7 +130,7 @@ export function StudioShell({
         </div>
         <div
           className={cn(
-            "order-2 min-w-0 space-y-3 @5xl:col-start-1 @5xl:row-start-2 @7xl:col-start-2 @7xl:row-start-1",
+            "order-2 min-w-0 space-y-3 -mt-px @5xl:col-start-1 @5xl:row-start-2 @7xl:col-start-2 @7xl:row-start-1 @7xl:-ml-px",
             isPage && "flex min-h-0 flex-col overflow-hidden",
           )}
         >
@@ -138,15 +138,16 @@ export function StudioShell({
         </div>
         <div
           className={cn(
-            "order-3 min-w-0 space-y-3 @5xl:col-start-2 @5xl:row-start-2 @7xl:col-start-3 @7xl:row-start-1",
+            "order-3 min-w-0 space-y-3 -mt-px @5xl:col-start-2 @5xl:row-start-2 @5xl:-ml-px @7xl:col-start-3 @7xl:row-start-1",
             output ? "@7xl:row-span-2" : "@7xl:row-span-1",
-            isPage && "flex min-h-0 flex-col overflow-hidden [&>*]:min-h-0 [&>*]:flex-1",
+            isPage &&
+              "flex min-h-0 flex-col overflow-y-auto [&>section]:min-h-full [&>div]:min-h-full [&>div>section]:min-h-full",
           )}
         >
           {inspector}
         </div>
         {output && (
-          <div className="order-4 min-w-0 @5xl:col-start-1 @5xl:row-start-3 @7xl:col-start-2 @7xl:row-start-2">
+          <div className="order-4 min-w-0 -mt-px @5xl:col-start-1 @5xl:row-start-3 @5xl:-ml-px @7xl:col-start-2 @7xl:row-start-2">
             {output}
           </div>
         )}
