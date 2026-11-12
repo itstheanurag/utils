@@ -11,6 +11,7 @@ import {
 } from "@/lib/registry";
 import { categoryTheme } from "@/lib/category-theme";
 import { toolCardBackground } from "@/lib/tool-tint";
+import { canonicalToolSlug } from "@/lib/seo-canonical";
 import { studioKindForCategory } from "@/lib/studio-router";
 import { STUDIOS_ENABLED } from "@/lib/studio-access";
 
@@ -122,7 +123,7 @@ export default async function CategoryPage({
             position: index + 1,
             name: tool.name,
             description: tool.description,
-            url: `${BASE}/tools/${tool.slug}`,
+            url: `${BASE}/tools/${canonicalToolSlug(tool.slug)}`,
           })),
         },
         breadcrumb: { "@id": `${BASE}/category/${slug}#breadcrumb` },
@@ -252,7 +253,7 @@ export default async function CategoryPage({
           {items.map((tool, index) => (
             <li key={tool.slug} className="min-w-0">
               <Link
-                href={`/tools/${tool.slug}`}
+                href={`/tools/${canonicalToolSlug(tool.slug)}`}
                 className="group flex h-full w-full flex-col bg-white p-4 text-left transition-colors hover:bg-paper-2/50"
                 style={{
                   backgroundImage: toolCardBackground(theme, index),

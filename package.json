@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "count": "bun scripts/count-tools.mjs"
+    "count": "bun scripts/count-tools.mjs",
+    "seo:check": "bun scripts/seo-check.ts"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.0",

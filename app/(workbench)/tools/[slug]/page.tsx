@@ -18,6 +18,7 @@ import {
   toolBySlug,
   tools,
 } from "@/lib/registry";
+import { canonicalToolSlug } from "@/lib/seo-canonical";
 import { categoryTheme } from "@/lib/category-theme";
 import { toolCardBackground } from "@/lib/tool-tint";
 import { studioKindForCategory } from "@/lib/studio-router";
@@ -80,6 +81,7 @@ export async function generateMetadata({
   const categoryName = category?.name ?? "Browser";
   const title = `${tool.name} — free online ${categoryName.toLowerCase()} tool`;
   const description = `${tool.description} Free, no sign-up, and processed in your browser.`;
+  const canonicalSlug = canonicalToolSlug(tool.slug);
   return {
     title,
     description,
@@ -94,12 +96,12 @@ export async function generateMetadata({
     ],
     authors: [{ name: "utils.sbs" }],
     category: categoryName,
-    alternates: { canonical: `/tools/${slug}` },
+    alternates: { canonical: `/tools/${canonicalSlug}` },
     openGraph: {
       type: "website",
       title,
       description,
-      url: `${BASE}/tools/${slug}`,
+      url: `${BASE}/tools/${canonicalSlug}`,
     },
     twitter: { card: "summary_large_image", title, description },
     robots: {

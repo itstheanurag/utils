@@ -11,6 +11,7 @@ import {
 } from "@/lib/registry";
 import { categoryTheme } from "@/lib/category-theme";
 import { toolCardBackground } from "@/lib/tool-tint";
+import { canonicalToolSlug } from "@/lib/seo-canonical";
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
 
@@ -41,7 +42,7 @@ const jsonLd = {
       position: index + 1,
       name: tool.name,
       description: tool.description,
-      url: `${BASE}/tools/${tool.slug}`,
+      url: `${BASE}/tools/${canonicalToolSlug(tool.slug)}`,
     })),
   },
 };
@@ -158,7 +159,7 @@ export default function AllToolsPage() {
               {items.map((tool, index) => (
                 <li key={tool.slug} className="min-w-0">
                   <Link
-                    href={`/tools/${tool.slug}`}
+                    href={`/tools/${canonicalToolSlug(tool.slug)}`}
                     className="group flex h-full w-full flex-col bg-white p-4 transition-colors hover:bg-paper-2/50"
                     style={{
                       backgroundImage: toolCardBackground(theme, index),

@@ -2,6 +2,7 @@ import type { Field } from "./forms";
 import { fieldsForForm } from "./forms";
 import type { Tool, ToolUI } from "./registry";
 import { categoryBySlug, toolsInCategory } from "./registry";
+import { isDuplicateToolSlug } from "./seo-canonical";
 import { imageFields } from "./image-ops";
 import { pdfFields } from "./pdf-ops";
 import { videoFields } from "./video-ops";
@@ -395,6 +396,8 @@ export function buildToolContent(tool: Tool): ToolContent {
 
 export function relatedToolLinks(tool: Tool, limit = 6) {
   return toolsInCategory(tool.category)
-    .filter((item) => item.slug !== tool.slug)
+    .filter(
+      (item) => item.slug !== tool.slug && !isDuplicateToolSlug(item.slug),
+    )
     .slice(0, limit);
 }

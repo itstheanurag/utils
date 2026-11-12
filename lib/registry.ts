@@ -1,3 +1,5 @@
+import { canonicalToolSlug } from "./seo-canonical";
+
 export type ToolUI =
   | "text"
   | "image"
@@ -4701,6 +4703,14 @@ export function searchTools(query: string, limit = 60): Tool[] {
     })
     .filter((item) => item.score > 0)
     .sort((a, b) => b.score - a.score)
+    .filter(
+      (item, index, arr) =>
+        arr.findIndex(
+          (other) =>
+            canonicalToolSlug(other.tool.slug) ===
+            canonicalToolSlug(item.tool.slug),
+        ) === index,
+    )
     .slice(0, limit)
     .map((item) => item.tool);
 }
