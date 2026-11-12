@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, Download, QrCode, ScanLine, Square } from "lucide-react";
 import type { Tool } from "@/lib/registry";
-import { dataUrlToBlob, makeQr, qrFields, type QrOutput } from "@/lib/qr-ops";
-import { defaultValues } from "@/lib/forms";
+import { dataUrlToBlob, makeQr, qrFields, type QrOutput } from "@/lib/ops/qr-ops";
+import { defaultValues } from "@/lib/ops/forms";
 import { FieldInput, OutputPanel, RunButton, StatusLine } from "../../shared/ui";
 import { downloadBlob } from "@/lib/utils";
 

@@ -20,7 +20,7 @@ import { CaptureStudio } from "@/components/workspace/studios/media/capture-stud
 import { PdfStudio } from "@/components/workspace/studios/documents/pdf-studio";
 import { ScreenshotStudio } from "@/components/workspace/studios/media/screenshot-studio";
 import { VideoStudio } from "@/components/workspace/studios/media/video-studio";
-import { studioToolFor, type StudioKind } from "@/lib/studio-router";
+import { studioToolFor, type StudioKind } from "@/lib/site/studio-router";
 
 export function StudioWorkspace({
   kind,

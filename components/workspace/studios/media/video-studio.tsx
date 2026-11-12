@@ -29,8 +29,8 @@ import {
   processVideo,
   seekVideo,
   videoFields,
-} from "@/lib/video-ops";
-import { defaultValues } from "@/lib/forms";
+} from "@/lib/ops/video-ops";
+import { defaultValues } from "@/lib/ops/forms";
 import { FieldInput, RunButton, StatusLine } from "@/components/workspace/shared/ui";
 import { ActionRail, type StudioAction } from "@/components/studio/action-rail";
 import { StudioLanding } from "@/components/studio/studio-landing";
@@ -41,8 +41,8 @@ import {
 } from "@/components/studio/studio-shell";
 import { StudioOutputCard } from "@/components/studio/studio-output";
 import { formatTime, VideoTimeline } from "@/components/studio/video-timeline";
-import type { StudioExportSelection } from "@/lib/export-options";
-import { RANGE_OPS, type StudioOutput } from "@/lib/studio";
+import type { StudioExportSelection } from "@/lib/ops/export-options";
+import { RANGE_OPS, type StudioOutput } from "@/lib/ops/studio";
 import { clamp, cn, downloadBlob, formatBytes } from "@/lib/utils";
 
 type VideoMeta = { duration: number; width: number; height: number };

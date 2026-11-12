@@ -4,12 +4,32 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   async redirects() {
+    const reversedComparisons = [
+      ["jpg-vs-png", "png-vs-jpg"],
+      ["png-vs-webp", "webp-vs-png"],
+      ["jpg-vs-webp", "webp-vs-jpg"],
+      ["webp-vs-avif", "avif-vs-webp"],
+      ["yaml-vs-json", "json-vs-yaml"],
+      ["xml-vs-json", "json-vs-xml"],
+      ["yaml-vs-xml", "xml-vs-yaml"],
+      ["jpg-vs-pdf", "pdf-vs-jpg"],
+      ["docx-vs-pdf", "pdf-vs-docx"],
+      ["mp4-vs-mov", "mov-vs-mp4"],
+      ["rgb-vs-hex", "hex-vs-rgb"],
+      ["cmyk-vs-rgb", "rgb-vs-cmyk"],
+    ];
+
     return [
       {
         source: "/categories",
         destination: "/tools",
         permanent: true,
       },
+      ...reversedComparisons.map(([source, destination]) => ({
+        source: `/compare/${source}`,
+        destination: `/compare/${destination}`,
+        permanent: true,
+      })),
     ];
   },
 };

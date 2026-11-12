@@ -1,0 +1,75 @@
+import type { Row } from "../types";
+
+export const qr: Row[] = [
+    [
+      "qr-code-generator",
+      "QR Code Generator",
+      "Create a high-resolution QR code for any text or URL.",
+      "qr",
+      "qr",
+      { badge: "popular" },
+    ],
+    [
+      "wifi-qr-code",
+      "Wi-Fi QR Code",
+      "Share a Wi-Fi network without typing the password.",
+      "qr",
+      "wifi",
+    ],
+    [
+      "vcard-qr-code",
+      "vCard QR Code",
+      "Create a scannable contact card QR code.",
+      "qr",
+      "vcard",
+    ],
+    [
+      "email-qr-code",
+      "Email QR Code",
+      "Generate a QR code that opens a pre-filled email.",
+      "qr",
+      "email",
+    ],
+    [
+      "sms-qr-code",
+      "SMS QR Code",
+      "Create an SMS link QR with a message draft.",
+      "qr",
+      "sms",
+    ],
+    [
+      "phone-qr-code",
+      "Phone QR Code",
+      "Make a QR code that dials a phone number.",
+      "qr",
+      "phone",
+    ],
+    [
+      "url-qr-code",
+      "URL QR Code",
+      "Turn any website URL into a scannable QR code.",
+      "qr",
+      "url",
+    ],
+    [
+      "barcode-generator",
+      "Barcode Generator",
+      "Generate Code 128, EAN and UPC barcodes.",
+      "qr",
+      "barcode",
+    ],
+    [
+      "qr-scanner",
+      "QR Scanner",
+      "Scan QR codes with your camera, entirely locally.",
+      "qr",
+      "scanner",
+    ],
+    [
+      "whatsapp-qr-code",
+      "WhatsApp QR Code",
+      "Open a WhatsApp chat from a QR scan.",
+      "qr",
+      "whatsapp",
+    ],
+  ];

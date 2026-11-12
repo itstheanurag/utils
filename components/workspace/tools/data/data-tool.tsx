@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { FileSpreadsheet, Table2 } from "lucide-react";
 import type { Tool } from "@/lib/registry";
-import { dataFields, dataRowsForPreview, processData } from "@/lib/data-ops";
-import { defaultValues } from "@/lib/forms";
+import { dataFields, dataRowsForPreview, processData } from "@/lib/ops/data-ops";
+import { defaultValues } from "@/lib/ops/forms";
 import { FileDrop, FieldInput, OutputPanel, RunButton, StatusLine } from "../../shared/ui";
 import { readFileAsText } from "@/lib/utils";
 

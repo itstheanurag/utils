@@ -23,8 +23,8 @@ import {
   Zap,
 } from "lucide-react";
 import type { Tool } from "@/lib/registry";
-import { audioFields, processAudio, type AudioOutput } from "@/lib/audio-ops";
-import { defaultValues } from "@/lib/forms";
+import { audioFields, processAudio, type AudioOutput } from "@/lib/ops/audio-ops";
+import { defaultValues } from "@/lib/ops/forms";
 import {
   FileDrop,
   FieldInput,
@@ -39,7 +39,7 @@ import {
   StudioShell,
 } from "@/components/studio/studio-shell";
 import { StudioOutputCard } from "@/components/studio/studio-output";
-import type { StudioExportSelection } from "@/lib/export-options";
+import type { StudioExportSelection } from "@/lib/ops/export-options";
 import { cn, downloadBlob, formatBytes } from "@/lib/utils";
 
 type Values = Record<string, string | number | boolean>;

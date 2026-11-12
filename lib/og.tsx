@@ -1,8 +1,8 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { categories } from "@/lib/registry";
-import { categoryTheme } from "@/lib/category-theme";
+import { categories, TOOL_COUNT } from "@/lib/registry";
+import { categoryTheme } from "@/lib/site/category-theme";
 import { CategoryIcon } from "@/components/icon";
 
 export const ogSize = { width: 1200, height: 630 };
@@ -99,7 +99,9 @@ function Honeycomb({ activeCategory }: { activeCategory?: string }) {
                       "inset 0 2px 0 rgba(255,255,255,0.2), inset 0 -3px 7px rgba(0,0,0,0.35), 0 10px 20px -14px rgba(28,24,19,0.5)",
                   }}
                 >
-                  <span style={{ fontSize: 23, lineHeight: 1 }}>584</span>
+                  <span style={{ fontSize: 23, lineHeight: 1 }}>
+                    {TOOL_COUNT}
+                  </span>
                   <span
                     style={{
                       marginTop: 2,

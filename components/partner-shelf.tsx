@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { ArrowUpRight, Sparkles } from "lucide-react";
-import type { Partner } from "@/lib/partners";
+import type { Partner } from "@/lib/site/partners";
 import { cn } from "@/lib/utils";
 
 function PartnerCard({ partner }: { partner: Partner }) {

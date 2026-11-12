@@ -7,7 +7,7 @@ import { ArrowUpRight, ChevronRight, Search, Sparkles, X } from "lucide-react";
 import { CategoryIcon } from "./icon";
 import { cn } from "@/lib/utils";
 import type { ToolCategory, Tool } from "@/lib/registry";
-import type { CategoryTheme } from "@/lib/category-theme";
+import type { CategoryTheme } from "@/lib/site/category-theme";
 
 const tileGradient = (tile: string) =>
   `linear-gradient(145deg, color-mix(in srgb, white 18%, ${tile}) 0%, ${tile} 55%, color-mix(in srgb, black 8%, ${tile}) 100%)`;

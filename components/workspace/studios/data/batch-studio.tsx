@@ -14,9 +14,9 @@ import {
   X,
 } from "lucide-react";
 import { StudioPanel, StudioShell } from "@/components/studio/studio-shell";
-import { processImage } from "@/lib/image-ops";
+import { processImage } from "@/lib/ops/image-ops";
 import { downloadBlob, formatBytes } from "@/lib/utils";
-import type { StudioExportSelection } from "@/lib/export-options";
+import type { StudioExportSelection } from "@/lib/ops/export-options";
 
 type BatchFile = {
   id: string;

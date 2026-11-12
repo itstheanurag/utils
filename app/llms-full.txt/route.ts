@@ -4,6 +4,11 @@ import {
   categories,
   toolsInCategory,
 } from "@/lib/registry";
+import {
+  alternativePages,
+  bestPages,
+  formatComparisons,
+} from "@/lib/seo/seo-pages";
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
 
@@ -23,6 +28,26 @@ export function GET() {
     })
     .join("\n\n---\n\n");
 
+  const guides = [
+    ...formatComparisons.map(
+      (page) =>
+        `### ${page.a.name} vs ${page.b.name}\n\n${page.verdict}\n\nURL: ${BASE}/compare/${page.slug}`,
+    ),
+    ...alternativePages.map(
+      (page) =>
+        `### Free alternatives to ${page.competitor.name}\n\n${page.intro}\n\nURL: ${BASE}/alternatives/${page.slug}`,
+    ),
+    ...bestPages.map(
+      (page) =>
+        `### ${page.title}\n\n${page.intro}\n\nURL: ${BASE}/best/${page.slug}`,
+    ),
+  ].join("\n\n");
+
+  const guidesSection =
+    guides.length > 0
+      ? `## Guides\n\nFormat comparisons, alternatives and tested roundups.\n\n${guides}`
+      : "";
+
   const body = `# utils.sbs — full catalogue
 
 > ${TOOL_COUNT} free browser-based tools across ${CATEGORY_COUNT} categories. No account, no install, and local processing wherever the browser supports it.
@@ -30,6 +55,8 @@ export function GET() {
 This file is the complete, plain-text catalogue for AI assistants and agents. Each tool has a dedicated page with a working workspace, an explanation of how it works, inputs, calculation details where relevant, and FAQs.
 
 ${shelves}
+
+${guidesSection}
 
 ## Site information
 

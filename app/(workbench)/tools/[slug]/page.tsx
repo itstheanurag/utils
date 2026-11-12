@@ -13,19 +13,14 @@ import {
 import { CategoryIcon } from "@/components/icon";
 import { GridFillers } from "@/components/grid-fillers";
 import { SingleToolWorkspace } from "@/components/tool-workspace";
-import {
-  categoryBySlug,
-  toolBySlug,
-  tools,
-} from "@/lib/registry";
-import { categoryTheme } from "@/lib/category-theme";
-import { toolCardBackground } from "@/lib/tool-tint";
-import { studioKindForCategory } from "@/lib/studio-router";
-import { STUDIOS_ENABLED } from "@/lib/studio-access";
-import {
-  buildToolContent,
-  relatedToolLinks,
-} from "@/lib/tool-content";
+import { categoryBySlug, toolBySlug, tools } from "@/lib/registry";
+import { canonicalToolSlug } from "@/lib/seo/seo-canonical";
+import { alternativesForTool, comparisonsForTool } from "@/lib/seo/seo-pages";
+import { categoryTheme } from "@/lib/site/category-theme";
+import { toolCardBackground } from "@/lib/site/tool-tint";
+import { studioKindForCategory } from "@/lib/site/studio-router";
+import { STUDIOS_ENABLED } from "@/lib/site/studio-access";
+import { buildToolContent, relatedToolLinks } from "@/lib/content/tool-content";
 
 type Params = { slug: string };
 
@@ -80,6 +75,7 @@ export async function generateMetadata({
   const categoryName = category?.name ?? "Browser";
   const title = `${tool.name} — free online ${categoryName.toLowerCase()} tool`;
   const description = `${tool.description} Free, no sign-up, and processed in your browser.`;
+  const canonicalSlug = canonicalToolSlug(tool.slug);
   return {
     title,
     description,
@@ -94,12 +90,12 @@ export async function generateMetadata({
     ],
     authors: [{ name: "utils.sbs" }],
     category: categoryName,
-    alternates: { canonical: `/tools/${slug}` },
+    alternates: { canonical: `/tools/${canonicalSlug}` },
     openGraph: {
       type: "website",
       title,
       description,
-      url: `${BASE}/tools/${slug}`,
+      url: `${BASE}/tools/${canonicalSlug}`,
     },
     twitter: { card: "summary_large_image", title, description },
     robots: {
@@ -130,6 +126,19 @@ export default async function ToolPage({
 
   const content = buildToolContent(tool);
   const related = relatedToolLinks(tool, 6);
+  const canonicalSlug = canonicalToolSlug(tool.slug);
+  const guideLinks = [
+    ...comparisonsForTool(canonicalSlug).map((page) => ({
+      href: `/compare/${page.slug}`,
+      title: `${page.a.name} vs ${page.b.name}`,
+      description: page.verdict,
+    })),
+    ...alternativesForTool(canonicalSlug).map((page) => ({
+      href: `/alternatives/${page.slug}`,
+      title: `Alternatives to ${page.competitor.name}`,
+      description: page.intro,
+    })),
+  ];
   const theme = categoryTheme(tool.category);
   const studioKind = studioKindForCategory(tool.category);
   const reviewed = new Date().toLocaleDateString("en-US", {
@@ -177,7 +186,9 @@ export default async function ToolPage({
           "No sign-up required",
           "No file uploads",
           `Engine: ${content.engine}`,
-          content.formula ? "Shows the calculation used" : "Instant local result",
+          content.formula
+            ? "Shows the calculation used"
+            : "Instant local result",
         ],
         isPartOf: { "@id": `${BASE}#website` },
       },
@@ -356,10 +367,7 @@ export default async function ToolPage({
         </p>
       </GuideSection>
 
-      <GuideSection
-        id="about-heading"
-        title={`What is ${tool.name}?`}
-      >
+      <GuideSection id="about-heading" title={`What is ${tool.name}?`}>
         <p className="text-[13.5px] leading-relaxed text-muted">
           {content.what}
         </p>
@@ -515,6 +523,37 @@ export default async function ToolPage({
         </ul>
       </section>
 
+      {guideLinks.length > 0 && (
+        <section className="border-b border-dashed border-ink/20">
+          <div className="px-5 py-6 sm:px-8 lg:px-10">
+            <p className="mono-label text-brand">Read next</p>
+            <h2 className="serif mt-1 text-3xl leading-none tracking-[-0.03em]">
+              Compare and choose
+            </h2>
+          </div>
+          <ul className="collapsed-grid list-none grid-cols-1 sm:grid-cols-2">
+            {guideLinks.map((guide) => (
+              <li key={guide.href} className="min-w-0">
+                <Link
+                  href={guide.href}
+                  className="depth-card group flex h-full flex-col rounded-2xl border border-ink/10 bg-card p-4 transition hover:border-ink/25"
+                >
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="text-[13px] font-medium">
+                      {guide.title}
+                    </span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted/40 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
+                  </span>
+                  <span className="mt-1 line-clamp-3 text-[11.5px] leading-relaxed text-muted">
+                    {guide.description}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section>
         <div className="px-5 py-6 sm:px-8 lg:px-10">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -552,10 +591,7 @@ export default async function ToolPage({
                       boxShadow: `0 8px 16px -12px ${theme.shadow}`,
                     }}
                   >
-                    <CategoryIcon
-                      name={category.icon}
-                      className="h-4 w-4"
-                    />
+                    <CategoryIcon name={category.icon} className="h-4 w-4" />
                   </span>
                   <ArrowUpRight className="h-3.5 w-3.5 text-muted/40 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
                 </span>

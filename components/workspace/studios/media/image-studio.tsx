@@ -33,8 +33,8 @@ import {
   ZoomIn,
 } from "lucide-react";
 import type { Tool } from "@/lib/registry";
-import { imageFields, processImage } from "@/lib/image-ops";
-import { defaultValues } from "@/lib/forms";
+import { imageFields, processImage } from "@/lib/ops/image-ops";
+import { defaultValues } from "@/lib/ops/forms";
 import { FileDrop, FieldInput, RunButton, StatusLine } from "@/components/workspace/shared/ui";
 import { ActionRail, type StudioAction } from "@/components/studio/action-rail";
 import { StudioLanding } from "@/components/studio/studio-landing";
@@ -55,14 +55,14 @@ import {
   loadBlobImage,
   reencodeImageBlob,
   type CanvasExportFormat,
-} from "@/lib/export-canvas";
+} from "@/lib/ops/export-canvas";
 import {
   EXPORT_QUALITIES,
   IMAGE_EXPORT_FORMATS,
   IMAGE_EXPORT_SIZES,
   type StudioExportSelection,
-} from "@/lib/export-options";
-import type { StudioOutput } from "@/lib/studio";
+} from "@/lib/ops/export-options";
+import type { StudioOutput } from "@/lib/ops/studio";
 import { clamp, cn, downloadBlob, formatBytes, loadImage } from "@/lib/utils";
 
 type Values = Record<string, string | number | boolean>;
@@ -95,6 +95,7 @@ const ACTIONS: StudioAction[] = [
   { id: "profile", label: "Profile", group: "Add", icon: UserRound, hint: "Avatar shapes" },
   { id: "passport", label: "Passport", group: "Add", icon: IdCard, hint: "Print-ready photo" },
   { id: "polaroid", label: "Polaroid", group: "Add", icon: Camera, hint: "Instant-film frame" },
+  { id: "convert", label: "Convert", group: "Export", icon: Repeat, hint: "PNG, JPEG or WebP" },
   { id: "compress", label: "Compress", group: "Export", icon: Zap, hint: "Smaller file" },
 ];
 
@@ -104,9 +105,9 @@ const ACTION_DETAILS: Record<
 > = {
   crop: {
     title: "Crop the frame",
-    description: "Drag a box or pick a ratio, then export the selected area at full resolution.",
+    description: "Drag a free-style box or pick a ratio, then export the selected area at full resolution.",
     run: "Crop image",
-    tip: "Drag inside the selection to move it. Drag the lime handles to resize.",
+    tip: "Choose Free for a custom box or a preset ratio. Export as PNG, JPEG or WebP from the header.",
   },
   straighten: {
     title: "Straighten the horizon",

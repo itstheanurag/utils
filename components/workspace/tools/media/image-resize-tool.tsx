@@ -11,7 +11,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import type { Tool } from "@/lib/registry";
-import { processImage, type ImageOutput } from "@/lib/image-ops";
+import { processImage, type ImageOutput } from "@/lib/ops/image-ops";
 import { FileDrop, RunButton, StatusLine } from "../../shared/ui";
 import { clamp, cn, downloadBlob, formatBytes, loadImage } from "@/lib/utils";
 
@@ -63,8 +63,18 @@ type Drag = {
   startH: number;
 };
 
-export function ImageResizeTool({ tool }: { tool: Tool }) {
-  const [file, setFile] = useState<File | null>(null);
+export function ImageResizeTool({
+  tool,
+  initialFile,
+  hideUpload = false,
+  onResult,
+}: {
+  tool: Tool;
+  initialFile?: File | null;
+  hideUpload?: boolean;
+  onResult?: (result: ImageOutput | null) => void;
+}) {
+  const [file, setFile] = useState<File | null>(initialFile ?? null);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [preview, setPreview] = useState("");
   const [target, setTarget] = useState({ w: 0, h: 0 });
@@ -72,6 +82,14 @@ export function ImageResizeTool({ tool }: { tool: Tool }) {
   const [result, setResult] = useState<ImageOutput | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (initialFile) setFile(initialFile);
+  }, [initialFile]);
+
+  useEffect(() => {
+    onResult?.(result);
+  }, [result, onResult]);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
@@ -250,19 +268,21 @@ export function ImageResizeTool({ tool }: { tool: Tool }) {
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]">
       <div className="space-y-3">
-        <FileDrop
-          files={file ? [file] : []}
-          onFiles={(next) => {
-            setFile(next[0] ?? null);
-            setResult(null);
-            setError("");
-          }}
-          accept="image/*"
-          label="Drop an image to resize"
-          hint="PNG, JPG, WebP"
-          compact={Boolean(file)}
-          hideDropZone={Boolean(file)}
-        />
+        {!hideUpload && (
+          <FileDrop
+            files={file ? [file] : []}
+            onFiles={(next) => {
+              setFile(next[0] ?? null);
+              setResult(null);
+              setError("");
+            }}
+            accept="image/*"
+            label="Drop an image to resize"
+            hint="PNG, JPG, WebP"
+            compact={Boolean(file)}
+            hideDropZone={Boolean(file)}
+          />
+        )}
 
         <div className="overflow-hidden rounded-2xl border border-ink/10 bg-card">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper/60 px-3 py-2">

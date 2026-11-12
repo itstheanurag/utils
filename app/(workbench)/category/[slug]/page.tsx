@@ -4,15 +4,14 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, ShieldCheck, Sparkles } from "lucide-react";
 import { CategoryIcon } from "@/components/icon";
 import { GridFillers } from "@/components/grid-fillers";
-import {
-  categories,
-  categoryBySlug,
-  toolsInCategory,
-} from "@/lib/registry";
-import { categoryTheme } from "@/lib/category-theme";
-import { toolCardBackground } from "@/lib/tool-tint";
-import { studioKindForCategory } from "@/lib/studio-router";
-import { STUDIOS_ENABLED } from "@/lib/studio-access";
+import { categories, categoryBySlug, toolsInCategory } from "@/lib/registry";
+import { categoryTheme } from "@/lib/site/category-theme";
+import { toolCardBackground } from "@/lib/site/tool-tint";
+import { canonicalToolSlug } from "@/lib/seo/seo-canonical";
+import { guidesForCategory } from "@/lib/seo/seo-pages";
+import { CategoryToolChooser } from "@/components/category-tool-chooser";
+import { studioKindForCategory } from "@/lib/site/studio-router";
+import { STUDIOS_ENABLED } from "@/lib/site/studio-access";
 
 type Params = { slug: string };
 
@@ -77,6 +76,9 @@ export default async function CategoryPage({
   if (!category) notFound();
 
   const items = toolsInCategory(slug);
+  const guides = guidesForCategory(slug);
+  const guideCount =
+    guides.comparisons.length + guides.alternatives.length + guides.best.length;
   const theme = categoryTheme(slug);
   const studioKind = studioKindForCategory(slug);
   const others = categories.filter((item) => item.slug !== slug).slice(0, 6);
@@ -122,7 +124,7 @@ export default async function CategoryPage({
             position: index + 1,
             name: tool.name,
             description: tool.description,
-            url: `${BASE}/tools/${tool.slug}`,
+            url: `${BASE}/tools/${canonicalToolSlug(tool.slug)}`,
           })),
         },
         breadcrumb: { "@id": `${BASE}/category/${slug}#breadcrumb` },
@@ -230,6 +232,8 @@ export default async function CategoryPage({
         </div>
       </header>
 
+      <CategoryToolChooser categoryName={category.name} tools={items} />
+
       <section aria-labelledby="tools-heading">
         <div className="px-5 py-5 sm:px-8 lg:px-10">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
@@ -252,7 +256,7 @@ export default async function CategoryPage({
           {items.map((tool, index) => (
             <li key={tool.slug} className="min-w-0">
               <Link
-                href={`/tools/${tool.slug}`}
+                href={`/tools/${canonicalToolSlug(tool.slug)}`}
                 className="group flex h-full w-full flex-col bg-white p-4 text-left transition-colors hover:bg-paper-2/50"
                 style={{
                   backgroundImage: toolCardBackground(theme, index),
@@ -266,10 +270,7 @@ export default async function CategoryPage({
                       boxShadow: `0 8px 16px -12px ${theme.shadow}`,
                     }}
                   >
-                    <CategoryIcon
-                      name={category.icon}
-                      className="h-4 w-4"
-                    />
+                    <CategoryIcon name={category.icon} className="h-4 w-4" />
                   </span>
                   <ArrowUpRight className="h-3.5 w-3.5 text-muted/40 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
                 </span>
@@ -290,6 +291,89 @@ export default async function CategoryPage({
           <GridFillers count={items.length} as="li" />
         </ul>
       </section>
+
+      {guideCount > 0 && (
+        <section className="border-b border-dashed border-ink/20 px-5 py-6 sm:px-8 lg:px-10">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="mono-label text-brand">Guides</p>
+              <h2 className="serif mt-1 text-3xl leading-none tracking-[-0.03em]">
+                Choose the right {category.name.toLowerCase()} tool
+              </h2>
+            </div>
+            <p className="text-[11px] text-muted">
+              {guideCount} comparison{guideCount === 1 ? "" : "s"} and guide
+              {guideCount === 1 ? "" : "s"}
+            </p>
+          </div>
+
+          <ul className="mt-4 grid list-none gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {guides.comparisons.map((guide) => (
+              <li key={`compare-${guide.slug}`} className="min-w-0">
+                <Link
+                  href={`/compare/${guide.slug}`}
+                  className="depth-card group flex h-full flex-col rounded-xl border border-ink/10 bg-card p-4 transition hover:border-ink/25"
+                >
+                  <p className="mono-label text-[9px] text-muted/60">
+                    Compare formats
+                  </p>
+                  <p className="mt-1 text-[13px] font-medium">
+                    {guide.a.name} vs {guide.b.name}
+                  </p>
+                  <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted">
+                    {guide.verdict}
+                  </p>
+                  <span className="mt-auto pt-3 text-[10.5px] font-medium text-ink">
+                    Read comparison →
+                  </span>
+                </Link>
+              </li>
+            ))}
+
+            {guides.alternatives.map((guide) => (
+              <li key={`alt-${guide.slug}`} className="min-w-0">
+                <Link
+                  href={`/alternatives/${guide.slug}`}
+                  className="depth-card group flex h-full flex-col rounded-xl border border-ink/10 bg-card p-4 transition hover:border-ink/25"
+                >
+                  <p className="mono-label text-[9px] text-muted/60">
+                    Alternatives
+                  </p>
+                  <p className="mt-1 text-[13px] font-medium">
+                    Alternatives to {guide.competitor.name}
+                  </p>
+                  <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted">
+                    {guide.intro}
+                  </p>
+                  <span className="mt-auto pt-3 text-[10.5px] font-medium text-ink">
+                    Compare options →
+                  </span>
+                </Link>
+              </li>
+            ))}
+
+            {guides.best.map((guide) => (
+              <li key={`best-${guide.slug}`} className="min-w-0">
+                <Link
+                  href={`/best/${guide.slug}`}
+                  className="depth-card group flex h-full flex-col rounded-xl border border-ink/10 bg-card p-4 transition hover:border-ink/25"
+                >
+                  <p className="mono-label text-[9px] text-muted/60">
+                    Best tools
+                  </p>
+                  <p className="mt-1 text-[13px] font-medium">{guide.title}</p>
+                  <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted">
+                    {guide.intro}
+                  </p>
+                  <span className="mt-auto pt-3 text-[10.5px] font-medium text-ink">
+                    Read roundup →
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section
         aria-labelledby="about-heading"
@@ -339,10 +423,7 @@ export default async function CategoryPage({
 
       <section id="faq" aria-labelledby="faq-heading">
         <div className="px-5 py-6 sm:px-8 lg:px-10">
-          <h2
-            id="faq-heading"
-            className="serif text-3xl tracking-[-0.03em]"
-          >
+          <h2 id="faq-heading" className="serif text-3xl tracking-[-0.03em]">
             {category.name} tool questions
           </h2>
         </div>
@@ -350,9 +431,7 @@ export default async function CategoryPage({
           {faqs.map((faq) => (
             <li key={faq.question} className="min-w-0">
               <div className="h-full bg-white p-4">
-                <h3 className="text-[12.5px] font-medium">
-                  {faq.question}
-                </h3>
+                <h3 className="text-[12.5px] font-medium">{faq.question}</h3>
                 <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">
                   {faq.answer}
                 </p>

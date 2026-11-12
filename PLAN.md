@@ -2,7 +2,7 @@
 
 ## Goal
 
-A fast, private, browser-only utility site with **584 tools across 29 categories**.
+A fast, private, browser-only utility site with **600 tools across 30 categories**.
 Every tool runs locally: no file uploads, no accounts, no API keys.
 
 ## Stack
@@ -26,9 +26,9 @@ Every tool runs locally: no file uploads, no accounts, no API keys.
 
 Editorial utility OS: warm bone background, near-black ink, acid-lime highlight, serif display type (Instrument Serif), clean sans UI (Instrument Sans), hairline borders, oversized numbers, subtle grid + dot textures. Avoid generic card-grid SaaS look; use catalog / index-card energy.
 
-## Categories (29)
+## Categories (30)
 
-Image, Photo, Video, Audio, Subtitles, PDF, Documents, Text, Developer, Data, JSON, Color & Design, SEO, Social, Generators, Converters, Calculators, Finance, Health, Time & Date, Security, Writing, Web & CSS, Math, Encoding, Random, QR & Barcode, Mockups, Utilities.
+Image, Photo, Video, Audio, Subtitles, PDF, Documents, Business, Text, Coding, Data, JSON, Color & Design, SEO, Social, Generators, Converters, Calculators, Finance, Health, Time & Date, Security, Writing, Web & CSS, Math, Encoding, Random, QR & Barcode, Mockups, Utilities.
 
 ## Engine architecture
 
@@ -71,7 +71,7 @@ A declarative registry maps each tool to a `ui` + `op` pair. Shared engines exec
 ## Execution phases
 
 1. Scaffold, design tokens, fonts, layout shell
-2. Tool registry with 584 tools / 29 categories
+2. Tool registry with 600 tools / 30 categories
 3. Core engines + workspaces
 4. Landing, directory, category, tool pages, search
 5. SEO metadata, sitemap, polish

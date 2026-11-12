@@ -4,6 +4,7 @@ import type { Tool } from "@/lib/registry";
 import { TextTool } from "./workspace/tools/text/text-tool";
 import { SocialFontGenerator } from "./workspace/tools/social/font-generator";
 import { ImageTool } from "./workspace/tools/media/image-tool";
+import { ImageFileTool } from "./workspace/tools/media/image-file-tool";
 import { ImageStudio } from "./workspace/studios/media/image-studio";
 import { PdfTool } from "./workspace/tools/documents/pdf-tool";
 import { PdfRedactor } from "./workspace/tools/documents/pdf-redactor";
@@ -19,6 +20,7 @@ import { CalcTool } from "./workspace/tools/data/calc-tool";
 import { GeneratorTool } from "./workspace/tools/data/generator-tool";
 import { QrTool } from "./workspace/tools/data/qr-tool";
 import { MockupTool } from "./workspace/tools/media/mockup-tool";
+import { MockupFileTool } from "./workspace/tools/media/mockup-file-tool";
 import { SpecialTool } from "./workspace/tools/special/special-tool";
 
 // Capture tools still use the dedicated recorder UI; slideshows have their own composer.
@@ -34,7 +36,10 @@ const PDF_LEGACY_OPS = new Set(["images-to-pdf", "text-to-pdf", "from-base64"]);
 export function SingleToolWorkspace({ tool }: { tool: Tool }) {
   switch (tool.ui) {
     case "image":
-      return <ImageTool tool={tool} />;
+      // File-based image tools use the same single-tool flow as video: upload,
+      // open a focused editor modal, preview the change, then download.
+      if (tool.op === "from-base64") return <ImageTool tool={tool} />;
+      return <ImageFileTool tool={tool} />;
     case "pdf":
       if (tool.op === "redact") return <PdfRedactor />;
       return <PdfTool tool={tool} />;
@@ -42,6 +47,8 @@ export function SingleToolWorkspace({ tool }: { tool: Tool }) {
       if (tool.op === "slideshow") return <ImagesToVideoTool tool={tool} />;
       if (CAPTURE_OPS.has(tool.op)) return <VideoTool tool={tool} />;
       return <VideoFileTool tool={tool} />;
+    case "mockup":
+      return <MockupFileTool tool={tool} />;
     default:
       return <ToolWorkspace tool={tool} />;
   }

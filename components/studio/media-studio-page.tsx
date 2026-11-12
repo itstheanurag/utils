@@ -1,7 +1,7 @@
 "use client";
 
 import type { Tool } from "@/lib/registry";
-import { studioKindForTool } from "@/lib/studio-router";
+import { studioKindForTool } from "@/lib/site/studio-router";
 import { StudioChrome } from "./studio-chrome";
 import { StudioWorkspace } from "./studio-page";
 

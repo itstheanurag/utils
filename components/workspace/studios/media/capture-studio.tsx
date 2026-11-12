@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { StudioPanel, StudioShell } from "@/components/studio/studio-shell";
 import { downloadBlob, formatBytes } from "@/lib/utils";
-import type { StudioExportSelection } from "@/lib/export-options";
+import type { StudioExportSelection } from "@/lib/ops/export-options";
 
 type CaptureMode = "screen" | "camera" | "audio";
 type RecordingState = "idle" | "recording" | "paused" | "ready";

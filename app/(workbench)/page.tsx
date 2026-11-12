@@ -5,10 +5,10 @@ import { CategoryIcon } from "@/components/icon";
 import { BrowseShelves } from "@/components/browse-shelves";
 import { GridFillers } from "@/components/grid-fillers";
 import { PartnerShelf } from "@/components/partner-shelf";
-import { partners } from "@/lib/partners";
+import { partners } from "@/lib/site/partners";
 import type { CatalogItem } from "@/components/landing-catalog";
-import { categoryTheme } from "@/lib/category-theme";
-import { toolCardBackground } from "@/lib/tool-tint";
+import { categoryTheme } from "@/lib/site/category-theme";
+import { toolCardBackground } from "@/lib/site/tool-tint";
 import {
   CATEGORY_COUNT,
   TOOL_COUNT,

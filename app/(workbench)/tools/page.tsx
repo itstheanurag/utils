@@ -3,14 +3,10 @@ import Link from "next/link";
 import { ArrowUpRight, BookOpen } from "lucide-react";
 import { CategoryIcon } from "@/components/icon";
 import { GridFillers } from "@/components/grid-fillers";
-import {
-  categories,
-  tools,
-  toolsInCategory,
-  TOOL_COUNT,
-} from "@/lib/registry";
-import { categoryTheme } from "@/lib/category-theme";
-import { toolCardBackground } from "@/lib/tool-tint";
+import { categories, tools, toolsInCategory, TOOL_COUNT } from "@/lib/registry";
+import { categoryTheme } from "@/lib/site/category-theme";
+import { toolCardBackground } from "@/lib/site/tool-tint";
+import { canonicalToolSlug } from "@/lib/seo/seo-canonical";
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
 
@@ -41,7 +37,7 @@ const jsonLd = {
       position: index + 1,
       name: tool.name,
       description: tool.description,
-      url: `${BASE}/tools/${tool.slug}`,
+      url: `${BASE}/tools/${canonicalToolSlug(tool.slug)}`,
     })),
   },
 };
@@ -77,9 +73,9 @@ export default function AllToolsPage() {
             Every tool, one page.
           </h1>
           <p className="mt-4 max-w-2xl text-[14px] leading-relaxed text-muted">
-            {TOOL_COUNT} free browser-based utilities across{" "}
-            {categories.length} categories. Each tool has its own page with a
-            working workspace, an explanation of how it works, inputs, and FAQs.
+            {TOOL_COUNT} free browser-based utilities across {categories.length}{" "}
+            categories. Each tool has its own page with a working workspace, an
+            explanation of how it works, inputs, and FAQs.
           </p>
           <p className="mt-3 text-[12px] text-muted/80">
             Every tool runs locally when the browser allows it. No account, no
@@ -158,7 +154,7 @@ export default function AllToolsPage() {
               {items.map((tool, index) => (
                 <li key={tool.slug} className="min-w-0">
                   <Link
-                    href={`/tools/${tool.slug}`}
+                    href={`/tools/${canonicalToolSlug(tool.slug)}`}
                     className="group flex h-full w-full flex-col bg-white p-4 transition-colors hover:bg-paper-2/50"
                     style={{
                       backgroundImage: toolCardBackground(theme, index),

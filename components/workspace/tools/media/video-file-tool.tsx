@@ -22,8 +22,8 @@ import {
   seekVideo,
   videoFields,
   type VideoOutput,
-} from "@/lib/video-ops";
-import { defaultValues } from "@/lib/forms";
+} from "@/lib/ops/video-ops";
+import { defaultValues } from "@/lib/ops/forms";
 import {
   FieldInput,
   FileDrop,
@@ -31,7 +31,7 @@ import {
 } from "@/components/workspace/shared/ui";
 import { StudioOutputCard } from "@/components/studio/studio-output";
 import { formatTime, VideoTimeline } from "@/components/studio/video-timeline";
-import { RANGE_OPS } from "@/lib/studio";
+import { RANGE_OPS } from "@/lib/ops/studio";
 import { clamp, cn, downloadBlob, formatBytes } from "@/lib/utils";
 
 type VideoMeta = { duration: number; width: number; height: number };

@@ -60,8 +60,8 @@ export default function ContactPage() {
           tool or feature you would like to see. We read every suggestion.
         </p>
         <p>
-          <span className="font-medium text-ink">Anything else:</span> questions,
-          feedback or corrections are welcome too.
+          <span className="font-medium text-ink">Anything else:</span>{" "}
+          questions, feedback or corrections are welcome too.
         </p>
       </div>
 

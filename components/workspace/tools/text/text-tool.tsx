@@ -4,8 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Download, Eraser, Play, RotateCcw } from "lucide-react";
 import type { Tool } from "@/lib/registry";
 import { FieldInput, OutputPanel, RunButton, StatusLine } from "../../shared/ui";
-import { defaultValues, fieldsForForm, fieldsForOptions } from "@/lib/forms";
-import { runTextOp, type TextOptions } from "@/lib/text-ops";
+import { defaultValues, fieldsForForm, fieldsForOptions } from "@/lib/ops/forms";
+import { runTextOp, type TextOptions } from "@/lib/ops/text-ops";
 import { downloadBlob, downloadText } from "@/lib/utils";
 
 const SAMPLE_PARAGRAPH = `A good tool should feel like a clear desk: everything you need is within reach, and nothing else is competing for attention.
@@ -16,7 +16,7 @@ const SAMPLE_JSON = `{
   "name": "utils",
   "version": 1,
   "private": true,
-  "tools": 584,
+  "tools": 600,
   "categories": ["image", "pdf", "video", "data"],
   "author": {
     "name": "Alex Morgan",
@@ -224,7 +224,7 @@ export function TextTool({ tool }: { tool: Tool }) {
       }
       setLoading(true);
       try {
-        const { textToPdf } = await import("@/lib/pdf-ops");
+        const { textToPdf } = await import("@/lib/ops/pdf-ops");
         const plain = tool.op === "markdown-to-pdf"
           ? input
               .replace(/```[\s\S]*?```/g, (block) => block.replace(/```[a-z]*\n?/gi, ""))

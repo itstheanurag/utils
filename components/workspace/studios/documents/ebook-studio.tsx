@@ -16,7 +16,7 @@ import {
 import { marked } from "marked";
 import { StudioPanel, StudioShell } from "@/components/studio/studio-shell";
 import { copyText, downloadBlob } from "@/lib/utils";
-import type { StudioExportSelection } from "@/lib/export-options";
+import type { StudioExportSelection } from "@/lib/ops/export-options";
 
 type Chapter = { id: string; title: string; markdown: string };
 

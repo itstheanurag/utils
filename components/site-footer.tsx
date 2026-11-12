@@ -2,6 +2,11 @@ import Link from "next/link";
 import Image from "next/image";
 import mascot from "@/public/mascot.png";
 import { categories, TOOL_COUNT } from "@/lib/registry";
+import {
+  alternativePages,
+  bestPages,
+  formatComparisons,
+} from "@/lib/seo/seo-pages";
 import { ArrowUpRight } from "lucide-react";
 
 export function SiteFooter() {
@@ -77,6 +82,24 @@ export function SiteFooter() {
               <Link href="/tools" className="transition hover:text-ink">
                 All tools
               </Link>
+              {formatComparisons.length > 0 && (
+                <Link href="/compare" className="transition hover:text-ink">
+                  Compare formats
+                </Link>
+              )}
+              {alternativePages.length > 0 && (
+                <Link
+                  href="/alternatives"
+                  className="transition hover:text-ink"
+                >
+                  Alternatives
+                </Link>
+              )}
+              {bestPages.length > 0 && (
+                <Link href="/best" className="transition hover:text-ink">
+                  Best tools
+                </Link>
+              )}
               <Link href="/methodology" className="transition hover:text-ink">
                 Methodology
               </Link>

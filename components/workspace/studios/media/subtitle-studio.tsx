@@ -19,9 +19,9 @@ import {
   formatSrtTime,
   parseSubtitles,
   type Cue,
-} from "@/lib/subtitle-ops";
+} from "@/lib/ops/subtitle-ops";
 import { copyText, downloadBlob } from "@/lib/utils";
-import type { StudioExportSelection } from "@/lib/export-options";
+import type { StudioExportSelection } from "@/lib/ops/export-options";
 
 type CaptionCue = Cue & { id: string };
 

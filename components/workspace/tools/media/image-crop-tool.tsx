@@ -11,7 +11,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import type { Tool } from "@/lib/registry";
-import { processImage, type ImageOutput } from "@/lib/image-ops";
+import { processImage, type ImageOutput } from "@/lib/ops/image-ops";
 import { FileDrop, RunButton, StatusLine } from "../../shared/ui";
 import { clamp, cn, downloadBlob, formatBytes, loadImage } from "@/lib/utils";
 
@@ -28,9 +28,12 @@ const RATIOS: Array<{ label: string; ratio: number | null }> = [
   { label: "4:3", ratio: 4 / 3 },
   { label: "3:2", ratio: 3 / 2 },
   { label: "16:9", ratio: 16 / 9 },
+  { label: "21:9", ratio: 21 / 9 },
   { label: "9:16", ratio: 9 / 16 },
   { label: "3:4", ratio: 3 / 4 },
   { label: "2:3", ratio: 2 / 3 },
+  { label: "4:5", ratio: 4 / 5 },
+  { label: "5:4", ratio: 5 / 4 },
 ];
 
 const HANDLES: Array<{ id: Handle; className: string; cursor: string }> = [
@@ -239,8 +242,18 @@ type Drag = {
   moved: boolean;
 };
 
-export function ImageCropTool({ tool }: { tool: Tool }) {
-  const [file, setFile] = useState<File | null>(null);
+export function ImageCropTool({
+  tool,
+  initialFile,
+  hideUpload = false,
+  onResult,
+}: {
+  tool: Tool;
+  initialFile?: File | null;
+  hideUpload?: boolean;
+  onResult?: (result: ImageOutput | null) => void;
+}) {
+  const [file, setFile] = useState<File | null>(initialFile ?? null);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [preview, setPreview] = useState("");
   const [crop, setCrop] = useState<Rect | null>(null);
@@ -248,6 +261,15 @@ export function ImageCropTool({ tool }: { tool: Tool }) {
   const [result, setResult] = useState<ImageOutput | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [format, setFormat] = useState<"png" | "jpeg" | "webp">("png");
+
+  useEffect(() => {
+    if (initialFile) setFile(initialFile);
+  }, [initialFile]);
+
+  useEffect(() => {
+    onResult?.(result);
+  }, [result, onResult]);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
@@ -459,6 +481,8 @@ export function ImageCropTool({ tool }: { tool: Tool }) {
         width: Math.round(crop.w),
         height: Math.round(crop.h),
         aspect: "free",
+        format,
+        quality: 0.92,
       });
       setResult(output);
     } catch (err) {
@@ -472,19 +496,21 @@ export function ImageCropTool({ tool }: { tool: Tool }) {
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]">
       <div className="space-y-3">
-        <FileDrop
-          files={file ? [file] : []}
-          onFiles={(next) => {
-            setFile(next[0] ?? null);
-            setResult(null);
-            setError("");
-          }}
-          accept="image/*"
-          label="Drop an image to crop"
-          hint="PNG, JPG, WebP, GIF"
-          compact={Boolean(file)}
-          hideDropZone={Boolean(file)}
-        />
+        {!hideUpload && (
+          <FileDrop
+            files={file ? [file] : []}
+            onFiles={(next) => {
+              setFile(next[0] ?? null);
+              setResult(null);
+              setError("");
+            }}
+            accept="image/*"
+            label="Drop an image to crop"
+            hint="PNG, JPG, WebP, GIF"
+            compact={Boolean(file)}
+            hideDropZone={Boolean(file)}
+          />
+        )}
 
         <div className="overflow-hidden rounded-2xl border border-ink/10 bg-card">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper/60 px-3 py-2">
@@ -667,6 +693,29 @@ export function ImageCropTool({ tool }: { tool: Tool }) {
                 {Math.round(((crop.w * crop.h) / (naturalW * naturalH)) * 100)}%
                 of the original image
               </p>
+
+              <div className="mt-4 border-t border-line pt-3">
+                <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+                  Output format
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {(["png", "jpeg", "webp"] as const).map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => setFormat(option)}
+                      className={cn(
+                        "rounded-full border px-2.5 py-1 text-[10px] font-medium uppercase transition",
+                        format === option
+                          ? "border-ink bg-ink text-paper"
+                          : "border-line bg-card text-muted hover:border-ink/30 hover:text-ink",
+                      )}
+                    >
+                      {option === "jpeg" ? "JPG" : option}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               <div className="mt-4">
                 <RunButton

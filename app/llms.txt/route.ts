@@ -5,6 +5,11 @@ import {
   featuredTools,
   toolsInCategory,
 } from "@/lib/registry";
+import {
+  alternativePages,
+  bestPages,
+  formatComparisons,
+} from "@/lib/seo/seo-pages";
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
 
@@ -25,6 +30,32 @@ export function GET() {
         `- [${tool.name}](${BASE}/tools/${tool.slug}): ${tool.description}`,
     )
     .join("\n");
+
+  const guideLines = [
+    ...formatComparisons.map(
+      (page) =>
+        `- [${page.a.name} vs ${page.b.name}](${BASE}/compare/${page.slug}): ${page.verdict}`,
+    ),
+    ...alternativePages.map(
+      (page) =>
+        `- [Free alternatives to ${page.competitor.name}](${BASE}/alternatives/${page.slug}): ${page.intro}`,
+    ),
+    ...bestPages.map(
+      (page) =>
+        `- [${page.title}](${BASE}/best/${page.slug}): ${page.intro}`,
+    ),
+  ].join("\n");
+
+  const guidesSection =
+    guideLines.length > 0
+      ? `## Guides
+
+Format comparisons, alternatives and tested roundups:
+
+${guideLines}
+
+- Hubs: ${BASE}/compare, ${BASE}/alternatives, ${BASE}/best`
+      : "";
 
   const body = `# utils.sbs
 
@@ -47,6 +78,8 @@ ${categoryLines}
 ## Popular tools
 
 ${popularLines}
+
+${guidesSection}
 
 ## Individual tool pages
 

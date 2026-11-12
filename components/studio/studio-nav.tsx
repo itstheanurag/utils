@@ -7,8 +7,8 @@ import { usePathname } from "next/navigation";
 import { ArrowUpRight, LockKeyhole } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toolBySlug } from "@/lib/registry";
-import { studioKindForTool, type StudioKind } from "@/lib/studio-router";
-import { STUDIOS_ENABLED } from "@/lib/studio-access";
+import { studioKindForTool, type StudioKind } from "@/lib/site/studio-router";
+import { STUDIOS_ENABLED } from "@/lib/site/studio-access";
 
 const TABS: Array<{ href: string; label: string; kind: StudioKind }> = [
   { href: "/studio/images", label: "Images", kind: "images" },

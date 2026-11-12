@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Accessibility, Sparkles } from "lucide-react";
-import { fontPlatforms, fontStyles } from "@/lib/font-ops";
+import { fontPlatforms, fontStyles } from "@/lib/ops/font-ops";
 import { CopyButton } from "../../shared/ui";
 
 export function SocialFontGenerator() {

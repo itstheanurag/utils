@@ -20,7 +20,7 @@ import {
   redactPdf,
   type RedactionMap,
   type RedactionRect,
-} from "@/lib/pdf-redact";
+} from "@/lib/ops/pdf-redact";
 import { downloadBlob, formatBytes } from "@/lib/utils";
 
 function clamp(value: number, min = 0, max = 1) {

@@ -11,8 +11,8 @@ import {
   X,
 } from "lucide-react";
 import type { Tool } from "@/lib/registry";
-import { pdfFields, processPdf, type PdfOutput } from "@/lib/pdf-ops";
-import { defaultValues } from "@/lib/forms";
+import { pdfFields, processPdf, type PdfOutput } from "@/lib/ops/pdf-ops";
+import { defaultValues } from "@/lib/ops/forms";
 import { FileDrop, FieldInput, OutputPanel, RunButton, StatusLine } from "../../shared/ui";
 import { downloadBlob, formatBytes } from "@/lib/utils";
 import { PdfPreview } from "./pdf-preview";

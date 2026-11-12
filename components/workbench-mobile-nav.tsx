@@ -7,7 +7,7 @@ import { ArrowRight, Sparkles, X } from "lucide-react";
 import { SidebarCategories } from "./sidebar-categories";
 import { ToolsSidebar } from "./tools-sidebar";
 import { TOOL_COUNT, type Tool, type ToolCategory } from "@/lib/registry";
-import type { CategoryTheme } from "@/lib/category-theme";
+import type { CategoryTheme } from "@/lib/site/category-theme";
 import type { CatalogItem } from "./landing-catalog";
 
 export type MobilePanel = "categories" | "tools" | null;
@@ -117,10 +117,7 @@ export function MobileWorkbenchNav({
                 </div>
 
                 {/* Close on tap so the drawer never lingers over the next page. */}
-                <div
-                  className="flex min-h-0 flex-1 flex-col"
-                  onClick={onClose}
-                >
+                <div className="flex min-h-0 flex-1 flex-col" onClick={onClose}>
                   <SidebarCategories
                     items={catalog}
                     activeSlug={activeCategorySlug}

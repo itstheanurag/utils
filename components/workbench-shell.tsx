@@ -15,17 +15,22 @@ import {
   toolBySlug,
   toolsInCategory,
 } from "@/lib/registry";
-import { categoryTheme } from "@/lib/category-theme";
-import { STUDIOS_ENABLED } from "@/lib/studio-access";
-import { studioKindForCategory, type StudioKind } from "@/lib/studio-router";
-import { recordRecentTool } from "@/lib/recent-tools";
+import { categoryTheme } from "@/lib/site/category-theme";
+import {
+  alternativePages,
+  bestPages,
+  formatComparisons,
+} from "@/lib/seo/seo-pages";
+import { STUDIOS_ENABLED } from "@/lib/site/studio-access";
+import {
+  studioKindForCategory,
+  type StudioKind,
+} from "@/lib/site/studio-router";
+import { recordRecentTool } from "@/lib/site/recent-tools";
 import { SidebarCategories } from "./sidebar-categories";
 import { ToolsSidebar } from "./tools-sidebar";
 import { CategoryIcon } from "./icon";
-import {
-  MobileWorkbenchNav,
-  type MobilePanel,
-} from "./workbench-mobile-nav";
+import { MobileWorkbenchNav, type MobilePanel } from "./workbench-mobile-nav";
 import type { CatalogItem } from "./landing-catalog";
 
 const catalog: CatalogItem[] = categories.map((category) => ({
@@ -324,6 +329,21 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
               <Link href="/tools" className="hover:text-ink">
                 All tools
               </Link>
+              {formatComparisons.length > 0 && (
+                <Link href="/compare" className="hover:text-ink">
+                  Compare
+                </Link>
+              )}
+              {alternativePages.length > 0 && (
+                <Link href="/alternatives" className="hover:text-ink">
+                  Alternatives
+                </Link>
+              )}
+              {bestPages.length > 0 && (
+                <Link href="/best" className="hover:text-ink">
+                  Best tools
+                </Link>
+              )}
               <Link href="/recent" className="hover:text-ink">
                 Recent
               </Link>

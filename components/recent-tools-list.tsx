@@ -4,12 +4,16 @@ import Link from "next/link";
 import { ArrowUpRight, Clock3, Trash2 } from "lucide-react";
 import { CategoryIcon } from "./icon";
 import { categoryBySlug, toolBySlug } from "@/lib/registry";
-import { categoryTheme } from "@/lib/category-theme";
+import { categoryTheme } from "@/lib/site/category-theme";
 import {
   clearRecentTools,
   formatRecentTime,
   useRecentTools,
-} from "@/lib/recent-tools";
+} from "@/lib/site/recent-tools";
+import { cn } from "@/lib/utils";
+
+const tileGradient = (tile: string) =>
+  `linear-gradient(145deg, color-mix(in srgb, white 20%, ${tile}) 0%, ${tile} 55%, color-mix(in srgb, black 8%, ${tile}) 100%)`;
 
 export function RecentToolsList() {
   const recent = useRecentTools();
@@ -42,11 +46,11 @@ export function RecentToolsList() {
   }
 
   return (
-    <div className="mt-10">
+    <div className="mt-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-[11px] text-muted">
-          {rows.length} recently used tool{rows.length === 1 ? "" : "s"} · stored
-          only in this browser
+          {rows.length} recently used tool{rows.length === 1 ? "" : "s"} ·
+          stored only in this browser
         </p>
         <button
           type="button"
@@ -57,56 +61,77 @@ export function RecentToolsList() {
         </button>
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-2xl border border-ink/10 bg-card">
-        <div className="hidden grid-cols-[minmax(0,1fr)_170px_130px_28px] gap-3 border-b border-line bg-paper/60 px-4 py-2.5 sm:grid">
-          <span className="mono-label text-muted">Tool</span>
-          <span className="mono-label text-muted">Shelf</span>
-          <span className="mono-label text-muted">Last used</span>
-          <span />
-        </div>
-
-        {rows.map(({ entry, tool, category }) => {
+      <ul className="mt-4 grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {rows.map(({ entry, tool, category }, index) => {
           const theme = categoryTheme(tool.category);
+          const featured = index === 0;
+
           return (
-            <Link
+            <li
               key={tool.slug}
-              href={`/tools/${tool.slug}`}
-              className="group grid gap-3 border-t border-line px-4 py-3 transition first:border-t-0 hover:bg-paper-2/50 sm:grid-cols-[minmax(0,1fr)_170px_130px_28px] sm:items-center"
+              className={cn("min-w-0", featured && "sm:col-span-2")}
             >
-              <div className="flex min-w-0 items-center gap-3">
-                <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white"
-                  style={{ backgroundColor: theme.tile }}
-                >
-                  <CategoryIcon
-                    name={category?.icon ?? "Sparkles"}
-                    className="h-4 w-4"
-                  />
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-[12px] font-medium">
+              <Link
+                href={`/tools/${tool.slug}`}
+                className={cn(
+                  "depth-card group flex h-full flex-col rounded-2xl border border-ink/10 bg-card p-4 transition hover:border-ink/25",
+                  featured && "sm:p-5",
+                )}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <span
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
+                    style={{
+                      background: tileGradient(theme.tile),
+                      boxShadow: `0 8px 16px -12px ${theme.shadow}`,
+                    }}
+                  >
+                    <CategoryIcon
+                      name={category?.icon ?? "Sparkles"}
+                      className="h-4 w-4"
+                    />
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-2 py-1 font-mono text-[9px] text-muted">
+                    <Clock3 className="h-2.5 w-2.5" />
+                    {formatRecentTime(entry.usedAt)}
+                  </span>
+                </div>
+
+                <div className={featured ? "mt-6" : "mt-4"}>
+                  <p className="mono-label text-[9px] text-muted/60">
+                    {featured ? "Continue where you left off" : category?.name}
+                  </p>
+                  <h2
+                    className={cn(
+                      "mt-1 tracking-[-0.02em]",
+                      featured
+                        ? "serif text-3xl leading-none"
+                        : "text-[13.5px] font-medium",
+                    )}
+                  >
                     {tool.name}
-                  </span>
-                  <span className="mt-0.5 block truncate text-[10px] text-muted">
+                  </h2>
+                  <p
+                    className={cn(
+                      "mt-1.5 text-[11.5px] leading-relaxed text-muted",
+                      featured ? "line-clamp-3 max-w-xl" : "line-clamp-2",
+                    )}
+                  >
                     {tool.description}
+                  </p>
+                </div>
+
+                <div className="mt-auto flex items-center justify-between gap-2 pt-4">
+                  <span className="text-[11px] font-medium text-ink">
+                    {featured ? "Continue" : "Open tool"}
                   </span>
-                </span>
-              </div>
-
-              <span className="w-fit rounded-full border border-line bg-paper px-2.5 py-1 text-[10px] text-muted">
-                {category?.name ?? tool.category}
-              </span>
-
-              <span className="flex items-center gap-1.5 font-mono text-[10px] text-muted">
-                <Clock3 className="h-3 w-3" />
-                {formatRecentTime(entry.usedAt)}
-              </span>
-
-              <ArrowUpRight className="hidden h-3.5 w-3.5 text-muted/40 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink sm:block" />
-            </Link>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-muted/40 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
+                </div>
+              </Link>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </div>
   );
 }

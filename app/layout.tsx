@@ -5,6 +5,7 @@ import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import { SearchCommand } from "@/components/search";
+import { TOOL_COUNT } from "@/lib/registry";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
 
@@ -52,12 +53,12 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "utils.sbs",
     title: "utils.sbs — tools for everything",
-    description: "584 private, browser-based tools — plus studios and players in progress. No uploads, no accounts.",
+    description: `${TOOL_COUNT} private, browser-based tools — plus studios and players in progress. No uploads, no accounts.`,
   },
   twitter: {
     card: "summary_large_image",
     title: "utils.sbs — tools for everything",
-    description: "584 private, browser-based tools — plus studios and players in progress. No uploads, no accounts.",
+    description: `${TOOL_COUNT} private, browser-based tools — plus studios and players in progress. No uploads, no accounts.`,
   },
   robots: {
     index: true,
