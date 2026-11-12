@@ -1,7 +1,7 @@
 import { categoryBySlug } from "@/lib/registry";
-import { categoryTheme } from "@/lib/category-theme";
+import { categoryTheme } from "@/lib/site/category-theme";
 import { createSocialImage, ogContentType, ogSize } from "@/lib/og";
-import type { StudioKind } from "@/lib/studio-router";
+import type { StudioKind } from "@/lib/site/studio-router";
 
 export const alt = "utils.sbs studio";
 export const size = ogSize;

@@ -34,18 +34,18 @@ import {
   EXPORT_RESOLUTIONS,
   resolveBrowserExportScale,
   type ExportResolution,
-} from "@/lib/export-scale";
+} from "@/lib/ops/export-scale";
 import {
   canvasExtension,
   canvasToBlob,
   type CanvasExportFormat,
-} from "@/lib/export-canvas";
+} from "@/lib/ops/export-canvas";
 import {
   EXPORT_QUALITIES,
   IMAGE_EXPORT_FORMATS,
   IMAGE_EXPORT_SIZES,
   type StudioExportSelection,
-} from "@/lib/export-options";
+} from "@/lib/ops/export-options";
 import { clamp, cn, downloadBlob } from "@/lib/utils";
 
 type Tool =

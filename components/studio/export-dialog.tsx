@@ -5,7 +5,7 @@ import { Download, Loader2, X } from "lucide-react";
 import type {
   StudioExportConfig,
   StudioExportSelection,
-} from "@/lib/export-options";
+} from "@/lib/ops/export-options";
 import { cn } from "@/lib/utils";
 
 export function StudioExportDialog({

@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { StudioPanel, StudioShell } from "@/components/studio/studio-shell";
 import { copyText, downloadBlob } from "@/lib/utils";
-import type { StudioExportSelection } from "@/lib/export-options";
+import type { StudioExportSelection } from "@/lib/ops/export-options";
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
 type Pair = { id: string; key: string; value: string; enabled: boolean };

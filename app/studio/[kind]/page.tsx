@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StudioWorkspace } from "@/components/studio/studio-page";
-import { STUDIO_KINDS, type StudioKind } from "@/lib/studio-router";
-import { STUDIOS_ENABLED } from "@/lib/studio-access";
+import { STUDIO_KINDS, type StudioKind } from "@/lib/site/studio-router";
+import { STUDIOS_ENABLED } from "@/lib/site/studio-access";
 
 type Params = { kind: string };
 

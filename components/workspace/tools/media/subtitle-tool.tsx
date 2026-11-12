@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Captions } from "lucide-react";
 import type { Tool } from "@/lib/registry";
-import { processSubtitle, subtitleFields } from "@/lib/subtitle-ops";
-import { defaultValues } from "@/lib/forms";
+import { processSubtitle, subtitleFields } from "@/lib/ops/subtitle-ops";
+import { defaultValues } from "@/lib/ops/forms";
 import { FieldInput, OutputPanel, RunButton, StatusLine } from "../../shared/ui";
 import { readFileAsText } from "@/lib/utils";
 

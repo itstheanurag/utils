@@ -8,8 +8,8 @@ import {
   audioFields,
   processAudio,
   type AudioOutput,
-} from "@/lib/audio-ops";
-import { defaultValues } from "@/lib/forms";
+} from "@/lib/ops/audio-ops";
+import { defaultValues } from "@/lib/ops/forms";
 import { FileDrop, FieldInput, OutputPanel, RunButton, StatusLine } from "../../shared/ui";
 import { downloadBlob, formatBytes } from "@/lib/utils";
 

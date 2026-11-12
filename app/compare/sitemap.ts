@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { compareSitemap } from "@/lib/sitemap-data";
+import { compareSitemap } from "@/lib/seo/sitemap-data";
 
 export const dynamic = "force-static";
 

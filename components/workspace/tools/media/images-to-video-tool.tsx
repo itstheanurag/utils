@@ -14,7 +14,7 @@ import {
   Upload,
 } from "lucide-react";
 import type { Tool } from "@/lib/registry";
-import { processVideo, type VideoOutput } from "@/lib/video-ops";
+import { processVideo, type VideoOutput } from "@/lib/ops/video-ops";
 import { RunButton } from "@/components/workspace/shared/ui";
 import { StudioOutputCard } from "@/components/studio/studio-output";
 import { cn, formatBytes } from "@/lib/utils";

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { bestSitemap } from "@/lib/sitemap-data";
+import { bestSitemap } from "@/lib/seo/sitemap-data";
 
 export const dynamic = "force-static";
 

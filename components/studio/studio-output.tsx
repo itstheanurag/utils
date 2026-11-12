@@ -10,7 +10,7 @@ import {
   Music,
   RotateCw,
 } from "lucide-react";
-import type { StudioOutput } from "@/lib/studio";
+import type { StudioOutput } from "@/lib/ops/studio";
 import { OutputPanel } from "@/components/workspace/shared/ui";
 import { downloadBlob, formatBytes } from "@/lib/utils";
 

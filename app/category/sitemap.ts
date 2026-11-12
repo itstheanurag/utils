@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { categorySitemap } from "@/lib/sitemap-data";
+import { categorySitemap } from "@/lib/seo/sitemap-data";
 
 export const dynamic = "force-static";
 

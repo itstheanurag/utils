@@ -1,4 +1,4 @@
-import { SITEMAP_PATHS } from "@/lib/sitemap-data";
+import { SITEMAP_PATHS } from "@/lib/seo/sitemap-data";
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
 

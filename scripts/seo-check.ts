@@ -1,5 +1,5 @@
-import { toolBySlug } from "../lib/registry";
-import { duplicateToolCanonicals } from "../lib/seo-canonical";
+import { categories, toolBySlug } from "../lib/registry";
+import { duplicateToolCanonicals } from "../lib/seo/seo-canonical";
 import {
   MIN_ALTERNATIVES,
   MIN_BEST_ITEMS,
@@ -7,7 +7,7 @@ import {
   bestPages,
   competitors,
   formatComparisons,
-} from "../lib/seo-pages";
+} from "../lib/seo/seo-pages";
 
 type Issue = string;
 
@@ -32,8 +32,14 @@ function assertToolExists(slug: string, where: string) {
 
 // Canonical map must point at real, non-duplicate tools.
 for (const [duplicate, canonical] of Object.entries(duplicateToolCanonicals)) {
-  check(toolBySlug.has(duplicate), `canonical map: missing duplicate tool "${duplicate}"`);
-  check(toolBySlug.has(canonical), `canonical map: missing canonical tool "${canonical}"`);
+  check(
+    toolBySlug.has(duplicate),
+    `canonical map: missing duplicate tool "${duplicate}"`,
+  );
+  check(
+    toolBySlug.has(canonical),
+    `canonical map: missing canonical tool "${canonical}"`,
+  );
   check(
     duplicate !== canonical,
     `canonical map: "${duplicate}" points at itself`,
@@ -53,8 +59,14 @@ const families = [
 const seen = new Set<string>();
 for (const [family, slugs] of families) {
   for (const slug of slugs) {
-    check(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug), `${family}: invalid slug "${slug}"`);
-    check(!seen.has(slug), `${family}: duplicate slug "${slug}" across families`);
+    check(
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug),
+      `${family}: invalid slug "${slug}"`,
+    );
+    check(
+      !seen.has(slug),
+      `${family}: duplicate slug "${slug}" across families`,
+    );
     seen.add(slug);
   }
 }
@@ -64,11 +76,23 @@ for (const page of formatComparisons) {
   const where = `compare/${page.slug}`;
   check(page.slug.includes("-vs-"), `${where}: slug should follow "a-vs-b"`);
   check(nonEmpty(page.verdict), `${where}: missing verdict`);
+  check(nonEmpty(page.intro), `${where}: missing intro`);
   check(isDate(page.reviewed), `${where}: invalid reviewed date`);
   check(page.rows.length >= 6, `${where}: needs at least 6 comparison rows`);
-  check(page.chooseA.length >= 2, `${where}: needs at least 2 "choose A" reasons`);
-  check(page.chooseB.length >= 2, `${where}: needs at least 2 "choose B" reasons`);
+  check(
+    page.chooseA.length >= 2,
+    `${where}: needs at least 2 "choose A" reasons`,
+  );
+  check(
+    page.chooseB.length >= 2,
+    `${where}: needs at least 2 "choose B" reasons`,
+  );
+  check(
+    page.technical.length >= 2,
+    `${where}: needs at least 2 technical sections`,
+  );
   check(page.gotchas.length >= 2, `${where}: needs at least 2 gotchas`);
+  check(page.steps.length >= 2, `${where}: needs at least 2 conversion steps`);
   check(page.faqs.length >= 3, `${where}: needs at least 3 FAQs`);
   check(page.toolSlugs.length >= 1, `${where}: needs at least 1 tool`);
   for (const slug of page.toolSlugs) assertToolExists(slug, where);
@@ -95,7 +119,14 @@ for (const page of alternativePages) {
   );
   check(page.quickPicks.length >= 1, `${where}: missing quick picks`);
   check(page.matrix.length >= 4, `${where}: needs at least 4 matrix features`);
+  for (const row of page.matrix) {
+    check(
+      row.values.length === page.alternatives.length,
+      `${where}: matrix row "${row.feature}" has ${row.values.length} values for ${page.alternatives.length} alternatives`,
+    );
+  }
   check(nonEmpty(page.evaluation), `${where}: missing evaluation notes`);
+  check(nonEmpty(page.bottomLine), `${where}: missing bottom line`);
   check(page.faqs.length >= 4, `${where}: needs at least 4 FAQs`);
   check(
     page.alternatives.some((entry) => entry.ours),
@@ -118,23 +149,10 @@ for (const competitor of competitors) {
   for (const source of competitor.sources) {
     check(nonEmpty(source.url), `${where}: source without url`);
   }
-  const knownCategories = [
-    "image",
-    "photo",
-    "video",
-    "audio",
-    "pdf",
-    "docs",
-    "data",
-    "json",
-    "color",
-    "converters",
-    "coding",
-    "web",
-  ];
+  const knownCategories = new Set(categories.map((category) => category.slug));
   for (const slug of competitor.categorySlugs) {
     check(
-      knownCategories.includes(slug),
+      knownCategories.has(slug),
       `${where}: unknown category "${slug}"`,
     );
   }
@@ -152,10 +170,15 @@ for (const page of bestPages) {
     `${where}: needs at least ${MIN_BEST_ITEMS} items`,
   );
   check(nonEmpty(page.tested), `${where}: missing testing notes`);
+  check(nonEmpty(page.bottomLine), `${where}: missing bottom line`);
   check(page.faqs.length >= 3, `${where}: needs at least 3 FAQs`);
 }
 
-if (alternativePages.length === 0 || bestPages.length === 0 || formatComparisons.length === 0) {
+if (
+  alternativePages.length === 0 ||
+  bestPages.length === 0 ||
+  formatComparisons.length === 0
+) {
   warnings.push(
     "Some families are empty. That is expected in Phase 0; pages are only published when complete.",
   );

@@ -6,7 +6,7 @@ import {
   alternativePages,
   bestPages,
   formatComparisons,
-} from "@/lib/seo-pages";
+} from "@/lib/seo/seo-pages";
 import { ArrowUpRight } from "lucide-react";
 
 export function SiteFooter() {

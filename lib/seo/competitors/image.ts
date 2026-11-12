@@ -1,0 +1,86 @@
+import type { Competitor } from "../types";
+export const imageCompetitors: Competitor[] = [
+{
+    slug: "tinypng",
+    name: "TinyPNG",
+    url: "https://tinypng.com/",
+    categorySlugs: ["image", "photo"],
+    pricing: "freemium",
+    freeTier:
+      "Free web plan: 20 compressions per session, 5 MB per image, 3 conversions per session",
+    accountRequired: false,
+    uploadsFiles: true,
+    batch: true,
+    api: true,
+    strengths: [
+      "Excellent PNG and JPEG compression",
+      "Simple drag-and-drop workflow with batch compression",
+      "Modern format conversion (AVIF, JPEG XL, WebP) and a developer API",
+    ],
+    limitations: [
+      "Images are uploaded to TinyPNG (Tinify) servers",
+      "The free web plan caps each image at 5 MB and each session at 20 compressions",
+      "Unlimited use requires a paid Web Pro or Web Ultra plan",
+    ],
+    sources: [
+      { label: "TinyPNG", url: "https://tinypng.com/" },
+      { label: "TinyPNG web pricing", url: "https://tinypng.com/pricing/web" },
+      { label: "TinyPNG developer API", url: "https://tinypng.com/developers" },
+    ],
+    lastVerified: "2026-11-12",
+  },
+{
+    slug: "squoosh",
+    name: "Squoosh",
+    url: "https://squoosh.app/",
+    categorySlugs: ["image", "photo"],
+    pricing: "free",
+    freeTier: "Free, open source, no account",
+    accountRequired: false,
+    uploadsFiles: false,
+    batch: false,
+    api: false,
+    strengths: [
+      "Runs image compression locally in the browser",
+      "Fine-grained codec and quality controls",
+      "Open source and privacy-friendly",
+    ],
+    limitations: [
+      "One image at a time",
+      "Not a full editing or conversion suite",
+      "Development has slowed in recent years",
+    ],
+    sources: [
+      { label: "Squoosh", url: "https://squoosh.app/" },
+      {
+        label: "Squoosh source code",
+        url: "https://github.com/GoogleChromeLabs/squoosh",
+      },
+    ],
+    lastVerified: "2026-11-12",
+  },
+{
+    slug: "photopea",
+    name: "Photopea",
+    url: "https://www.photopea.com/",
+    categorySlugs: ["photo", "image", "color"],
+    pricing: "freemium",
+    freeTier: "Free, ad-supported; pro removes ads",
+    accountRequired: false,
+    uploadsFiles: false,
+    batch: false,
+    api: false,
+    strengths: [
+      "Full image editor in the browser",
+      "Opens PSD and many other formats",
+      "Runs locally and works offline",
+    ],
+    limitations: [
+      "Heavy interface for simple edits",
+      "Ads on the free tier",
+      "Steeper learning curve than single-purpose tools",
+    ],
+    sources: [{ label: "Photopea", url: "https://www.photopea.com/" }],
+    lastVerified: "2026-11-12",
+  },
+];

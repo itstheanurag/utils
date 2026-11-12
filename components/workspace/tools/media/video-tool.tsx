@@ -8,8 +8,8 @@ import {
   recordLiveStream,
   videoFields,
   type VideoOutput,
-} from "@/lib/video-ops";
-import { defaultValues } from "@/lib/forms";
+} from "@/lib/ops/video-ops";
+import { defaultValues } from "@/lib/ops/forms";
 import { FileDrop, FieldInput, OutputPanel, RunButton, StatusLine } from "../../shared/ui";
 import { downloadBlob, formatBytes } from "@/lib/utils";
 

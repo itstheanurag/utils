@@ -10,8 +10,8 @@ import {
   normalizeHex,
   paletteFrom,
   processColor,
-} from "@/lib/color-ops";
-import { defaultValues } from "@/lib/forms";
+} from "@/lib/ops/color-ops";
+import { defaultValues } from "@/lib/ops/forms";
 import { FieldInput, OutputPanel, RunButton, StatusLine } from "../../shared/ui";
 
 export function ColorTool({ tool }: { tool: Tool }) {

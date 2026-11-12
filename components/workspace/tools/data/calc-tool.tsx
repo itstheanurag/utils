@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { ArrowLeftRight, Calculator } from "lucide-react";
 import type { Tool } from "@/lib/registry";
-import { allCalcFields, runCalc } from "@/lib/calc";
-import { fieldsForOptions, defaultValues } from "@/lib/forms";
-import { runTextOp } from "@/lib/text-ops";
+import { allCalcFields, runCalc } from "@/lib/ops/calc";
+import { fieldsForOptions, defaultValues } from "@/lib/ops/forms";
+import { runTextOp } from "@/lib/ops/text-ops";
 import { FieldInput, OutputPanel, RunButton, StatusLine } from "../../shared/ui";
 
 const converterOps = new Set(["base", "roman", "fraction-decimal"]);

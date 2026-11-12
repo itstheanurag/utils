@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CategoryIcon } from "./icon";
-import { categoryTheme } from "@/lib/category-theme";
+import { categoryTheme } from "@/lib/site/category-theme";
 import type { ToolCategory } from "@/lib/registry";
 
 export function CategoryCard({

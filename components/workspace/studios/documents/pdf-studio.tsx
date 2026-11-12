@@ -34,8 +34,8 @@ import {
   ZoomOut,
 } from "lucide-react";
 import type { Tool } from "@/lib/registry";
-import { pdfFields, processPdf, type PdfOutput } from "@/lib/pdf-ops";
-import { defaultValues } from "@/lib/forms";
+import { pdfFields, processPdf, type PdfOutput } from "@/lib/ops/pdf-ops";
+import { defaultValues } from "@/lib/ops/forms";
 import {
   FileDrop,
   FieldInput,
@@ -50,7 +50,7 @@ import {
   StudioShell,
 } from "@/components/studio/studio-shell";
 import { StudioOutputCard } from "@/components/studio/studio-output";
-import type { StudioExportSelection } from "@/lib/export-options";
+import type { StudioExportSelection } from "@/lib/ops/export-options";
 import { cn, downloadBlob, formatBytes } from "@/lib/utils";
 
 type Values = Record<string, string | number | boolean>;

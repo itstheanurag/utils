@@ -11,7 +11,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import type { Field } from "@/lib/forms";
+import type { Field } from "@/lib/ops/forms";
 import { cn, copyText, downloadText, formatBytes } from "@/lib/utils";
 
 export function FieldInput({
