@@ -55,7 +55,7 @@ export function CollectionHub({
               <li key={item.href} className="min-w-0">
                 <Link
                   href={item.href}
-                  className="group flex h-full flex-col border border-dashed border-ink/20 bg-white p-4 transition hover:border-ink/40"
+                  className="depth-card group flex h-full flex-col rounded-2xl border border-ink/10 bg-card p-4 transition hover:border-ink/25"
                 >
                   <span className="flex items-start justify-between gap-2">
                     <span className="text-[13px] font-medium">
@@ -75,7 +75,7 @@ export function CollectionHub({
 
       {count === 0 && (
         <section className="border-b border-dashed border-ink/20 px-5 py-8 sm:px-8 lg:px-10">
-          <div className="max-w-2xl border border-dashed border-ink/20 bg-white p-6">
+          <div className="depth-card max-w-2xl rounded-2xl border border-ink/10 bg-card p-6">
             <p className="text-[13px] font-medium">
               The first pages are in research.
             </p>
@@ -89,7 +89,7 @@ export function CollectionHub({
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="inline-flex items-center gap-1 rounded-full border border-dashed border-ink/25 bg-paper px-3 py-1.5 text-[11px] font-medium text-muted transition hover:border-ink/40 hover:text-ink"
+                  className="inline-flex items-center gap-1 rounded-full border border-line bg-paper px-3 py-1.5 text-[11px] font-medium text-muted transition hover:border-ink/30 hover:text-ink"
                 >
                   {link.label}
                   <ArrowUpRight className="h-3 w-3" />

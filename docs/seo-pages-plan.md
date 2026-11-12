@@ -1,36 +1,48 @@
 # Programmatic SEO plan — comparison, alternatives and best-tool pages
 
 **Branch:** `seo-pages` (created from `main`)
-**Status:** Phase 0 implemented; no comparison/alternative/roundup pages published yet
+**Status:** Phase 0 implemented; Phase 1 in progress (2 reference pages live)
 **Skills used:** `programmatic-seo`, `seo-competitor-pages` (installed in `.agents/skills/`)
 
 ### Phase 0 shipped
 
-- Duplicate tool pages canonicalised (`lib/seo-canonical.ts`), excluded from the sitemap, and removed from related-tool links, search results and catalogue links.
-- `lastModified` now comes from real review dates (`lib/content-dates.ts`), not `new Date()` per build.
+- Duplicate tool pages canonicalised (`lib/seo/seo-canonical.ts`), excluded from the sitemap, and removed from related-tool links, search results and catalogue links.
+- `lastModified` now comes from real review dates (`lib/seo/content-dates.ts`), not `new Date()` per build.
 - Sitemap split into `/site/sitemap.xml`, `/category/sitemap.xml`, `/tools/sitemap.xml` and the three SEO families, with `/sitemap.xml` as the index.
 - `/compare`, `/alternatives` and `/best` hubs scaffolded with editorial copy, breadcrumb schema and an empty state. They stay `noindex` until they list at least one page.
-- Data model and 8 competitor records seeded in `lib/seo-pages.ts`.
+- Data model and 8 competitor records seeded in `lib/seo/seo-pages.ts`.
 - Validation script at `scripts/seo-check.ts` (`bun run seo:check`).
 - Footer links to the new hubs render automatically once the families have pages.
 - `/recent` was already `noindex`; confirmed.
+
+### Phase 1 progress
+
+Live and indexable (43 pages):
+
+- **22 format comparisons:** the image, data, media, document and design sets, including `png-vs-jpg`, `webp-vs-png`, `webp-vs-jpg`, `avif-vs-webp`, `svg-vs-png`, `heic-vs-jpg`, `gif-vs-webp`, `ico-vs-png`, `json-vs-yaml`, `json-vs-xml`, `xml-vs-yaml`, `csv-vs-json`, `markdown-vs-html`, `base64-vs-hex`, `srt-vs-vtt`, `mp3-vs-wav`, `mp4-vs-webm`, `mov-vs-mp4`, `pdf-vs-jpg`, `pdf-vs-docx`, `hex-vs-rgb`, `rgb-vs-cmyk`.
+- **12 alternatives:** `tinypng`, `ilovepdf`, `smallpdf`, `adobe-acrobat-online`, `pdf24`, `squoosh`, `cloudconvert`, `freeconvert`, `photopea`, `kapwing`, `clideo`, `veed`.
+- **9 best-tool roundups:** `free-image-compressors`, `free-image-converters`, `free-pdf-tools`, `free-json-formatters`, `free-password-generators`, `free-video-trimmers`, `free-subtitle-converters`, `free-audio-converters`, `free-qr-code-generators`.
+
+All are server-rendered with `WebPage` + `Article` + `BreadcrumbList` + `FAQPage` JSON-LD; alternatives and roundups also emit `ItemList`. They are in the split sitemaps and `llms.txt`, and are linked from the relevant tool pages, category pages, hubs and footer. The three families also have generated Open Graph and Twitter images, and every category page now includes a local Tool Finder that searches that shelf. The `/compare`, `/alternatives` and `/best` hubs are indexable now that they list real pages.
+
+To scale: add records to `lib/seo/seo-pages.ts`; the routes, sitemaps, hubs, footer links and tool-page cross-links update automatically. Run `bun run seo:check` before publishing each batch.
 
 ---
 
 ## 0. TL;DR
 
-utils.sbs already has the hard part: 584 working tools across 30 categories, unique per-tool copy, category hubs, structured data, `sitemap.xml`, `robots.txt`, and an AI-readable `llms.txt`. What it does not have is **commercial-intent pages** — the pages people read *before* they choose a tool.
+utils.sbs already has the hard part: 600 working tools across 30 categories, unique per-tool copy, category hubs, structured data, `sitemap.xml`, `robots.txt`, and an AI-readable `llms.txt`. What it does not have is **commercial-intent pages** — the pages people read _before_ they choose a tool.
 
 We should add four page families, in this order:
 
-| Family | URL | Intent | Launch count | Why it fits utils.sbs |
-|---|---|---|---|---|
-| **Format comparisons** | `/compare/png-vs-jpg` | “Which format should I use?” | 12–38 | Each page maps directly to an existing converter/compressor. Factual, low-risk, genuinely useful. |
-| **Alternatives** | `/alternatives/ilovepdf` | “I want a different option than X” | 8–16 | utils.sbs is a credible free, no-upload replacement. We can be honest about competitors. |
-| **Best-tool roundups** | `/best/free-pdf-tools` | “What is the best tool for X?” | 6–12 | We have a real catalogue and a privacy differentiator; roundups become the category hub for buyers. |
-| **Hub pages** | `/compare`, `/alternatives`, `/best` | Browse / discovery | 3 | Crawl paths and internal-link distribution. |
+| Family                 | URL                                  | Intent                             | Launch count | Why it fits utils.sbs                                                                               |
+| ---------------------- | ------------------------------------ | ---------------------------------- | ------------ | --------------------------------------------------------------------------------------------------- |
+| **Format comparisons** | `/compare/png-vs-jpg`                | “Which format should I use?”       | 12–38        | Each page maps directly to an existing converter/compressor. Factual, low-risk, genuinely useful.   |
+| **Alternatives**       | `/alternatives/ilovepdf`             | “I want a different option than X” | 8–16         | utils.sbs is a credible free, no-upload replacement. We can be honest about competitors.            |
+| **Best-tool roundups** | `/best/free-pdf-tools`               | “What is the best tool for X?”     | 6–12         | We have a real catalogue and a privacy differentiator; roundups become the category hub for buyers. |
+| **Hub pages**          | `/compare`, `/alternatives`, `/best` | Browse / discovery                 | 3            | Crawl paths and internal-link distribution.                                                         |
 
-**Do not** create an indexed page for every pair of utils tools (“Merge PDF vs Split PDF”). Those have no search demand and would be thin content. Tool-choosing comparisons belong *inside* category pages as an interactive section, not as standalone URLs.
+**Do not** create an indexed page for every pair of utils tools (“Merge PDF vs Split PDF”). Those have no search demand and would be thin content. Tool-choosing comparisons belong _inside_ category pages as an interactive section, not as standalone URLs.
 
 **Recommendation:** launch **26 pages** (12 compare + 8 alternatives + 6 best) after fixing the technical issues in §10, measure for 60–90 days, then expand only the families that earn impressions. Quality over count is the whole strategy here.
 
@@ -62,7 +74,7 @@ From `seo-competitor-pages`:
 
 ### Working in our favour
 
-- 584 server-rendered tool pages with `generateStaticParams`, `generateMetadata`, canonicals and OG/Twitter metadata.
+- 600 server-rendered tool pages with `generateStaticParams`, `generateMetadata`, canonicals and OG/Twitter metadata.
 - Strong per-tool JSON-LD: `WebApplication`, `WebPage`, `BreadcrumbList`, `HowTo`, `FAQPage`.
 - Category pages with `CollectionPage` + `ItemList`, category-specific copy and FAQs.
 - `sitemap.xml`, `robots.txt` (AI crawlers explicitly allowed), `llms.txt`, `llms-full.txt`.
@@ -73,8 +85,8 @@ From `seo-competitor-pages`:
 
 1. **31 duplicate tool names.** Examples: `basic-calculator` / `basic-calculator-math`, `json-formatter` / `json-formatter-dev`, `srt-to-vtt` vs no duplicate but `url-encoder` / `url-encoder-dev`. These pairs target the same query and split internal links. This is keyword cannibalisation.
 2. **Sitemap freshness is fake.** `lastModified: now` is applied to every URL on every build. Crawlers learn to ignore it. Use real content dates (tool registry version, page `verifiedAt`).
-3. **One sitemap for everything.** At 584+ URLs it works, but splitting by page type makes diagnosis and indexation control much easier.
-4. **Near-identical meta description pattern** on every tool (“… Free, no sign-up, and processed in your browser.”). Fine at 584, risky when new families arrive. Give comparison/alternatives pages hand-written meta.
+3. **One sitemap for everything.** At 600+ URLs it works, but splitting by page type makes diagnosis and indexation control much easier.
+4. **Near-identical meta description pattern** on every tool (“… Free, no sign-up, and processed in your browser.”). Fine at 600, risky when new families arrive. Give comparison/alternatives pages hand-written meta.
 5. **No commercial-intent layer.** Tool pages answer “how do I do X”. They do not answer “what should I use instead of X”, “X vs Y”, or “best X”. That is the gap this plan fills.
 6. **`/recent` is client-state driven** and likely thin for crawlers — consider `noindex`.
 7. **No comparison/alternatives/best links in navigation, footer, sitemap or `llms.txt` yet.**
@@ -99,20 +111,20 @@ Each page must answer:
 
 **Launch set (12):**
 
-| Slug | Maps to tool |
-|---|---|
-| `png-vs-jpg` | `image-converter`, `image-compressor` |
-| `webp-vs-png` | `image-converter` |
-| `webp-vs-jpg` | `image-converter` |
-| `avif-vs-webp` | `image-converter` |
-| `svg-vs-png` | `image-converter` |
-| `heic-vs-jpg` | `image-converter` |
-| `gif-vs-webp` | `video-to-gif`, `image-converter` |
-| `pdf-vs-docx` | `pdf-to-text`, `text-to-pdf` |
-| `pdf-vs-jpg` | `pdf-to-images` |
-| `mp4-vs-webm` | `video-compressor` |
-| `mp3-vs-wav` | `audio-converter` |
-| `json-vs-yaml` | `json-to-yaml-converter` |
+| Slug           | Maps to tool                          |
+| -------------- | ------------------------------------- |
+| `png-vs-jpg`   | `image-converter`, `image-compressor` |
+| `webp-vs-png`  | `image-converter`                     |
+| `webp-vs-jpg`  | `image-converter`                     |
+| `avif-vs-webp` | `image-converter`                     |
+| `svg-vs-png`   | `image-converter`                     |
+| `heic-vs-jpg`  | `image-converter`                     |
+| `gif-vs-webp`  | `video-to-gif`, `image-converter`     |
+| `pdf-vs-docx`  | `pdf-to-text`, `text-to-pdf`          |
+| `pdf-vs-jpg`   | `pdf-to-images`                       |
+| `mp4-vs-webm`  | `video-compressor`                    |
+| `mp3-vs-wav`   | `audio-converter`                     |
+| `json-vs-yaml` | `json-to-yaml-converter`              |
 
 **Phase-2 pool (up to 38):** `flac-vs-mp3`, `aac-vs-mp3`, `ogg-vs-mp3`, `mov-vs-mp4`, `mkv-vs-mp4`, `gif-vs-mp4`, `tiff-vs-png`, `bmp-vs-png`, `ico-vs-png`, `heic-vs-png`, `pdf-a-vs-pdf`, `srt-vs-vtt`, `ass-vs-srt`, `json-vs-xml`, `csv-vs-json`, `csv-vs-excel`, `xml-vs-yaml`, `markdown-vs-html`, `html-vs-pdf`, `base64-vs-hex`, `utf8-vs-ascii`, `rgb-vs-cmyk`, `hsl-vs-rgb`, `hex-vs-rgb`, `pdf-vs-png`, `webp-vs-avif`, `wav-vs-flac`, `mp4-vs-mov`.
 
@@ -125,16 +137,16 @@ Do **not** publish a pair that has no meaningful difference or no matching tool.
 
 **Launch set (8):**
 
-| Competitor | Slug | Our strongest replacement |
-|---|---|---|
-| iLovePDF | `/alternatives/ilovepdf` | PDF tools + PDF studio |
-| Smallpdf | `/alternatives/smallpdf` | PDF tools + PDF studio |
-| Adobe Acrobat online | `/alternatives/adobe-acrobat-online` | PDF + document tools |
-| TinyPNG | `/alternatives/tinypng` | `image-compressor` |
-| Squoosh | `/alternatives/squoosh` | `image-compressor`, `image-converter` |
-| CloudConvert | `/alternatives/cloudconvert` | converters + media tools |
-| Convertio | `/alternatives/convertio` | converters + media tools |
-| Photopea | `/alternatives/photopea` | photo tools + image studio |
+| Competitor           | Slug                                 | Our strongest replacement             |
+| -------------------- | ------------------------------------ | ------------------------------------- |
+| iLovePDF             | `/alternatives/ilovepdf`             | PDF tools + PDF studio                |
+| Smallpdf             | `/alternatives/smallpdf`             | PDF tools + PDF studio                |
+| Adobe Acrobat online | `/alternatives/adobe-acrobat-online` | PDF + document tools                  |
+| TinyPNG              | `/alternatives/tinypng`              | `image-compressor`                    |
+| Squoosh              | `/alternatives/squoosh`              | `image-compressor`, `image-converter` |
+| CloudConvert         | `/alternatives/cloudconvert`         | converters + media tools              |
+| Convertio            | `/alternatives/convertio`            | converters + media tools              |
+| Photopea             | `/alternatives/photopea`             | photo tools + image studio            |
 
 **Phase-2 pool:** `remove-bg`, `kapwing`, `clideo`, `veed`, `freeconvert`, `sejda`, `pdf24`, `iloveimg`, `jsonformatter-org`, `jsonlint`, `regex101`, `qrcode-monkey`, `coolors`, `wordcounter-net`, `charactercountonline`, `zamzar`, `online-convert`, `browserframe`, `shots-so`.
 
@@ -159,14 +171,14 @@ Do **not** publish a pair that has no meaningful difference or no matching tool.
 
 **Launch set (6):**
 
-| Slug | Includes |
-|---|---|
-| `/best/free-pdf-tools` | Merge, split, compress, sign, convert; utils PDF tools + 5 competitors |
-| `/best/free-image-compressors` | utils compressor + TinyPNG, Squoosh, iLoveIMG, etc. |
-| `/best/free-json-formatters` | utils formatter + JSON Formatter, JSONLint, etc. |
-| `/best/free-video-trimmers` | utils video trimmer + Kapwing, Clideo, etc. |
-| `/best/free-qr-code-generators` | utils QR tools + QR Code Monkey, etc. |
-| `/best/free-subtitle-converters` | utils SRT/VTT tools + 4 competitors |
+| Slug                             | Includes                                                               |
+| -------------------------------- | ---------------------------------------------------------------------- |
+| `/best/free-pdf-tools`           | Merge, split, compress, sign, convert; utils PDF tools + 5 competitors |
+| `/best/free-image-compressors`   | utils compressor + TinyPNG, Squoosh, iLoveIMG, etc.                    |
+| `/best/free-json-formatters`     | utils formatter + JSON Formatter, JSONLint, etc.                       |
+| `/best/free-video-trimmers`      | utils video trimmer + Kapwing, Clideo, etc.                            |
+| `/best/free-qr-code-generators`  | utils QR tools + QR Code Monkey, etc.                                  |
+| `/best/free-subtitle-converters` | utils SRT/VTT tools + 4 competitors                                    |
 
 **Phase-2 pool:** `free-image-converters`, `free-audio-converters`, `free-csv-tools`, `free-seo-tools`, `free-password-generators`, `free-invoice-generators`, `free-color-palette-tools`, `free-mockup-generators`.
 
@@ -186,7 +198,7 @@ Do **not** publish a pair that has no meaningful difference or no matching tool.
 
 True `[A] vs [B]` competitor pages (e.g. “iLovePDF vs Smallpdf”) are high-competition, high-effort and would make us a review site rather than a tool site. They are also the easiest place to publish unfair or unverifiable claims.
 
-**Rule:** do not build these until the alternatives/roundups prove traction. If we do, limit to 5 pages where utils.sbs is the *third* option in a clearly labelled comparison, and only with verified testing. A weak “vs” page is worse than no page.
+**Rule:** do not build these until the alternatives/roundups prove traction. If we do, limit to 5 pages where utils.sbs is the _third_ option in a clearly labelled comparison, and only with verified testing. A weak “vs” page is worse than no page.
 
 ### 3.5 The anti-pattern: pairwise pages for our own tools
 
@@ -244,7 +256,7 @@ Cross-link related pages inside each family: `png-vs-jpg` ↔ `webp-vs-png` ↔ 
 
 ## 5. Data model (single source of truth)
 
-Create `lib/seo-pages.ts`. Content lives here, not in JSX, so pages are generated consistently and facts are auditable. Suggested shape:
+Create `lib/seo/seo-pages.ts`. Content lives here, not in JSX, so pages are generated consistently and facts are auditable. Suggested shape:
 
 ```ts
 export type Source = { label: string; url: string };
@@ -255,34 +267,34 @@ export type Competitor = {
   url: string;
   categorySlugs: string[];
   pricing: "free" | "freemium" | "paid";
-  freeTier: string;          // e.g. "2 files/day, 10 MB"
+  freeTier: string; // e.g. "2 files/day, 10 MB"
   accountRequired: boolean;
-  uploadsFiles: boolean;     // cloud vs local processing
+  uploadsFiles: boolean; // cloud vs local processing
   batch: boolean;
   api: boolean;
   strengths: string[];
   limitations: string[];
   sources: Source[];
-  lastVerified: string;      // ISO date
+  lastVerified: string; // ISO date
 };
 
 export type FormatComparison = {
-  slug: string;              // "png-vs-jpg"
+  slug: string; // "png-vs-jpg"
   a: { name: string; summary: string };
   b: { name: string; summary: string };
-  verdict: string;           // 60-100 word quick answer
+  verdict: string; // 60-100 word quick answer
   rows: { label: string; a: string; b: string }[];
   chooseA: string[];
   chooseB: string[];
   gotchas: string[];
-  toolSlugs: string[];       // existing registry slugs
+  toolSlugs: string[]; // existing registry slugs
   faqs: { question: string; answer: string }[];
   related: string[];
   reviewed: string;
 };
 
 export type AlternativePage = {
-  slug: string;              // competitor slug
+  slug: string; // competitor slug
   competitor: Competitor;
   intro: string;
   quickPicks: { label: string; pick: string }[];
@@ -337,6 +349,7 @@ export const comparisonBySlug = new Map(...);
 **Publishing gate:** a page is only exported if `reviewed` is set, every competitor has a `lastVerified` within 12 months, every `toolSlugs` entry exists in `lib/registry.ts`, and `alternatives.length >= 5` / `items.length >= 6`. Failing pages are either omitted from `generateStaticParams` and the sitemap, or shipped `noindex` until complete.
 
 **Validation script** (`scripts/seo-check.mjs` or a `bun test`):
+
 - Slugs unique and URL-safe.
 - Every referenced tool exists.
 - No empty verdict/intro/FAQ.
@@ -413,12 +426,12 @@ Each hub gets 150–250 words of unique orientation copy (what the set covers, h
 
 Keep it accurate and minimal. Over-marking causes manual-action risk.
 
-| Page | JSON-LD |
-|---|---|
+| Page              | JSON-LD                                                                                                                      |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Format comparison | `WebPage` + `BreadcrumbList` + `FAQPage` (only for visible FAQs) + `Article` with `author` (Organization) and `dateModified` |
-| Alternatives | `WebPage` + `BreadcrumbList` + `ItemList` of `SoftwareApplication` + `FAQPage` |
-| Best roundup | `WebPage` + `BreadcrumbList` + `ItemList` + `FAQPage` + `Article` |
-| Hubs | `CollectionPage` + `BreadcrumbList` + `ItemList` |
+| Alternatives      | `WebPage` + `BreadcrumbList` + `ItemList` of `SoftwareApplication` + `FAQPage`                                               |
+| Best roundup      | `WebPage` + `BreadcrumbList` + `ItemList` + `FAQPage` + `Article`                                                            |
+| Hubs              | `CollectionPage` + `BreadcrumbList` + `ItemList`                                                                             |
 
 **Do not** add `AggregateRating` or `Review` unless we have a real, documented testing methodology and genuine ratings. Google’s review-snippet rules treat self-serving reviews harshly, and fake ratings are a fast route to a manual action. `SoftwareApplication` entries can include `offers` (price 0 or the competitor’s actual starting price) and `applicationCategory`.
 
@@ -432,7 +445,7 @@ FAQ rich results are now limited by Google, but `FAQPage` still helps entity und
 
 Split with Next’s `generateSitemaps` into separate files:
 
-- `/sitemap/tools.xml` (584)
+- `/sitemap/tools.xml` (569 canonical tool pages)
 - `/sitemap/categories.xml` (30)
 - `/sitemap/compare.xml`
 - `/sitemap/alternatives.xml`
@@ -496,13 +509,15 @@ Do these before or alongside Phase 1:
 ## 11. Phased rollout
 
 ### Phase 0 — foundations (1–2 days)
+
 - Branch `seo-pages` (done).
 - Fix duplicates decision + sitemap dates + sitemap split + `noindex /recent`.
-- Add `lib/seo-pages.ts` types, 8 competitors seeded, validation script.
+- Add `lib/seo/seo-pages.ts` types, 8 competitors seeded, validation script.
 - Add hubs `/compare`, `/alternatives`, `/best` with intro copy and links (can launch indexable with the first pages).
 - Add footer/nav links.
 
 ### Phase 1 — first 26 pages (1–2 weeks of content work)
+
 - 12 format comparisons.
 - 8 alternatives.
 - 6 best roundups.
@@ -511,17 +526,29 @@ Do these before or alongside Phase 1:
 - Submit sitemaps in Google Search Console and Bing Webmaster Tools; request indexing selectively (hubs + top 5 pages).
 
 ### Phase 2 — expand (weeks 3–6)
+
 - Add 12–20 more comparisons and 4–6 alternatives/roundups **only if Phase 1 pages are indexing and earning impressions**.
 - Add “Which tool do I need?” chooser to category pages.
 - Add contextual “Compare formats / Alternatives / Best” modules to the top 20 tool pages.
 
 ### Phase 3 — review and prune (day 60–90)
+
 - Review GSC by family: submitted vs indexed, impressions, clicks, average position.
 - Rewrite titles/metas on pages with impressions but low CTR.
 - Merge or prune zero-impression pages.
 - Decide whether competitor “vs” pages are worth it.
 
+Phase 3 tooling is now in place:
+
+- `bun run seo:audit` checks titles, descriptions, internal links, competitor freshness, thin content and matrix shape, then writes `docs/seo-audit.md` and `docs/seo-refresh-queue.md`.
+- `docs/seo-phase-3.md` is the weekly/first-setup/pruning runbook.
+- Reversed comparison URLs (for example `/compare/jpg-vs-png`) permanently redirect to the canonical pair.
+- Titles and descriptions are clamped to a consistent meta length.
+
+The remaining Phase 3 work needs Search Console and Bing access: submit the sitemap index, then review indexation and performance after 60–90 days.
+
 ### Phase 4 — only if justified
+
 - 5 verified competitor-vs-competitor pages with utils as a third option.
 - Consider localized versions only if there is demand; do not machine-translate 500 pages.
 
@@ -530,11 +557,13 @@ Do these before or alongside Phase 1:
 ## 12. Measurement
 
 **Leading indicators (first 30 days):**
+
 - Indexation rate per family (`indexed / submitted`) — target > 80% for complete pages.
 - Impressions per family in GSC.
 - Crawl status and any “Crawled — currently not indexed” clusters.
 
 **Trailing indicators (60–120 days):**
+
 - Clicks and average position for target patterns.
 - CTR by template (compare vs alternatives vs best).
 - Tool opens / sessions originating from SEO pages (Vercel Analytics or event tracking).
@@ -548,16 +577,16 @@ Targets for the first 90 days should be modest and quality-based: 20+ indexed pa
 
 ## 13. Risks and guardrails
 
-| Risk | Mitigation |
-|---|---|
-| Thin/duplicate programmatic pages | Data completeness gate, word floors, manual review, 26-page launch. |
-| Competitor facts go stale or are wrong | `lastVerified` + sources, quarterly refresh, remove unverifiable claims. |
-| Legal / trademark complaints | Descriptive use only, no logos, balanced tone, disclosure, no fake ratings. |
-| Cannibalising existing tool pages | Comparisons target format/choice intent; tool pages target “how to do X”; cross-link rather than duplicate. |
-| Split authority across subdomains | Keep the new families on the main domain; consolidate. |
-| Index bloat | Sitemap splits, noindex incomplete pages, prune after 90 days. |
-| AI-generated content signals | Human verification, real testing, named editorial process, no mass auto-publish. |
-| Expectation mismatch | These pages compound slowly; report leading indicators, not just traffic. |
+| Risk                                   | Mitigation                                                                                                  |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Thin/duplicate programmatic pages      | Data completeness gate, word floors, manual review, 26-page launch.                                         |
+| Competitor facts go stale or are wrong | `lastVerified` + sources, quarterly refresh, remove unverifiable claims.                                    |
+| Legal / trademark complaints           | Descriptive use only, no logos, balanced tone, disclosure, no fake ratings.                                 |
+| Cannibalising existing tool pages      | Comparisons target format/choice intent; tool pages target “how to do X”; cross-link rather than duplicate. |
+| Split authority across subdomains      | Keep the new families on the main domain; consolidate.                                                      |
+| Index bloat                            | Sitemap splits, noindex incomplete pages, prune after 90 days.                                              |
+| AI-generated content signals           | Human verification, real testing, named editorial process, no mass auto-publish.                            |
+| Expectation mismatch                   | These pages compound slowly; report leading indicators, not just traffic.                                   |
 
 ---
 
