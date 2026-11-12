@@ -7,14 +7,24 @@ import {
   mockupFields,
   renderMockup,
   type MockupOutput,
-} from "@/lib/mockup-ops";
-import { defaultValues } from "@/lib/forms";
+} from "@/lib/ops/mockup-ops";
+import { defaultValues } from "@/lib/ops/forms";
 import { FileDrop, FieldInput, RunButton, StatusLine } from "../../shared/ui";
 import { downloadBlob } from "@/lib/utils";
 
-export function MockupTool({ tool }: { tool: Tool }) {
+export function MockupTool({
+  tool,
+  initialFile,
+  hideUpload = false,
+  onResult,
+}: {
+  tool: Tool;
+  initialFile?: File | null;
+  hideUpload?: boolean;
+  onResult?: (result: MockupOutput | null) => void;
+}) {
   const fields = mockupFields[tool.op] ?? [];
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<File[]>(initialFile ? [initialFile] : []);
   const [values, setValues] = useState<
     Record<string, string | number | boolean>
   >(() => defaultValues(fields));
@@ -23,6 +33,17 @@ export function MockupTool({ tool }: { tool: Tool }) {
   const [error, setError] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const firstRun = useRef(true);
+
+  useEffect(() => {
+    if (initialFile) {
+      setFiles([initialFile]);
+      setResult(null);
+    }
+  }, [initialFile]);
+
+  useEffect(() => {
+    onResult?.(result);
+  }, [result, onResult]);
 
   async function run(nextValues = values, nextFiles = files) {
     if (!nextFiles[0]) return;
@@ -57,16 +78,18 @@ export function MockupTool({ tool }: { tool: Tool }) {
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
       <div className="space-y-4">
-        <FileDrop
-          files={files}
-          onFiles={(next) => {
-            setFiles(next);
-            setResult(null);
-          }}
-          accept="image/*"
-          label="Drop a screenshot or artwork"
-          hint="PNG, JPG, WebP"
-        />
+        {!hideUpload && (
+          <FileDrop
+            files={files}
+            onFiles={(next) => {
+              setFiles(next);
+              setResult(null);
+            }}
+            accept="image/*"
+            label="Drop a screenshot or artwork"
+            hint="PNG, JPG, WebP"
+          />
+        )}
         {fields.length > 0 && (
           <div className="rounded-xl border border-line bg-paper/50 p-3">
             <div className="grid gap-3 sm:grid-cols-2">

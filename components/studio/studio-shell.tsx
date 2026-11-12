@@ -4,11 +4,11 @@ import { useState, type ReactNode } from "react";
 import { Clapperboard, Download, RefreshCw, X } from "lucide-react";
 import { StudioExportDialog } from "@/components/studio/export-dialog";
 import { cn } from "@/lib/utils";
-import type { StudioAssetInfo } from "@/lib/studio";
+import type { StudioAssetInfo } from "@/lib/ops/studio";
 import type {
   StudioExportConfig,
   StudioExportSelection,
-} from "@/lib/export-options";
+} from "@/lib/ops/export-options";
 
 export function StudioShell({
   label,
@@ -82,7 +82,9 @@ export function StudioShell({
             <button
               type="button"
               onClick={() => setExportOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-1.5 text-[10px] font-medium text-paper transition hover:bg-ink-soft"
+              disabled={!asset}
+              title={asset ? "Export the edited image" : "Load an image first"}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-1.5 text-[10px] font-medium text-paper transition hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Download className="h-3 w-3 text-lime" /> Export
             </button>

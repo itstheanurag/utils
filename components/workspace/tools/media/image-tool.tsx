@@ -8,8 +8,8 @@ import {
   MousePointer2,
 } from "lucide-react";
 import type { Tool } from "@/lib/registry";
-import { imageFields, processImage, type ImageOutput } from "@/lib/image-ops";
-import { defaultValues } from "@/lib/forms";
+import { imageFields, processImage, type ImageOutput } from "@/lib/ops/image-ops";
+import { defaultValues } from "@/lib/ops/forms";
 import {
   FileDrop,
   FieldInput,
@@ -20,19 +20,45 @@ import {
 } from "../../shared/ui";
 import { cn, downloadBlob, loadImage } from "@/lib/utils";
 
-export function ImageTool({ tool }: { tool: Tool }) {
+export function ImageTool({
+  tool,
+  initialFiles,
+  hideUpload = false,
+  onResult,
+}: {
+  tool: Tool;
+  initialFiles?: File[];
+  hideUpload?: boolean;
+  onResult?: (result: ImageOutput | null) => void;
+}) {
   const fields = tool.op === "image-to-pdf" ? [] : (imageFields[tool.op] ?? []);
   const isBase64Input = tool.op === "from-base64";
   const multiple = Boolean(tool.multiple);
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<File[]>(initialFiles ?? []);
   const [values, setValues] = useState<
     Record<string, string | number | boolean>
   >(() => defaultValues(fields));
   const [textInput, setTextInput] = useState("");
   const [preview, setPreview] = useState("");
   const [result, setResult] = useState<ImageOutput | null>(null);
+  const [showResult, setShowResult] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!initialFiles?.length) return;
+    setFiles(initialFiles);
+    setResult(null);
+    setError("");
+  }, [initialFiles]);
+
+  useEffect(() => {
+    onResult?.(result);
+  }, [result, onResult]);
+
+  useEffect(() => {
+    if (result) setShowResult(true);
+  }, [result]);
 
   useEffect(() => {
     if (!files.length) {
@@ -70,7 +96,7 @@ export function ImageTool({ tool }: { tool: Tool }) {
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
       <div className="space-y-4">
-        {isBase64Input ? (
+        {hideUpload ? null : isBase64Input ? (
           <div className="space-y-1.5">
             <label className="text-[11px] font-medium text-ink/75">
               Base64 image string or data URI
@@ -141,7 +167,9 @@ export function ImageTool({ tool }: { tool: Tool }) {
                 ? "Load sampler"
                 : tool.op === "to-pdf"
                   ? "Create PDF"
-                  : "Process image"}
+                  : tool.op === "collage"
+                    ? "Compose collage"
+                    : "Process image"}
         </RunButton>
         <StatusLine
           loading={loading}
@@ -171,11 +199,39 @@ export function ImageTool({ tool }: { tool: Tool }) {
         {tool.op !== "color-picker" &&
           (preview || resultUrl || hasImageResult) && (
             <div className="overflow-hidden rounded-xl border border-ink/10 bg-card">
-              <div className="flex items-center justify-between border-b border-line bg-paper/60 px-3 py-2">
-                <span className="mono-label text-muted">
-                  {result ? "Result" : "Preview"}
-                </span>
-                {result?.meta && (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper/60 px-3 py-2">
+                <div className="flex items-center gap-2">
+                  <span className="mono-label text-muted">
+                    {showResult && result ? "Result" : "Original"}
+                  </span>
+                  {result && (
+                    <div className="flex rounded-full border border-line bg-card p-0.5 font-mono text-[9px]">
+                      <button
+                        type="button"
+                        onClick={() => setShowResult(false)}
+                        className={
+                          showResult
+                            ? "rounded-full px-2 py-0.5 text-muted hover:text-ink"
+                            : "rounded-full bg-ink px-2 py-0.5 text-paper"
+                        }
+                      >
+                        Original
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowResult(true)}
+                        className={
+                          showResult
+                            ? "rounded-full bg-ink px-2 py-0.5 text-paper"
+                            : "rounded-full px-2 py-0.5 text-muted hover:text-ink"
+                        }
+                      >
+                        Result
+                      </button>
+                    </div>
+                  )}
+                </div>
+                {result?.meta && showResult && (
                   <span className="rounded-full bg-lime/60 px-2 py-0.5 font-mono text-[9px]">
                     {result.meta}
                   </span>
@@ -184,10 +240,26 @@ export function ImageTool({ tool }: { tool: Tool }) {
               <div className="checkerboard flex min-h-[300px] max-h-[560px] items-center justify-center overflow-auto p-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={resultUrl || preview}
-                  alt="Image preview"
-                  className="max-h-[530px] w-auto max-w-full rounded-lg object-contain shadow-sm"
+                  src={showResult && resultUrl ? resultUrl : preview}
+                  alt={
+                    showResult && result
+                      ? "Processed image preview"
+                      : "Original image preview"
+                  }
+                  className="max-h-[530px] w-auto max-w-full rounded-lg object-contain shadow-sm ring-1 ring-ink/10"
                 />
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 text-[10px] text-muted">
+                <span>
+                  {showResult && result
+                    ? "Processed image — compare it with the original"
+                    : "Original image — not yet processed"}
+                </span>
+                <span className="font-mono">
+                  {showResult && result
+                    ? result.meta ?? "Result"
+                    : "Source"}
+                </span>
               </div>
             </div>
           )}

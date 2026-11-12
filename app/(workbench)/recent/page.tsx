@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function RecentPage() {
   return (
-    <div className="mx-auto max-w-[980px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+    <div className="mx-auto max-w-[1180px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
       <p className="mono-label text-muted">Recent</p>
       <h1 className="serif mt-4 text-5xl leading-[0.9] tracking-[-0.04em] sm:text-7xl">
         Pick up where you left off.
