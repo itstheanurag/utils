@@ -8,10 +8,10 @@ Generated 2026-11-12.
 | --- | ---: | --- |
 | Comparisons | 24 | https://utils.sbs/compare/sitemap.xml |
 | Alternatives | 12 | https://utils.sbs/alternatives/sitemap.xml |
-| Roundups | 10 | https://utils.sbs/best/sitemap.xml |
-| **Total** | **46** | https://utils.sbs/sitemap.xml |
+| Roundups | 11 | https://utils.sbs/best/sitemap.xml |
+| **Total** | **47** | https://utils.sbs/sitemap.xml |
 
-- Tools: 608
+- Tools: 609
 - Categories: 30
 - Competitors: 13
 - Canonical duplicate mappings: 31

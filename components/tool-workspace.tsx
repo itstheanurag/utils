@@ -10,6 +10,7 @@ import { PdfTool } from "./workspace/tools/documents/pdf-tool";
 import { PdfRedactor } from "./workspace/tools/documents/pdf-redactor";
 import { PdfStudio } from "./workspace/studios/documents/pdf-studio";
 import { DataTool } from "./workspace/tools/data/data-tool";
+import { ChartTool } from "./workspace/tools/data/chart-tool";
 import { SubtitleTool } from "./workspace/tools/media/subtitle-tool";
 import { AudioTool } from "./workspace/tools/media/audio-tool";
 import { VideoTool } from "./workspace/tools/media/video-tool";
@@ -67,6 +68,7 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
       if (PDF_LEGACY_OPS.has(tool.op)) return <PdfTool tool={tool} />;
       return <PdfStudio tool={tool} />;
     case "data":
+      if (tool.op === "chart") return <ChartTool tool={tool} />;
       return <DataTool tool={tool} />;
     case "subtitle":
       return <SubtitleTool tool={tool} />;

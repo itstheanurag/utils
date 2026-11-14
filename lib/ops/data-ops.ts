@@ -326,6 +326,51 @@ export const dataFields: Record<string, Field[]> = {
       ],
     },
   ],
+  chart: [
+    {
+      key: "type",
+      label: "Chart type",
+      type: "select",
+      defaultValue: "bar",
+      options: [
+        { value: "bar", label: "Bar" },
+        { value: "line", label: "Line" },
+        { value: "area", label: "Area" },
+        { value: "pie", label: "Pie" },
+        { value: "scatter", label: "Scatter" },
+        { value: "histogram", label: "Histogram" },
+      ],
+    },
+    {
+      key: "title",
+      label: "Chart title",
+      type: "text",
+      placeholder: "Revenue by month",
+    },
+    {
+      key: "x",
+      label: "X axis / category column",
+      type: "text",
+      placeholder: "month",
+    },
+    {
+      key: "y",
+      label: "Y axis / value column",
+      type: "text",
+      placeholder: "revenue",
+    },
+    {
+      key: "aggregate",
+      label: "Aggregate",
+      type: "select",
+      defaultValue: "sum",
+      options: [
+        { value: "sum", label: "Sum" },
+        { value: "avg", label: "Average" },
+        { value: "count", label: "Count rows" },
+      ],
+    },
+  ],
 };
 
 function detectDelimiter(text: string): string {

@@ -212,4 +212,20 @@ export const data: Row[] = [
       "data",
       "csv-head-tail",
     ],
+    [
+      "csv-chart",
+      "CSV Chart Generator",
+      "Turn a CSV table into a bar, line, area, pie, scatter or histogram chart.",
+      "data",
+      "chart",
+      {
+        keywords: [
+          "graph",
+          "plot",
+          "chart maker",
+          "data visualisation",
+          "data visualization",
+        ],
+      },
+    ],
   ];

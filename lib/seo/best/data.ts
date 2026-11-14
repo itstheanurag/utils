@@ -180,6 +180,7 @@ export const dataBest: BestPage[] = [
         pros: [
           "Conversion, formatting, dedupe, sort, filter, transpose, pivot and SQL tools in one place.",
           "Runs locally in the browser, so files are not uploaded for processing.",
+          "A chart generator turns the same table into bar, line, pie, scatter or histogram views.",
           "CSV to JSON Lines, JSON Lines to CSV and delimiter changes are built in.",
         ],
         cons: [
@@ -349,6 +350,201 @@ export const dataBest: BestPage[] = [
     bottomLine:
       "Use the utils.sbs CSV toolset for a quick, private conversion or cleanup. Move to csvkit, Miller or qsv when the job repeats or the file is large, and use OpenRefine when the real problem is messy values. Keep CSV as the interchange format and reserve Excel or Sheets for the final presentation layer.",
     related: ["free-json-formatters", "free-pdf-tools"],
+    reviewed: "2026-11-14",
+  },
+  {
+    slug: "free-csv-chart-makers",
+    title: "Best free CSV to chart tools in 2026",
+    intro:
+      "A CSV file is already a chart waiting to happen: pick a category column, pick a value column, and the table becomes a bar, line or pie chart. The differences show up in chart quality, export formats, privacy and how much setup the tool demands. We compared local browser tools, publishing platforms and spreadsheet apps on price, chart coverage and whether your data leaves your device.",
+    rubric: [
+      { criterion: "Free and account-free access", weight: "25%" },
+      { criterion: "Chart type coverage", weight: "25%" },
+      { criterion: "Privacy and processing model", weight: "20%" },
+      { criterion: "Export quality and formats", weight: "15%" },
+      { criterion: "Ease of use", weight: "15%" },
+    ],
+    items: [
+      {
+        name: "utils.sbs CSV Chart Generator",
+        href: "/tools/csv-chart",
+        ours: true,
+        bestFor:
+          "A private, one-off chart from a pasted CSV or uploaded file, with no account.",
+        pricing: "Free",
+        pros: [
+          "Bar, line, area, pie, scatter and histogram charts from the same table.",
+          "Runs locally in the browser, so the CSV is not uploaded for processing.",
+          "Exports SVG for print, PNG for slides and the aggregated data as CSV.",
+          "Grouping, sum, average and row-count aggregation are built in.",
+        ],
+        cons: [
+          "One chart per view; no dashboards or multi-chart layouts.",
+          "Styling is intentionally limited compared with a publishing platform.",
+          "Very large files are limited by browser memory.",
+        ],
+        verdict:
+          "The quickest path from a CSV to a clean, downloadable chart without an account or an upload. Best for reports, internal decks and one-off analysis, not for interactive publishing.",
+      },
+      {
+        name: "Datawrapper",
+        href: "https://www.datawrapper.de/",
+        bestFor:
+          "Polished, embeddable charts with annotations and responsive publishing.",
+        pricing: "Freemium",
+        pros: [
+          "Careful default typography and responsive chart layouts.",
+          "Annotations, tooltips and embed codes for publishing.",
+          "Imports CSV and supports maps as well as charts.",
+        ],
+        cons: [
+          "Requires an account and uploads data to the service.",
+          "Some features and branding controls sit behind paid plans.",
+        ],
+        verdict:
+          "The strongest free-tier choice for a chart that will be published on a website. If the chart is for internal use, a local tool avoids the upload and the account.",
+      },
+      {
+        name: "Flourish",
+        href: "https://flourish.studio/",
+        bestFor:
+          "Animated and interactive stories built from spreadsheet data.",
+        pricing: "Freemium",
+        pros: [
+          "Large library of narrative and animated chart templates.",
+          "Interactive embeds and presentation-friendly output.",
+          "CSV and spreadsheet import with a visual editor.",
+        ],
+        cons: [
+          "Free public projects are public by default; private projects need a paid plan.",
+          "More setup than a static chart needs.",
+        ],
+        verdict:
+          "A good fit for journalism and presentations that need motion or interaction. Overkill for a static chart you just need to paste into a deck.",
+      },
+      {
+        name: "RAWGraphs",
+        href: "https://www.rawgraphs.io/",
+        bestFor:
+          "Unusual chart types and exploratory visualisation without writing code.",
+        pricing: "Free, open source",
+        pros: [
+          "Wide catalogue of less common chart types.",
+          "Runs in the browser and processes data locally.",
+          "Exports SVG for further editing.",
+        ],
+        cons: [
+          "The interface assumes some data-visualisation vocabulary.",
+          "Less polished than a publishing platform for simple charts.",
+        ],
+        verdict:
+          "The best free option when a standard bar or line chart is not the right shape for the data. Use it to explore, then export SVG into a design tool.",
+      },
+      {
+        name: "Google Sheets",
+        href: "https://sheets.google.com/",
+        bestFor:
+          "Teams that already keep the data in a spreadsheet and want a chart in place.",
+        pricing: "Free with a Google account",
+        pros: [
+          "Charts update automatically when the data changes.",
+          "Familiar spreadsheet editing and sharing.",
+          "CSV import and chart export are built in.",
+        ],
+        cons: [
+          "Stores the data in the cloud and requires an account.",
+          "Chart styling and export control are limited compared with dedicated tools.",
+        ],
+        verdict:
+          "The pragmatic choice when the CSV already lives in a shared sheet. For a one-off private chart from a downloaded file, a local tool is faster.",
+      },
+      {
+        name: "Microsoft Excel",
+        href: "https://www.microsoft.com/en-us/microsoft-365/excel",
+        bestFor:
+          "Formatted reports and pivot charts inside an existing workbook workflow.",
+        pricing: "Paid (Microsoft 365)",
+        pros: [
+          "Pivot charts and a mature charting engine.",
+          "Fine control over axes, labels and formatting.",
+          "Charts stay linked to the source data.",
+        ],
+        cons: [
+          "Paid software and an account for the cloud version.",
+          "CSV import can change dates, leading zeros and long IDs.",
+        ],
+        verdict:
+          "The right choice when the chart belongs in a workbook that people already use. Import the CSV explicitly so Excel does not guess column types.",
+      },
+      {
+        name: "Chart.js",
+        href: "https://www.chartjs.org/",
+        bestFor:
+          "Developers who want a chart embedded in a web app and are happy to write JavaScript.",
+        pricing: "Free, open source",
+        pros: [
+          "Small, well-documented and widely used.",
+          "Responsive canvas charts with animation and tooltips.",
+          "Full control over data mapping and styling.",
+        ],
+        cons: [
+          "Requires coding and a build step.",
+          "You own the CSV parsing, accessibility and export work.",
+        ],
+        verdict:
+          "A solid foundation when the chart is part of a product rather than a document. It is not a no-code tool, so skip it for a one-off report.",
+      },
+      {
+        name: "Observable Plot",
+        href: "https://observablehq.com/plot/",
+        bestFor:
+          "Exploratory charts and quick statistical marks written as code.",
+        pricing: "Free, open source",
+        pros: [
+          "Concise API with sensible defaults.",
+          "Strong support for faceting, bins and statistical marks.",
+          "Outputs SVG that can be styled or exported.",
+        ],
+        cons: [
+          "Requires JavaScript knowledge.",
+          "Less approachable than a form-based tool for a single chart.",
+        ],
+        verdict:
+          "Excellent for data teams that already write JavaScript. For a business user with a CSV and a deadline, a form-based chart tool is faster.",
+      },
+    ],
+    tested:
+      "Features and free access were checked in November 2026. We generated bar, line, area, pie, scatter and histogram charts from sample CSV data with the local utils.sbs tool and confirmed the SVG, PNG and CSV exports. We did not run a controlled comparison of rendering quality across every platform; verify template limits and watermark rules against current pricing pages before publishing.",
+    faqs: [
+      {
+        question: "What is the best free tool to turn a CSV into a chart?",
+        answer:
+          "For a quick private chart, the utils.sbs CSV Chart Generator is the simplest option: paste the CSV, choose the axes and download SVG or PNG. For a published, embeddable chart, Datawrapper's free tier is stronger.",
+      },
+      {
+        question: "Can I make a chart from a CSV without uploading it?",
+        answer:
+          "Yes. utils.sbs and RAWGraphs process data in the browser, and spreadsheet apps work locally on a downloaded file. Publishing platforms such as Datawrapper and Flourish upload the data to their servers, so check their privacy terms first.",
+      },
+      {
+        question: "Which chart type should I use for CSV data?",
+        answer:
+          "Use bar charts to compare categories, line or area charts for a sequence over time, pie charts for a few parts of a whole, scatter plots for two numeric variables and histograms for the distribution of one numeric column.",
+      },
+      {
+        question: "How do I aggregate duplicate categories in a CSV?",
+        answer:
+          "Group by the category column and apply an aggregation to the value column: sum for totals, average for rates, or count for frequency. The utils.sbs chart tool exposes these aggregations directly.",
+      },
+      {
+        question: "What export format should I use for a chart?",
+        answer:
+          "Use SVG for print, design tools and anything that needs to scale without blur. Use PNG for slides, chat and social posts. Keep the aggregated CSV if you need to rebuild or restyle the chart later.",
+      },
+    ],
+    bottomLine:
+      "Use the utils.sbs CSV Chart Generator for a fast, private chart and a clean SVG or PNG export. Move to Datawrapper or Flourish when the chart needs to be interactive or published, and to Chart.js or Observable Plot when the chart has to live inside an application.",
+    related: ["free-csv-tools", "free-json-formatters"],
     reviewed: "2026-11-14",
   },
 ];

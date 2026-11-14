@@ -1,6 +1,6 @@
 # utils
 
-**608 browser-native tools across 30 categories.** No uploads, no accounts, no API keys.
+**609 browser-native tools across 30 categories.** No uploads, no accounts, no API keys.
 
 A working shelf of utilities for images, PDFs, video, audio, subtitles, data, code, colour, finance, health, time, security, writing, web, math, random picks, QR codes, mockups and everyday odd jobs. Every tool runs locally in the browser.
 
@@ -14,7 +14,7 @@ bun run dev
 Open [http://localhost:3000](http://localhost:3000).
 
 ```bash
-bun run build   # production build (all 608 tool pages pre-rendered)
+bun run build   # production build (all 609 tool pages pre-rendered)
 bun run start   # serve the production build
 bun run count   # print the tool/category count from the registry
 ```
