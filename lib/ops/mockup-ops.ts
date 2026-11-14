@@ -84,15 +84,80 @@ export const mockupFields: Record<string, Field[]> = {
     text("tab", "Tab title", "utils.sbs"),
     color("chrome", "Frame colour", "#f5f3ec"),
   ],
-  laptop: [...scene, color("device", "Device finish", "#20211c")],
+  laptop: [
+    ...scene,
+    {
+      key: "style",
+      label: "Laptop style",
+      type: "select",
+      defaultValue: "macbook",
+      options: [
+        { value: "macbook", label: "MacBook — silver aluminium" },
+        { value: "windows", label: "Windows — graphite" },
+      ],
+    },
+    color("device", "Device finish", "#d8dad6"),
+  ],
   phone: [
     ...scene,
+    {
+      key: "model",
+      label: "Phone style",
+      type: "select",
+      defaultValue: "iphone",
+      options: [
+        { value: "iphone", label: "iPhone — Dynamic Island" },
+        { value: "android", label: "Android — punch hole" },
+      ],
+    },
+    check("statusBar", "Show status bar", false),
     color("device", "Device finish", "#171812"),
     text("time", "Status bar time", "9:41"),
   ],
-  tablet: [...scene, color("device", "Device finish", "#20211c")],
-  monitor: [...scene, color("device", "Device finish", "#20211c")],
-  "dual-monitor": [...scene, color("device", "Device finish", "#20211c")],
+  tablet: [
+    ...scene,
+    {
+      key: "orientation",
+      label: "Orientation",
+      type: "select",
+      defaultValue: "portrait",
+      options: [
+        { value: "portrait", label: "Portrait" },
+        { value: "landscape", label: "Landscape" },
+      ],
+    },
+    check("notch", "Camera notch", false),
+    check("homeIndicator", "Home indicator", true),
+    color("device", "Device finish", "#20211c"),
+  ],
+  monitor: [
+    ...scene,
+    {
+      key: "stand",
+      label: "Stand",
+      type: "select",
+      defaultValue: "desk",
+      options: [
+        { value: "desk", label: "Desk stand" },
+        { value: "floating", label: "Floating screen" },
+      ],
+    },
+    color("device", "Device finish", "#20211c"),
+  ],
+  "dual-monitor": [
+    ...scene,
+    {
+      key: "stand",
+      label: "Stands",
+      type: "select",
+      defaultValue: "desk",
+      options: [
+        { value: "desk", label: "Desk stands" },
+        { value: "floating", label: "Floating screens" },
+      ],
+    },
+    color("device", "Device finish", "#20211c"),
+  ],
   instagram: [...social],
   story: [...social],
   x: [...social],
@@ -321,6 +386,16 @@ function withAlpha(hex: string, alpha: number): string {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
+/** amount: -1 darkens toward black, +1 lightens toward white. */
+function shade(hex: string, amount: number): string {
+  const { r, g, b } = hexToRgb(hex);
+  const target = amount < 0 ? 0 : 255;
+  const mix = Math.abs(amount);
+  const channel = (value: number) =>
+    Math.round(value + (target - value) * mix);
+  return `rgb(${channel(r)},${channel(g)},${channel(b)})`;
+}
+
 function isDark(hex: string): boolean {
   const { r, g, b } = hexToRgb(hex);
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.52;
@@ -387,24 +462,37 @@ function drawChevron(
 function drawFrameScreen(
   context: CanvasRenderingContext2D,
   image: HTMLImageElement,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radius: number,
+  windowX: number,
+  windowY: number,
+  windowWidth: number,
+  windowHeight: number,
+  windowRadius: number,
+  top: number,
 ) {
+  // The screenshot is flush with the left, right and bottom window edges.
+  // Only the chrome bar occupies space above it.
+  const screenY = windowY + top;
+  const screenHeight = windowHeight - top;
   context.save();
-  roundRect(context, x, y, width, height, radius);
+  roundRect(
+    context,
+    windowX,
+    windowY,
+    windowWidth,
+    windowHeight,
+    windowRadius,
+  );
   context.clip();
   context.fillStyle = "#ffffff";
-  context.fillRect(x, y, width, height);
-  drawCover(context, image, x, y, width, height);
-  context.restore();
-  context.save();
-  context.strokeStyle = "rgba(0,0,0,0.12)";
-  context.lineWidth = 1;
-  roundRect(context, x, y, width, height, radius);
-  context.stroke();
+  context.fillRect(windowX, screenY, windowWidth, screenHeight);
+  drawCover(
+    context,
+    image,
+    windowX,
+    screenY,
+    windowWidth,
+    screenHeight,
+  );
   context.restore();
 }
 
@@ -431,7 +519,7 @@ function drawBrowser(
   deviceShadow(context, x, y, w, h, shadow);
 
   if (frame === "none") {
-    drawFrameScreen(context, image, x + 10, y + 10, w - 20, h - 20, 16);
+    drawFrameScreen(context, image, x, y, w, h, 16, 0);
     return;
   }
 
@@ -482,7 +570,7 @@ function drawBrowser(
       y + 38,
     );
     context.textAlign = "left";
-    drawFrameScreen(context, image, x + 14, y + bar + 10, w - 28, h - bar - 24, 12);
+    drawFrameScreen(context, image, x, y, w, h, radius, bar);
     return;
   }
 
@@ -549,7 +637,7 @@ function drawBrowser(
     );
     context.fillStyle = faint;
     context.fillRect(x, y + bar, w, 1);
-    drawFrameScreen(context, image, x + 8, y + bar + 8, w - 16, h - bar - 18, 6);
+    drawFrameScreen(context, image, x, y, w, h, radius, bar);
     return;
   }
 
@@ -597,7 +685,7 @@ function drawBrowser(
       context.arc(x + w - 78 + index * 14, y + 29, 2.2, 0, Math.PI * 2);
       context.fill();
     });
-    drawFrameScreen(context, image, x + 12, y + bar + 10, w - 24, h - bar - 24, 9);
+    drawFrameScreen(context, image, x, y, w, h, radius, bar);
     return;
   }
 
@@ -610,7 +698,7 @@ function drawBrowser(
   context.textAlign = "center";
   context.fillText(url, x + w / 2, y + 26);
   context.textAlign = "left";
-  drawFrameScreen(context, image, x + 12, y + bar + 10, w - 24, h - bar - 24, 10);
+  drawFrameScreen(context, image, x, y, w, h, radius, bar);
 }
 
 function drawPhone(
@@ -622,105 +710,192 @@ function drawPhone(
   scale = 1,
   story = false,
 ) {
+  const android = String(values.model ?? "iphone") === "android";
   const w = 480 * scale;
   const h = 980 * scale;
-  const radius = 72 * scale;
+  const radius = (android ? 46 : 74) * scale;
   const finish = String(values.device ?? "#171812");
   const shadow = toNumber(values.shadow, 0.5);
+  const dark = isDark(finish);
+
+  // Contact shadow under the device.
+  context.save();
+  context.filter = `blur(${18 + shadow * 22}px)`;
+  context.fillStyle = `rgba(20,21,15,${0.26 + shadow * 0.22})`;
+  context.beginPath();
+  context.ellipse(x + w / 2, y + h + 12 * scale, w * 0.5, 18 * scale, 0, 0, Math.PI * 2);
+  context.fill();
+  context.restore();
   deviceShadow(context, x, y, w, h, shadow);
-  context.fillStyle = finish;
+
+  // Body with a soft metal edge.
+  const body = context.createLinearGradient(x, y, x + w, y + h);
+  body.addColorStop(0, shade(finish, 0.3));
+  body.addColorStop(0.35, finish);
+  body.addColorStop(0.75, shade(finish, -0.12));
+  body.addColorStop(1, shade(finish, -0.3));
+  context.fillStyle = body;
   roundRect(context, x, y, w, h, radius);
   context.fill();
-  context.fillStyle = "#090a08";
-  roundRect(
-    context,
-    x + 16 * scale,
-    y + 16 * scale,
-    w - 32 * scale,
-    h - 32 * scale,
-    58 * scale,
-  );
+  context.strokeStyle = dark ? "rgba(255,255,255,0.16)" : "rgba(0,0,0,0.25)";
+  context.lineWidth = 1 * scale;
+  roundRect(context, x + 0.5, y + 0.5, w - 1, h - 1, radius);
+  context.stroke();
+
+  // Side buttons.
+  context.fillStyle = shade(finish, -0.28);
+  roundRect(context, x - 2 * scale, y + 226 * scale, 4 * scale, 70 * scale, 2 * scale);
   context.fill();
+  roundRect(context, x - 2 * scale, y + 312 * scale, 4 * scale, 70 * scale, 2 * scale);
+  context.fill();
+  roundRect(context, x + w - 2 * scale, y + 270 * scale, 4 * scale, 104 * scale, 2 * scale);
+  context.fill();
+
+  // Antenna bands.
+  context.strokeStyle = dark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.14)";
+  context.lineWidth = 1 * scale;
+  [0.08, 0.92].forEach((ratio) => {
+    context.beginPath();
+    context.moveTo(x - 1 * scale, y + h * ratio);
+    context.lineTo(x + 5 * scale, y + h * ratio);
+    context.moveTo(x + w + 1 * scale, y + h * ratio);
+    context.lineTo(x + w - 5 * scale, y + h * ratio);
+    context.stroke();
+  });
+
+  // Glass bezel and screen.
+  const bezel = 12 * scale;
+  context.fillStyle = "#07080a";
+  roundRect(context, x + bezel, y + bezel, w - bezel * 2, h - bezel * 2, radius - bezel * 0.7);
+  context.fill();
+  const inset = (android ? 20 : 22) * scale;
+  const sx = x + inset;
+  const sy = y + inset;
+  const sw = w - inset * 2;
+  const sh = h - inset * 2;
   context.save();
-  roundRect(
-    context,
-    x + 26 * scale,
-    y + 26 * scale,
-    w - 52 * scale,
-    h - 52 * scale,
-    50 * scale,
-  );
+  roundRect(context, sx, sy, sw, sh, radius - inset * 0.65);
   context.clip();
-  context.fillStyle = "#fff";
-  context.fillRect(
-    x + 26 * scale,
-    y + 26 * scale,
-    w - 52 * scale,
-    h - 52 * scale,
-  );
-  drawCover(
-    context,
-    image,
-    x + 26 * scale,
-    y + 26 * scale,
-    w - 52 * scale,
-    h - 52 * scale,
-  );
+  context.fillStyle = "#ffffff";
+  context.fillRect(sx, sy, sw, sh);
+  drawCover(context, image, sx, sy, sw, sh);
+  const glare = context.createLinearGradient(sx, sy, sx + sw * 0.8, sy + sh * 0.7);
+  glare.addColorStop(0, "rgba(255,255,255,0.1)");
+  glare.addColorStop(0.45, "rgba(255,255,255,0.015)");
+  glare.addColorStop(1, "rgba(255,255,255,0)");
+  context.fillStyle = glare;
+  context.fillRect(sx, sy, sw, sh);
+  context.restore();
+
   if (story) {
-    const gradient = context.createLinearGradient(0, y + h * 0.55, 0, y + h);
+    const gradient = context.createLinearGradient(0, y + h * 0.5, 0, y + h);
     gradient.addColorStop(0, "rgba(0,0,0,0)");
-    gradient.addColorStop(1, "rgba(0,0,0,0.72)");
+    gradient.addColorStop(1, "rgba(0,0,0,0.78)");
     context.fillStyle = gradient;
-    context.fillRect(x + 26 * scale, y + h * 0.45, w - 52 * scale, h * 0.55);
+    context.fillRect(sx, y + h * 0.42, sw, h * 0.58);
     const name = String(values.name ?? "Alex Morgan");
     const handle = String(values.handle ?? "@alexmakes");
-    context.fillStyle = "#fff";
-    context.font = `600 ${Math.round(22 * scale)}px system-ui, sans-serif`;
-    context.fillText(name, x + 52 * scale, y + h - 110 * scale);
-    context.fillStyle = "rgba(255,255,255,0.7)";
-    context.font = `400 ${Math.round(16 * scale)}px system-ui, sans-serif`;
-    context.fillText(handle, x + 52 * scale, y + h - 82 * scale);
-    context.beginPath();
-    context.arc(
-      x + w - 64 * scale,
-      y + h - 98 * scale,
-      24 * scale,
-      0,
-      Math.PI * 2,
+    // Header progress.
+    context.fillStyle = "rgba(255,255,255,0.9)";
+    roundRect(context, x + 34 * scale, y + 30 * scale, (w - 100 * scale) * 0.42, 3 * scale, 1.5 * scale);
+    context.fill();
+    context.fillStyle = "rgba(255,255,255,0.3)";
+    roundRect(
+      context,
+      x + 34 * scale + (w - 100 * scale) * 0.45,
+      y + 30 * scale,
+      (w - 100 * scale) * 0.55,
+      3 * scale,
+      1.5 * scale,
     );
-    context.strokeStyle = "rgba(255,255,255,0.7)";
+    context.fill();
+    // Profile avatar with ring.
+    context.beginPath();
+    context.arc(x + w - 62 * scale, y + h - 102 * scale, 25 * scale, 0, Math.PI * 2);
+    context.fillStyle = "rgba(255,255,255,0.22)";
+    context.fill();
+    context.strokeStyle = "rgba(255,255,255,0.85)";
     context.lineWidth = 2 * scale;
     context.stroke();
-    context.fillStyle = "rgba(255,255,255,0.85)";
-    context.fillRect(
-      x + 40 * scale,
-      y + 44 * scale,
-      (w - 100 * scale) * 0.35,
-      3 * scale,
-    );
-    context.fillStyle = "rgba(255,255,255,0.35)";
-    context.fillRect(
-      x + 40 * scale + (w - 100 * scale) * 0.38,
-      y + 44 * scale,
-      (w - 100 * scale) * 0.62,
-      3 * scale,
-    );
+    context.fillStyle = "#fff";
+    context.font = `600 ${Math.round(15 * scale)}px system-ui, sans-serif`;
+    context.textAlign = "center";
+    context.fillText(initials(name), x + w - 62 * scale, y + h - 96 * scale);
+    context.textAlign = "left";
+    context.fillStyle = "#fff";
+    context.font = `600 ${Math.round(21 * scale)}px system-ui, sans-serif`;
+    context.fillText(name, x + 52 * scale, y + h - 106 * scale);
+    context.fillStyle = "rgba(255,255,255,0.72)";
+    context.font = `400 ${Math.round(15 * scale)}px system-ui, sans-serif`;
+    context.fillText(handle, x + 52 * scale, y + h - 80 * scale);
+  } else {
+    // Optional status bar, with a soft scrim so it stays legible on light art.
+    if (Boolean(values.statusBar)) {
+      const time = String(values.time ?? "9:41");
+      const scrim = context.createLinearGradient(0, sy, 0, sy + 120 * scale);
+      scrim.addColorStop(0, "rgba(0,0,0,0.34)");
+      scrim.addColorStop(1, "rgba(0,0,0,0)");
+      context.fillStyle = scrim;
+      context.fillRect(sx, sy, sw, 120 * scale);
+      context.fillStyle = "rgba(255,255,255,0.98)";
+      context.font = `600 ${Math.round(14 * scale)}px system-ui, sans-serif`;
+      context.fillText(time, x + 42 * scale, y + 62 * scale);
+      // Signal, Wi-Fi and battery glyphs.
+      const iconX = x + w - 108 * scale;
+      context.fillRect(iconX, y + 54 * scale, 3 * scale, 8 * scale);
+      context.fillRect(iconX + 5 * scale, y + 51 * scale, 3 * scale, 11 * scale);
+      context.fillRect(iconX + 10 * scale, y + 48 * scale, 3 * scale, 14 * scale);
+      context.strokeStyle = "rgba(255,255,255,0.9)";
+      context.lineWidth = 1.4 * scale;
+      context.beginPath();
+      context.arc(iconX + 30 * scale, y + 57 * scale, 6 * scale, Math.PI * 1.1, Math.PI * 1.9);
+      context.stroke();
+      context.strokeRect(iconX + 46 * scale, y + 50 * scale, 18 * scale, 10 * scale);
+      context.fillRect(iconX + 47 * scale, y + 51 * scale, 12 * scale, 8 * scale);
+    }
+
+    if (android) {
+      context.fillStyle = "#050505";
+      context.beginPath();
+      context.arc(x + w / 2, y + 52 * scale, 9 * scale, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = "rgba(90,140,190,0.55)";
+      context.beginPath();
+      context.arc(x + w / 2, y + 52 * scale, 4.5 * scale, 0, Math.PI * 2);
+      context.fill();
+    } else {
+      context.fillStyle = "#050505";
+      roundRect(context, x + w / 2 - 62 * scale, y + 42 * scale, 124 * scale, 34 * scale, 17 * scale);
+      context.fill();
+      context.fillStyle = "#111a24";
+      context.beginPath();
+      context.arc(x + w / 2 + 44 * scale, y + 59 * scale, 4 * scale, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = "rgba(120,170,220,0.35)";
+      context.beginPath();
+      context.arc(x + w / 2 + 43 * scale, y + 58 * scale, 1.8 * scale, 0, Math.PI * 2);
+      context.fill();
+    }
+
+    // Home indicator.
+    context.fillStyle = "rgba(255,255,255,0.9)";
+    if (android) {
+      [-30, 0, 30].forEach((offset) => {
+        roundRect(
+          context,
+          x + w / 2 + offset * scale - 7 * scale,
+          y + h - 22 * scale,
+          14 * scale,
+          4 * scale,
+          2 * scale,
+        );
+        context.fill();
+      });
+    } else {
+      roundRect(context, x + w / 2 - 60 * scale, y + h - 24 * scale, 120 * scale, 5 * scale, 2.5 * scale);
+      context.fill();
+    }
   }
-  context.restore();
-  // Dynamic island
-  context.fillStyle = "#050505";
-  roundRect(
-    context,
-    x + w / 2 - 60 * scale,
-    y + 42 * scale,
-    120 * scale,
-    30 * scale,
-    15 * scale,
-  );
-  context.fill();
-  // Side button
-  context.fillStyle = finish;
-  context.fillRect(x + w + 2 * scale, y + 280 * scale, 4 * scale, 80 * scale);
 }
 
 function drawSocialCard(
@@ -1004,35 +1179,431 @@ function drawLaptop(
   image: HTMLImageElement,
   values: Values,
 ) {
-  const w = 1080;
-  const h = 660;
+  const mac = String(values.style ?? "macbook") !== "windows";
+  const w = mac ? 1120 : 1160;
+  const h = mac ? 700 : 660;
   const x = (W - w) / 2;
-  const y = 180;
-  const finish = String(values.device ?? "#20211c");
+  const y = mac ? 170 : 190;
+  const finish = String(values.device ?? (mac ? "#d8dad6" : "#2a2d33"));
   const shadow = toNumber(values.shadow, 0.5);
-  deviceShadow(context, x, y, w, h, shadow);
-  context.fillStyle = finish;
-  roundRect(context, x, y, w, h, 24);
-  context.fill();
-  context.fillStyle = "#0a0b09";
-  roundRect(context, x + 20, y + 20, w - 40, h - 48, 10);
-  context.fill();
+  const radius = mac ? 22 : 12;
+  const bezel = mac ? 16 : 12;
+  const chin = mac ? 24 : 30;
+  const screenX = x + bezel;
+  const screenY = y + bezel;
+  const screenW = w - bezel * 2;
+  const screenH = h - bezel - chin;
+  const baseTop = y + h;
+  const baseDepth = mac ? 74 : 82;
+  const spread = mac ? 72 : 90;
+
+  // Floor contact shadow.
   context.save();
-  roundRect(context, x + 32, y + 32, w - 64, h - 72, 4);
-  context.clip();
-  drawCover(context, image, x + 32, y + 32, w - 64, h - 72);
-  context.restore();
-  // Base
-  context.fillStyle = finish;
+  context.filter = `blur(${20 + shadow * 22}px)`;
+  context.fillStyle = `rgba(20,21,15,${0.22 + shadow * 0.2})`;
   context.beginPath();
-  context.moveTo(x - 90, y + h + 6);
-  context.lineTo(x + w + 90, y + h + 6);
-  context.lineTo(x + w + 28, y + h + 44);
-  context.lineTo(x - 28, y + h + 44);
+  context.ellipse(
+    W / 2,
+    baseTop + baseDepth + 26,
+    (w + spread * 2) * 0.48,
+    22,
+    0,
+    0,
+    Math.PI * 2,
+  );
+  context.fill();
+  context.restore();
+  deviceShadow(context, x - 30, y + 8, w + 60, h + baseDepth, shadow);
+
+  // Lid body with a soft aluminium gradient.
+  const body = context.createLinearGradient(x, y, x, y + h);
+  body.addColorStop(0, shade(finish, 0.2));
+  body.addColorStop(0.45, finish);
+  body.addColorStop(1, shade(finish, -0.18));
+  context.fillStyle = body;
+  roundRect(context, x, y, w, h, radius);
+  context.fill();
+
+  // Top rim highlight and outer edge.
+  context.save();
+  roundRect(context, x, y, w, h, radius);
+  context.clip();
+  context.fillStyle = "rgba(255,255,255,0.34)";
+  context.fillRect(x, y, w, 2);
+  context.fillStyle = "rgba(255,255,255,0.12)";
+  context.fillRect(x, y, 2, h);
+  context.fillStyle = "rgba(0,0,0,0.12)";
+  context.fillRect(x + w - 2, y, 2, h);
+  context.fillStyle = "rgba(0,0,0,0.14)";
+  context.fillRect(x, y + h - 2, w, 2);
+  context.restore();
+  context.strokeStyle = "rgba(0,0,0,0.24)";
+  context.lineWidth = 1;
+  roundRect(context, x + 0.5, y + 0.5, w - 1, h - 1, radius);
+  context.stroke();
+
+  // Glass bezel with an inner recess.
+  context.fillStyle = "#0a0b0d";
+  roundRect(
+    context,
+    screenX,
+    screenY,
+    screenW,
+    screenH + chin - bezel,
+    mac ? 12 : 6,
+  );
+  context.fill();
+  // Screen: flush to the bezel, with a subtle glare.
+  context.save();
+  roundRect(context, screenX + 3, screenY + 3, screenW - 6, screenH - 6, mac ? 7 : 3);
+  context.clip();
+  context.fillStyle = "#ffffff";
+  context.fillRect(screenX, screenY, screenW, screenH);
+  drawCover(context, image, screenX, screenY, screenW, screenH);
+  const glare = context.createLinearGradient(
+    screenX,
+    screenY,
+    screenX + screenW * 0.72,
+    screenY + screenH,
+  );
+  glare.addColorStop(0, "rgba(255,255,255,0.12)");
+  glare.addColorStop(0.42, "rgba(255,255,255,0.02)");
+  glare.addColorStop(1, "rgba(255,255,255,0)");
+  context.fillStyle = glare;
+  context.fillRect(screenX, screenY, screenW, screenH);
+  const vignette = context.createRadialGradient(
+    screenX + screenW / 2,
+    screenY + screenH / 2,
+    screenH * 0.2,
+    screenX + screenW / 2,
+    screenY + screenH / 2,
+    screenW * 0.72,
+  );
+  vignette.addColorStop(0, "rgba(0,0,0,0)");
+  vignette.addColorStop(1, "rgba(0,0,0,0.12)");
+  context.fillStyle = vignette;
+  context.fillRect(screenX, screenY, screenW, screenH);
+  context.restore();
+
+  // Camera dot.
+  context.fillStyle = "#16171a";
+  context.beginPath();
+  context.arc(x + w / 2, screenY - 6, mac ? 3.2 : 2.8, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "rgba(255,255,255,0.28)";
+  context.beginPath();
+  context.arc(x + w / 2 - 1, screenY - 7, 1, 0, Math.PI * 2);
+  context.fill();
+
+  // Chin detail: a thin speaker grille on the Windows lid.
+  if (!mac) {
+    context.fillStyle = "rgba(255,255,255,0.08)";
+    for (let index = 0; index < 3; index++) {
+      roundRect(
+        context,
+        x + w / 2 - 44 + index * 32,
+        screenY + screenH + 10,
+        20,
+        2,
+        1,
+      );
+      context.fill();
+    }
+  }
+
+  // Hinge barrel.
+  context.fillStyle = shade(finish, -0.3);
+  roundRect(context, x + 58, baseTop - 7, w - 116, 15, 7.5);
+  context.fill();
+  context.fillStyle = "rgba(255,255,255,0.2)";
+  roundRect(context, x + 66, baseTop - 5, w - 132, 2, 1);
+  context.fill();
+
+  // Base / keyboard deck in a slight top-down perspective.
+  const base = context.createLinearGradient(x, baseTop, x, baseTop + baseDepth);
+  base.addColorStop(0, shade(finish, 0.26));
+  base.addColorStop(0.38, shade(finish, 0.05));
+  base.addColorStop(1, shade(finish, -0.28));
+  context.fillStyle = base;
+  context.beginPath();
+  context.moveTo(x - spread + 20, baseTop + 4);
+  context.lineTo(x + w + spread - 20, baseTop + 4);
+  context.lineTo(x + w + spread, baseTop + baseDepth);
+  context.lineTo(x - spread, baseTop + baseDepth);
   context.closePath();
   context.fill();
-  context.fillStyle = "rgba(255,255,255,0.08)";
-  context.fillRect(x + w / 2 - 60, y + h + 12, 120, 5);
+  context.strokeStyle = "rgba(0,0,0,0.22)";
+  context.lineWidth = 1;
+  context.stroke();
+
+  // Keyboard well and keys.
+  const deckX = x - spread + 44;
+  const deckW = w + (spread - 44) * 2;
+  const deckY = baseTop + 12;
+  const deckH = baseDepth * 0.54;
+  context.fillStyle = mac ? "rgba(20,21,15,0.5)" : "rgba(0,0,0,0.48)";
+  roundRect(context, deckX, deckY, deckW, deckH, 7);
+  context.fill();
+  context.save();
+  roundRect(context, deckX + 4, deckY + 4, deckW - 8, deckH - 8, 5);
+  context.clip();
+  const cols = 15;
+  const rows = 4;
+  const gap = 4;
+  const keyW = (deckW - gap * (cols + 1)) / cols;
+  const keyH = (deckH - gap * (rows + 1)) / rows;
+  context.fillStyle = mac
+    ? "rgba(255,255,255,0.16)"
+    : "rgba(255,255,255,0.1)";
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      roundRect(
+        context,
+        deckX + gap + col * (keyW + gap),
+        deckY + gap + row * (keyH + gap),
+        keyW,
+        keyH,
+        2,
+      );
+      context.fill();
+    }
+  }
+  context.restore();
+
+  // Trackpad.
+  const trackW = Math.min(280, deckW * 0.26);
+  const trackH = baseDepth * 0.18;
+  context.fillStyle = mac
+    ? "rgba(20,21,15,0.08)"
+    : "rgba(255,255,255,0.07)";
+  roundRect(
+    context,
+    x + w / 2 - trackW / 2,
+    deckY + deckH + 8,
+    trackW,
+    trackH,
+    5,
+  );
+  context.fill();
+  context.strokeStyle = "rgba(0,0,0,0.16)";
+  context.lineWidth = 1;
+  context.stroke();
+
+  // Front lip highlight and thumb notch.
+  context.fillStyle = "rgba(255,255,255,0.3)";
+  roundRect(
+    context,
+    x - spread + 16,
+    baseTop + baseDepth - 5,
+    w + (spread - 16) * 2,
+    2,
+    1,
+  );
+  context.fill();
+  context.fillStyle = "rgba(0,0,0,0.18)";
+  roundRect(context, x + w / 2 - 44, baseTop + 4, 88, 4, 2);
+  context.fill();
+
+  // Small rubber feet.
+  context.fillStyle = "rgba(0,0,0,0.4)";
+  roundRect(context, x - spread + 34, baseTop + baseDepth, 46, 4, 2);
+  context.fill();
+  roundRect(context, x + w + spread - 80, baseTop + baseDepth, 46, 4, 2);
+  context.fill();
+}
+
+function drawTablet(
+  context: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  values: Values,
+) {
+  const landscape = String(values.orientation ?? "portrait") === "landscape";
+  const w = landscape ? 980 : 720;
+  const h = landscape ? 720 : 980;
+  const x = (W - w) / 2;
+  const y = (H - h) / 2;
+  const finish = String(values.device ?? "#20211c");
+  const shadow = toNumber(values.shadow, 0.5);
+  const dark = isDark(finish);
+  const radius = 34;
+
+  deviceShadow(context, x, y, w, h, shadow);
+
+  const body = context.createLinearGradient(x, y, x + w, y + h);
+  body.addColorStop(0, shade(finish, 0.24));
+  body.addColorStop(0.5, finish);
+  body.addColorStop(1, shade(finish, -0.24));
+  context.fillStyle = body;
+  roundRect(context, x, y, w, h, radius);
+  context.fill();
+  context.strokeStyle = dark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.24)";
+  context.lineWidth = 1;
+  roundRect(context, x + 0.5, y + 0.5, w - 1, h - 1, radius);
+  context.stroke();
+
+  // Buttons on the right edge.
+  context.fillStyle = shade(finish, -0.26);
+  roundRect(context, x + w - 2, y + 120, 4, 54, 2);
+  context.fill();
+  roundRect(context, x + w - 2, y + 186, 4, 54, 2);
+  context.fill();
+
+  // Screen.
+  const bezel = 18;
+  context.fillStyle = "#07080a";
+  roundRect(context, x + bezel, y + bezel, w - bezel * 2, h - bezel * 2, 20);
+  context.fill();
+  const sx = x + bezel + 5;
+  const sy = y + bezel + 5;
+  const sw = w - (bezel + 5) * 2;
+  const sh = h - (bezel + 5) * 2;
+  context.save();
+  roundRect(context, sx, sy, sw, sh, 15);
+  context.clip();
+  context.fillStyle = "#ffffff";
+  context.fillRect(sx, sy, sw, sh);
+  drawCover(context, image, sx, sy, sw, sh);
+  const glare = context.createLinearGradient(sx, sy, sx + sw, sy + sh * 0.8);
+  glare.addColorStop(0, "rgba(255,255,255,0.09)");
+  glare.addColorStop(0.5, "rgba(255,255,255,0)");
+  context.fillStyle = glare;
+  context.fillRect(sx, sy, sw, sh);
+
+  if (Boolean(values.notch)) {
+    context.fillStyle = "#050505";
+    roundRect(context, x + w / 2 - 48, sy, 96, 18, 9);
+    context.fill();
+  }
+  if (Boolean(values.homeIndicator)) {
+    context.fillStyle = "rgba(255,255,255,0.88)";
+    roundRect(context, x + w / 2 - 56, sy + sh - 14, 112, 4, 2);
+    context.fill();
+  }
+  context.restore();
+
+  // Camera dot.
+  if (!Boolean(values.notch)) {
+    context.fillStyle = "#1b1c20";
+    context.beginPath();
+    context.arc(x + w / 2, y + bezel - 7, 3, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "rgba(255,255,255,0.22)";
+    context.beginPath();
+    context.arc(x + w / 2 - 1, y + bezel - 8, 1, 0, Math.PI * 2);
+    context.fill();
+  }
+}
+
+type MonitorOptions = {
+  stand?: boolean;
+  dim?: number;
+};
+
+function drawMonitorAt(
+  context: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  values: Values,
+  x: number,
+  y: number,
+  scale: number,
+  options: MonitorOptions = {},
+) {
+  const w = 1160 * scale;
+  const h = 680 * scale;
+  const finish = String(values.device ?? "#20211c");
+  const shadow = toNumber(values.shadow, 0.5);
+  const dark = isDark(finish);
+  const stand = options.stand !== false;
+  const neckH = stand ? 122 * scale : 0;
+  const radius = 18 * scale;
+
+  deviceShadow(context, x, y, w, h + neckH + 24 * scale, shadow);
+
+  const shell = context.createLinearGradient(x, y, x, y + h);
+  shell.addColorStop(0, shade(finish, 0.26));
+  shell.addColorStop(0.55, finish);
+  shell.addColorStop(1, shade(finish, -0.24));
+  context.fillStyle = shell;
+  roundRect(context, x, y, w, h, radius);
+  context.fill();
+  context.strokeStyle = dark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.24)";
+  context.lineWidth = 1;
+  roundRect(context, x + 0.5, y + 0.5, w - 1, h - 1, radius);
+  context.stroke();
+
+  // Screen with a thin bezel.
+  const bezel = 14 * scale;
+  const chin = 12 * scale;
+  const sx = x + bezel;
+  const sy = y + bezel;
+  const sw = w - bezel * 2;
+  const sh = h - bezel - chin;
+  context.fillStyle = "#060708";
+  roundRect(context, sx - 3, sy - 3, sw + 6, sh + 6, 6 * scale);
+  context.fill();
+  context.save();
+  roundRect(context, sx, sy, sw, sh, 4 * scale);
+  context.clip();
+  context.fillStyle = "#ffffff";
+  context.fillRect(sx, sy, sw, sh);
+  drawCover(context, image, sx, sy, sw, sh);
+  const glare = context.createLinearGradient(sx, sy, sx + sw * 0.7, sy + sh);
+  glare.addColorStop(0, "rgba(255,255,255,0.08)");
+  glare.addColorStop(0.5, "rgba(255,255,255,0)");
+  context.fillStyle = glare;
+  context.fillRect(sx, sy, sw, sh);
+  if (options.dim) {
+    context.fillStyle = `rgba(0,0,0,${options.dim})`;
+    context.fillRect(sx, sy, sw, sh);
+  }
+  context.restore();
+
+  // Camera dot and chin accent.
+  context.fillStyle = "#1a1b1e";
+  context.beginPath();
+  context.arc(x + w / 2, y + bezel / 2, 2.4 * scale, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = dark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.14)";
+  roundRect(context, x + w / 2 - 26 * scale, y + h - chin + 4 * scale, 52 * scale, 2 * scale, 1);
+  context.fill();
+
+  if (stand) {
+    const neckW = 76 * scale;
+    const neckX = x + w / 2 - neckW / 2;
+    const neckY = y + h;
+    const neck = context.createLinearGradient(neckX, 0, neckX + neckW, 0);
+    neck.addColorStop(0, shade(finish, -0.28));
+    neck.addColorStop(0.5, shade(finish, 0.12));
+    neck.addColorStop(1, shade(finish, -0.3));
+    context.fillStyle = neck;
+    context.beginPath();
+    context.moveTo(neckX, neckY);
+    context.lineTo(neckX + neckW, neckY);
+    context.lineTo(neckX + neckW + 16 * scale, neckY + neckH);
+    context.lineTo(neckX - 16 * scale, neckY + neckH);
+    context.closePath();
+    context.fill();
+
+    // Base plate.
+    const baseW = 330 * scale;
+    const baseY = neckY + neckH;
+    const base = context.createLinearGradient(0, baseY, 0, baseY + 18 * scale);
+    base.addColorStop(0, shade(finish, 0.18));
+    base.addColorStop(1, shade(finish, -0.26));
+    context.fillStyle = base;
+    roundRect(context, x + w / 2 - baseW / 2, baseY, baseW, 16 * scale, 8 * scale);
+    context.fill();
+    context.fillStyle = "rgba(255,255,255,0.16)";
+    roundRect(context, x + w / 2 - baseW / 2 + 16 * scale, baseY + 2 * scale, baseW - 32 * scale, 2 * scale, 1);
+    context.fill();
+  } else {
+    // Floating screens get a soft glow instead of a stand.
+    const glow = context.createLinearGradient(0, y + h, 0, y + h + 60 * scale);
+    glow.addColorStop(0, "rgba(255,255,255,0.08)");
+    glow.addColorStop(1, "rgba(255,255,255,0)");
+    context.fillStyle = glow;
+    context.fillRect(x + 20 * scale, y + h, w - 40 * scale, 60 * scale);
+  }
 }
 
 function drawMonitor(
@@ -1040,28 +1611,33 @@ function drawMonitor(
   image: HTMLImageElement,
   values: Values,
 ) {
-  const w = 1160;
-  const h = 680;
-  const x = (W - w) / 2;
-  const y = 190;
-  const finish = String(values.device ?? "#20211c");
-  deviceShadow(context, x, y, w, h, toNumber(values.shadow, 0.5));
-  context.fillStyle = finish;
-  roundRect(context, x, y, w, h, 22);
-  context.fill();
-  context.save();
-  roundRect(context, x + 18, y + 18, w - 36, h - 36, 6);
-  context.clip();
-  drawCover(context, image, x + 18, y + 18, w - 36, h - 36);
-  context.restore();
-  // Stand
-  context.fillStyle = finish;
-  context.fillRect(x + w / 2 - 30, y + h, 60, 110);
-  context.beginPath();
-  context.ellipse(x + w / 2, y + h + 130, 170, 28, 0, 0, Math.PI * 2);
-  context.fill();
-  context.fillStyle = "rgba(255,255,255,0.08)";
-  context.fillRect(x + w / 2 - 40, y + h + 4, 80, 4);
+  drawMonitorAt(context, image, values, 220, 210, 1, {
+    stand: String(values.stand ?? "desk") !== "floating",
+  });
+}
+
+function drawDualMonitor(
+  context: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  values: Values,
+) {
+  // A subtle desk plane grounds the two screens.
+  const desk = context.createLinearGradient(0, 760, 0, H);
+  desk.addColorStop(0, "rgba(255,255,255,0.05)");
+  desk.addColorStop(0.4, "rgba(20,21,15,0.06)");
+  desk.addColorStop(1, "rgba(20,21,15,0.16)");
+  context.fillStyle = desk;
+  context.fillRect(0, 760, W, H - 760);
+  context.fillStyle = "rgba(255,255,255,0.18)";
+  context.fillRect(0, 760, W, 1);
+
+  const scale = 0.62;
+  const width = 1160 * scale;
+  const gap = 46;
+  const left = (W - (width * 2 + gap)) / 2;
+  const stand = String(values.stand ?? "desk") !== "floating";
+  drawMonitorAt(context, image, values, left, 290, scale, { stand, dim: 0.12 });
+  drawMonitorAt(context, image, values, left + width + gap, 250, scale, { stand });
 }
 
 function drawBillboard(
@@ -1137,40 +1713,117 @@ function drawBillboard(
   context.fillRect(x - 200, y - 200, w + 400, 700);
 }
 
+function drawGrain(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  amount: number,
+) {
+  if (amount <= 0) return;
+  const count = Math.min(5000, Math.round(width * height * 0.004 * amount));
+  const alpha = 0.035 + amount * 0.06;
+  context.save();
+  for (let index = 0; index < count; index++) {
+    const px = x + ((index * 0.61803398875) % 1) * width;
+    const py = y + ((index * 0.75487766625) % 1) * height;
+    context.fillStyle =
+      index % 2
+        ? `rgba(255,255,255,${alpha})`
+        : `rgba(20,21,15,${alpha})`;
+    context.fillRect(px, py, 1, 1);
+  }
+  context.restore();
+}
+
 function drawPoster(
   context: CanvasRenderingContext2D,
   image: HTMLImageElement,
   values: Values,
 ) {
-  // Wall
+  // Wall with a soft vignette and top light.
   const wall = context.createLinearGradient(0, 0, W, H);
   wall.addColorStop(0, "#ddd6c7");
   wall.addColorStop(1, "#b9b09e");
   context.fillStyle = wall;
   context.fillRect(0, 0, W, H);
+  const vignette = context.createRadialGradient(
+    W / 2,
+    H * 0.38,
+    160,
+    W / 2,
+    H * 0.38,
+    980,
+  );
+  vignette.addColorStop(0, "rgba(255,255,255,0.08)");
+  vignette.addColorStop(1, "rgba(20,21,15,0.2)");
+  context.fillStyle = vignette;
+  context.fillRect(0, 0, W, H);
   context.fillStyle = "rgba(255,255,255,0.18)";
   context.fillRect(0, 0, W, 80);
+
   const w = 720;
   const h = 920;
   const x = (W - w) / 2;
   const y = 120;
+
+  // Drop shadow.
   context.save();
-  context.filter = "blur(30px)";
-  context.fillStyle = "rgba(20,21,15,0.25)";
-  context.fillRect(x + 26, y + 30, w, h);
+  context.filter = "blur(38px)";
+  context.fillStyle = "rgba(20,21,15,0.32)";
+  roundRect(context, x - 8, y + 26, w + 64, h + 64, 6);
+  context.fill();
   context.restore();
-  // frame
-  context.fillStyle = "#2a2822";
-  context.fillRect(x - 20, y - 20, w + 40, h + 40);
-  context.fillStyle = "#f8f5ec";
-  context.fillRect(x - 4, y - 4, w + 8, h + 8);
+
+  // Frame with a dark bevel.
+  const fx = x - 24;
+  const fy = y - 24;
+  const fw = w + 48;
+  const fh = h + 48;
+  const frame = context.createLinearGradient(fx, fy, fx + fw, fy + fh);
+  frame.addColorStop(0, "#45413a");
+  frame.addColorStop(0.45, "#1c1a16");
+  frame.addColorStop(1, "#3a352d");
+  context.fillStyle = frame;
+  roundRect(context, fx, fy, fw, fh, 4);
+  context.fill();
+  context.strokeStyle = "rgba(0,0,0,0.35)";
+  context.lineWidth = 1;
+  context.stroke();
+  context.strokeStyle = "rgba(255,255,255,0.16)";
+  roundRect(context, fx + 2, fy + 2, fw - 4, fh - 4, 3);
+  context.stroke();
+
+  // Mat and print edge.
+  context.fillStyle = "#f6f1e6";
+  context.fillRect(x - 5, y - 5, w + 10, h + 10);
+  context.fillStyle = "rgba(20,21,15,0.08)";
+  context.fillRect(x + 19, y + 19, w - 38, h - 38);
   context.fillStyle = "#ffffff";
   context.fillRect(x + 24, y + 24, w - 48, h - 48);
+
+  // Artwork, contained so the whole design stays visible.
   context.save();
   context.beginPath();
   context.rect(x + 24, y + 24, w - 48, h - 48);
   context.clip();
   drawContain(context, image, x + 24, y + 24, w - 48, h - 48);
+  // Glass glare across the print.
+  const glare = context.createLinearGradient(x, y, x + w * 0.85, y + h * 0.7);
+  glare.addColorStop(0, "rgba(255,255,255,0.14)");
+  glare.addColorStop(0.35, "rgba(255,255,255,0.02)");
+  glare.addColorStop(1, "rgba(255,255,255,0)");
+  context.fillStyle = glare;
+  context.fillRect(x + 24, y + 24, w - 48, h - 48);
+  drawGrain(
+    context,
+    x + 24,
+    y + 24,
+    w - 48,
+    h - 48,
+    toNumber(values.grain, 0.25),
+  );
   context.restore();
 }
 
@@ -1232,48 +1885,121 @@ function drawTshirt(
 ) {
   const shirt = String(values.shirt ?? "#f1ede2");
   context.save();
-  context.filter = "blur(32px)";
-  context.fillStyle = "rgba(20,21,15,0.24)";
+  context.filter = "blur(34px)";
+  context.fillStyle = "rgba(20,21,15,0.26)";
   context.beginPath();
-  context.ellipse(W / 2, 1000, 390, 50, 0, 0, Math.PI * 2);
+  context.ellipse(W / 2, 1004, 400, 46, 0, 0, Math.PI * 2);
   context.fill();
   context.restore();
-  context.fillStyle = shirt;
-  context.beginPath();
-  context.moveTo(560, 200);
-  context.bezierCurveTo(660, 150, 940, 150, 1040, 200);
-  context.lineTo(1260, 400);
-  context.lineTo(1140, 540);
-  context.lineTo(1040, 470);
-  context.lineTo(1040, 1010);
-  context.lineTo(560, 1010);
-  context.lineTo(560, 470);
-  context.lineTo(460, 540);
-  context.lineTo(340, 400);
-  context.closePath();
+
+  const bodyPath = () => {
+    context.beginPath();
+    context.moveTo(560, 200);
+    context.bezierCurveTo(660, 150, 940, 150, 1040, 200);
+    context.lineTo(1260, 400);
+    context.lineTo(1140, 540);
+    context.lineTo(1040, 470);
+    context.lineTo(1040, 1010);
+    context.lineTo(560, 1010);
+    context.lineTo(560, 470);
+    context.lineTo(460, 540);
+    context.lineTo(340, 400);
+    context.closePath();
+  };
+
+  const fabric = context.createLinearGradient(0, 160, 0, 1010);
+  fabric.addColorStop(0, shade(shirt, 0.1));
+  fabric.addColorStop(0.55, shirt);
+  fabric.addColorStop(1, shade(shirt, -0.08));
+  bodyPath();
+  context.fillStyle = fabric;
   context.fill();
-  // collar
-  context.fillStyle = "rgba(0,0,0,0.12)";
+  context.strokeStyle = "rgba(0,0,0,0.14)";
+  context.lineWidth = 2;
+  context.stroke();
+
+  // Fabric folds and edge shading, clipped to the shirt.
+  context.save();
+  bodyPath();
+  context.clip();
+  const fold = context.createLinearGradient(520, 0, 1080, 0);
+  fold.addColorStop(0, "rgba(0,0,0,0.16)");
+  fold.addColorStop(0.14, "rgba(255,255,255,0.1)");
+  fold.addColorStop(0.42, "rgba(0,0,0,0.02)");
+  fold.addColorStop(0.62, "rgba(255,255,255,0.08)");
+  fold.addColorStop(0.86, "rgba(0,0,0,0.06)");
+  fold.addColorStop(1, "rgba(0,0,0,0.18)");
+  context.fillStyle = fold;
+  context.fillRect(330, 150, 950, 880);
+  // Soft diagonal folds.
+  [0.3, 0.52, 0.7].forEach((ratio, index) => {
+    const foldLine = context.createLinearGradient(
+      560 + ratio * 480,
+      300,
+      560 + ratio * 480 + 80,
+      1000,
+    );
+    foldLine.addColorStop(0, "rgba(0,0,0,0)");
+    foldLine.addColorStop(0.5, index % 2 ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.05)");
+    foldLine.addColorStop(1, "rgba(0,0,0,0)");
+    context.fillStyle = foldLine;
+    context.fillRect(560 + ratio * 480 - 20, 280, 120, 740);
+  });
+  drawGrain(context, 330, 150, 950, 880, toNumber(values.grain, 0.25));
+  context.restore();
+
+  // Side and sleeve seams.
+  context.strokeStyle = "rgba(0,0,0,0.16)";
+  context.lineWidth = 2;
+  context.setLineDash([7, 7]);
+  context.beginPath();
+  context.moveTo(560, 470);
+  context.lineTo(560, 1002);
+  context.moveTo(1040, 470);
+  context.lineTo(1040, 1002);
+  context.moveTo(600, 236);
+  context.lineTo(470, 500);
+  context.moveTo(1000, 236);
+  context.lineTo(1130, 500);
+  context.stroke();
+  context.setLineDash([]);
+  context.strokeStyle = "rgba(255,255,255,0.22)";
+  context.lineWidth = 1;
+  context.beginPath();
+  context.moveTo(562, 470);
+  context.lineTo(562, 1002);
+  context.moveTo(1038, 470);
+  context.lineTo(1038, 1002);
+  context.stroke();
+
+  // Ribbed collar.
+  context.strokeStyle = shade(shirt, -0.14);
+  context.lineWidth = 12;
+  context.beginPath();
+  context.ellipse(800, 204, 101, 27, 0, 0, Math.PI);
+  context.stroke();
+  context.strokeStyle = "rgba(0,0,0,0.12)";
+  context.lineWidth = 2;
   context.beginPath();
   context.ellipse(800, 204, 100, 26, 0, 0, Math.PI);
-  context.fill();
-  // print area
+  context.stroke();
+
+  // Hem shadow.
+  const hem = context.createLinearGradient(0, 960, 0, 1010);
+  hem.addColorStop(0, "rgba(0,0,0,0)");
+  hem.addColorStop(1, "rgba(0,0,0,0.12)");
+  context.fillStyle = hem;
+  context.fillRect(560, 960, 480, 50);
+
+  // Print area.
   context.save();
   context.beginPath();
   context.rect(640, 360, 320, 360);
   context.clip();
   drawContain(context, image, 640, 360, 320, 360);
+  context.fillStyle = "rgba(20,21,15,0.04)";
+  context.fillRect(640, 360, 320, 360);
   context.restore();
-  // fabric shading
-  const shade = context.createLinearGradient(560, 0, 1040, 0);
-  shade.addColorStop(0, "rgba(0,0,0,0.12)");
-  shade.addColorStop(0.2, "rgba(255,255,255,0.08)");
-  shade.addColorStop(0.8, "rgba(255,255,255,0.05)");
-  shade.addColorStop(1, "rgba(0,0,0,0.12)");
-  context.fillStyle = shade;
-  context.globalAlpha = 0.5;
-  context.fillRect(560, 250, 480, 760);
-  context.globalAlpha = 1;
 }
 
 function drawTote(
@@ -1283,33 +2009,71 @@ function drawTote(
 ) {
   const bag = String(values.bag ?? "#ede5d3");
   context.save();
-  context.filter = "blur(30px)";
-  context.fillStyle = "rgba(20,21,15,0.22)";
+  context.filter = "blur(32px)";
+  context.fillStyle = "rgba(20,21,15,0.24)";
   context.beginPath();
-  context.ellipse(800, 1030, 330, 40, 0, 0, Math.PI * 2);
+  context.ellipse(800, 1036, 340, 38, 0, 0, Math.PI * 2);
   context.fill();
   context.restore();
-  // handles
-  context.strokeStyle = bag;
+
+  // Handles with a soft shadow and a highlight.
+  context.save();
+  context.translate(0, 6);
+  context.strokeStyle = "rgba(20,21,15,0.18)";
+  context.lineWidth = 30;
+  context.beginPath();
+  context.arc(800, 350, 170, Math.PI, Math.PI * 2);
+  context.stroke();
+  context.restore();
+  context.strokeStyle = shade(bag, -0.08);
   context.lineWidth = 28;
   context.beginPath();
   context.arc(800, 350, 170, Math.PI, Math.PI * 2);
   context.stroke();
-  // body
-  context.fillStyle = bag;
-  roundRect(context, 480, 470, 640, 520, 10);
+  context.strokeStyle = "rgba(255,255,255,0.22)";
+  context.lineWidth = 3;
+  context.beginPath();
+  context.arc(800, 344, 170, Math.PI * 1.05, Math.PI * 1.95);
+  context.stroke();
+
+  // Body with a canvas gradient.
+  const body = context.createLinearGradient(480, 470, 1120, 990);
+  body.addColorStop(0, shade(bag, 0.08));
+  body.addColorStop(0.5, bag);
+  body.addColorStop(1, shade(bag, -0.12));
+  context.fillStyle = body;
+  roundRect(context, 480, 470, 640, 520, 12);
   context.fill();
+  context.strokeStyle = "rgba(0,0,0,0.14)";
+  context.lineWidth = 2;
+  context.stroke();
+
   context.save();
-  roundRect(context, 480, 470, 640, 520, 10);
+  roundRect(context, 480, 470, 640, 520, 12);
   context.clip();
+  // Print area.
   drawContain(context, image, 620, 570, 360, 320);
   const fold = context.createLinearGradient(480, 0, 1120, 0);
-  fold.addColorStop(0, "rgba(0,0,0,0.12)");
-  fold.addColorStop(0.15, "rgba(255,255,255,0.06)");
-  fold.addColorStop(0.85, "rgba(255,255,255,0.04)");
-  fold.addColorStop(1, "rgba(0,0,0,0.14)");
+  fold.addColorStop(0, "rgba(0,0,0,0.16)");
+  fold.addColorStop(0.16, "rgba(255,255,255,0.08)");
+  fold.addColorStop(0.5, "rgba(0,0,0,0.01)");
+  fold.addColorStop(0.84, "rgba(255,255,255,0.05)");
+  fold.addColorStop(1, "rgba(0,0,0,0.18)");
   context.fillStyle = fold;
   context.fillRect(480, 470, 640, 520);
+  drawGrain(context, 480, 470, 640, 520, toNumber(values.grain, 0.25));
+  // Stitched seam.
+  context.strokeStyle = "rgba(0,0,0,0.18)";
+  context.lineWidth = 2;
+  context.setLineDash([8, 8]);
+  roundRect(context, 500, 490, 600, 480, 8);
+  context.stroke();
+  context.setLineDash([]);
+  // Top hem.
+  context.fillStyle = "rgba(0,0,0,0.1)";
+  context.fillRect(480, 470, 640, 16);
+  context.fillStyle = "rgba(255,255,255,0.12)";
+  context.fillRect(480, 486, 640, 2);
   context.restore();
 }
 
@@ -1320,37 +2084,76 @@ function drawBook(
 ) {
   const cover = String(values.cover ?? "#14150f");
   context.save();
-  context.filter = "blur(36px)";
-  context.fillStyle = "rgba(20,21,15,0.26)";
+  context.filter = "blur(38px)";
+  context.fillStyle = "rgba(20,21,15,0.3)";
   context.beginPath();
-  context.ellipse(800, 1030, 360, 50, 0, 0, Math.PI * 2);
+  context.ellipse(800, 1036, 380, 46, 0, 0, Math.PI * 2);
   context.fill();
   context.restore();
-  // pages
-  context.fillStyle = "#e7e1d3";
-  context.fillRect(900, 210, 100, 800);
-  // cover
-  context.fillStyle = cover;
-  roundRect(context, 420, 180, 500, 840, 6);
+
+  // Page block with individual page edges.
+  const pages = context.createLinearGradient(900, 0, 1000, 0);
+  pages.addColorStop(0, "#d8d0bf");
+  pages.addColorStop(0.55, "#f2ecdd");
+  pages.addColorStop(1, "#cfc6b4");
+  context.fillStyle = pages;
+  roundRect(context, 900, 210, 96, 800, 3);
+  context.fill();
+  context.strokeStyle = "rgba(0,0,0,0.1)";
+  context.lineWidth = 1;
+  for (let line = 0; line < 16; line++) {
+    const y = 226 + line * 49;
+    context.beginPath();
+    context.moveTo(906, y);
+    context.lineTo(992, y);
+    context.stroke();
+  }
+
+  // Cover with a subtle board gradient.
+  const coverGradient = context.createLinearGradient(420, 180, 920, 1020);
+  coverGradient.addColorStop(0, shade(cover, 0.16));
+  coverGradient.addColorStop(0.55, cover);
+  coverGradient.addColorStop(1, shade(cover, -0.2));
+  context.fillStyle = coverGradient;
+  roundRect(context, 420, 180, 500, 840, 8);
   context.fill();
   context.save();
-  roundRect(context, 420, 180, 500, 840, 6);
+  roundRect(context, 420, 180, 500, 840, 8);
   context.clip();
   drawCover(context, image, 420, 180, 500, 840);
-  context.fillStyle = "rgba(0,0,0,0.35)";
+  context.fillStyle = "rgba(0,0,0,0.34)";
+  context.fillRect(420, 180, 500, 840);
+  // Cover sheen.
+  const sheen = context.createLinearGradient(430, 180, 760, 900);
+  sheen.addColorStop(0, "rgba(255,255,255,0.1)");
+  sheen.addColorStop(0.5, "rgba(255,255,255,0)");
+  context.fillStyle = sheen;
   context.fillRect(420, 180, 500, 840);
   context.restore();
+
   context.fillStyle = "#f5f3ec";
   context.font = "500 44px Georgia, serif";
   wrap(context, String(values.title ?? ""), 400)
     .slice(0, 2)
     .forEach((line, index) => context.fillText(line, 470, 360 + index * 54));
-  context.fillStyle = "rgba(245,243,236,0.65)";
+  context.fillStyle = "rgba(245,243,236,0.68)";
   context.font = "400 18px system-ui, sans-serif";
   context.fillText(String(values.author ?? ""), 470, 940);
-  // spine
-  context.fillStyle = "rgba(0,0,0,0.28)";
-  context.fillRect(420, 180, 34, 840);
+
+  // Spine with a hinge highlight.
+  const spine = context.createLinearGradient(420, 0, 470, 0);
+  spine.addColorStop(0, "rgba(0,0,0,0.42)");
+  spine.addColorStop(0.6, "rgba(0,0,0,0.18)");
+  spine.addColorStop(1, "rgba(255,255,255,0.06)");
+  context.fillStyle = spine;
+  context.fillRect(420, 180, 42, 840);
+  context.fillStyle = "rgba(255,255,255,0.12)";
+  context.fillRect(460, 182, 2, 836);
+  // Cover edge highlight.
+  context.strokeStyle = "rgba(255,255,255,0.16)";
+  context.lineWidth = 1;
+  roundRect(context, 421, 181, 498, 838, 7);
+  context.stroke();
 }
 
 function drawBox(
@@ -1360,51 +2163,95 @@ function drawBox(
 ) {
   const box = String(values.box ?? "#d9c8ff");
   const x = 480;
-  const y = 250;
+  const y = 220;
   const w = 500;
-  const h = 650;
+  const h = 640;
+  const depthX = 150;
+  const depthY = 80;
+  const frontY = y + depthY;
+
   context.save();
-  context.filter = "blur(32px)";
-  context.fillStyle = "rgba(20,21,15,0.28)";
+  context.filter = "blur(34px)";
+  context.fillStyle = "rgba(20,21,15,0.3)";
   context.beginPath();
-  context.ellipse(800, 970, 350, 45, 0, 0, Math.PI * 2);
+  context.ellipse(800, frontY + h + 24, 360, 44, 0, 0, Math.PI * 2);
   context.fill();
   context.restore();
-  // side
-  context.fillStyle = "#a68cce";
+
+  // Top face: back edge sits higher than the front edge.
+  const top = context.createLinearGradient(x, y, x + w + depthX, frontY);
+  top.addColorStop(0, shade(box, 0.3));
+  top.addColorStop(1, shade(box, 0.08));
+  context.fillStyle = top;
   context.beginPath();
-  context.moveTo(x + w, y);
-  context.lineTo(x + w + 170, y + 90);
-  context.lineTo(x + w + 170, y + h + 40);
-  context.lineTo(x + w, y + h);
+  context.moveTo(x + depthX, y);
+  context.lineTo(x + w + depthX, y);
+  context.lineTo(x + w, frontY);
+  context.lineTo(x, frontY);
   context.closePath();
   context.fill();
-  // top
-  context.fillStyle = "#e8dbff";
+
+  // Side face.
+  const side = context.createLinearGradient(x + w, frontY, x + w + depthX, y + h);
+  side.addColorStop(0, shade(box, -0.16));
+  side.addColorStop(1, shade(box, -0.34));
+  context.fillStyle = side;
   context.beginPath();
-  context.moveTo(x, y);
-  context.lineTo(x + w, y);
-  context.lineTo(x + w + 170, y + 90);
-  context.lineTo(x + 170, y + 90);
+  context.moveTo(x + w, frontY);
+  context.lineTo(x + w + depthX, y);
+  context.lineTo(x + w + depthX, y + h);
+  context.lineTo(x + w, frontY + h);
   context.closePath();
   context.fill();
-  // front
-  context.fillStyle = box;
-  context.fillRect(x, y, w, h);
+
+  // Front face.
+  const front = context.createLinearGradient(x, frontY, x, frontY + h);
+  front.addColorStop(0, shade(box, 0.08));
+  front.addColorStop(1, shade(box, -0.1));
+  context.fillStyle = front;
+  context.fillRect(x, frontY, w, h);
   context.save();
   context.beginPath();
-  context.rect(x, y, w, h);
+  context.rect(x, frontY, w, h);
   context.clip();
-  drawCover(context, image, x, y, w, h);
-  context.fillStyle = "rgba(0,0,0,0.3)";
-  context.fillRect(x, y, w, h);
+  drawCover(context, image, x, frontY, w, h);
+  context.fillStyle = "rgba(0,0,0,0.28)";
+  context.fillRect(x, frontY, w, h);
+  // Edge shading on the print.
+  const edge = context.createLinearGradient(x, 0, x + w, 0);
+  edge.addColorStop(0, "rgba(0,0,0,0.16)");
+  edge.addColorStop(0.12, "rgba(255,255,255,0.05)");
+  edge.addColorStop(0.88, "rgba(255,255,255,0.03)");
+  edge.addColorStop(1, "rgba(0,0,0,0.18)");
+  context.fillStyle = edge;
+  context.fillRect(x, frontY, w, h);
   context.restore();
+
+  // Crisp edges catch the light.
+  context.strokeStyle = "rgba(255,255,255,0.3)";
+  context.lineWidth = 1.5;
+  context.beginPath();
+  context.moveTo(x + depthX, y);
+  context.lineTo(x + w + depthX, y);
+  context.moveTo(x, frontY);
+  context.lineTo(x + w, frontY);
+  context.moveTo(x, frontY);
+  context.lineTo(x, frontY + h);
+  context.stroke();
+  context.strokeStyle = "rgba(0,0,0,0.2)";
+  context.beginPath();
+  context.moveTo(x + w, frontY);
+  context.lineTo(x + w, frontY + h);
+  context.moveTo(x, frontY + h);
+  context.lineTo(x + w, frontY + h);
+  context.stroke();
+
   context.fillStyle = "#ffffff";
   context.font = "700 36px system-ui, sans-serif";
-  context.fillText(String(values.brand ?? ""), x + 44, y + h - 100);
+  context.fillText(String(values.brand ?? ""), x + 44, frontY + h - 100);
   context.font = "400 17px system-ui, sans-serif";
   context.fillStyle = "rgba(255,255,255,0.65)";
-  context.fillText(String(values.caption ?? ""), x + 44, y + h - 68);
+  context.fillText(String(values.caption ?? ""), x + 44, frontY + h - 68);
 }
 
 export async function renderMockup(
@@ -1430,43 +2277,15 @@ export async function renderMockup(
     case "phone":
       drawPhone(context, image, values, (W - 480) / 2, 120);
       break;
-    case "tablet": {
-      const w = 720,
-        h = 960,
-        x = (W - w) / 2,
-        y = 120;
-      deviceShadow(context, x, y, w, h, toNumber(values.shadow, 0.5));
-      context.fillStyle = String(values.device ?? "#20211c");
-      roundRect(context, x, y, w, h, 38);
-      context.fill();
-      context.save();
-      roundRect(context, x + 22, y + 22, w - 44, h - 44, 20);
-      context.clip();
-      drawCover(context, image, x + 22, y + 22, w - 44, h - 44);
-      context.restore();
+    case "tablet":
+      drawTablet(context, image, values);
       break;
-    }
     case "monitor":
       drawMonitor(context, image, values);
       break;
-    case "dual-monitor": {
-      drawMonitor(context, image, values);
-      context.save();
-      context.globalAlpha = 0.96;
-      context.translate(1290, 230);
-      context.scale(0.58, 0.58);
-      context.rotate(0.04);
-      context.fillStyle = String(values.device ?? "#20211c");
-      roundRect(context, 0, 0, 1160, 680, 22);
-      context.fill();
-      context.save();
-      roundRect(context, 18, 18, 1124, 644, 6);
-      context.clip();
-      drawCover(context, image, 18, 18, 1124, 644);
-      context.restore();
-      context.restore();
+    case "dual-monitor":
+      drawDualMonitor(context, image, values);
       break;
-    }
     case "instagram":
       drawSocialCard(context, image, values, "instagram");
       break;
