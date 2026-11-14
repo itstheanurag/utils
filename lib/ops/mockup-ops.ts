@@ -67,8 +67,22 @@ const print = [
 export const mockupFields: Record<string, Field[]> = {
   browser: [
     ...scene,
+    {
+      key: "frame",
+      label: "Frame style",
+      type: "select",
+      defaultValue: "macos",
+      options: [
+        { value: "macos", label: "macOS — traffic lights" },
+        { value: "windows", label: "Windows — tab strip" },
+        { value: "chrome", label: "Chrome — compact tab" },
+        { value: "minimal", label: "Minimal — thin bar" },
+        { value: "none", label: "No frame — screenshot only" },
+      ],
+    },
     text("url", "Address bar", "utils.sbs"),
-    color("chrome", "Chrome colour", "#f5f3ec"),
+    text("tab", "Tab title", "utils.sbs"),
+    color("chrome", "Frame colour", "#f5f3ec"),
   ],
   laptop: [...scene, color("device", "Device finish", "#20211c")],
   phone: [
@@ -288,6 +302,112 @@ function deviceShadow(
   context.restore();
 }
 
+function hexToRgb(hex: string): { r: number; g: number; b: number } {
+  const value = hex.replace("#", "");
+  const full =
+    value.length === 3
+      ? value
+          .split("")
+          .map((char) => char + char)
+          .join("")
+      : value.padEnd(6, "0").slice(0, 6);
+  const int = Number.parseInt(full, 16);
+  if (!Number.isFinite(int)) return { r: 245, g: 243, b: 236 };
+  return { r: (int >> 16) & 255, g: (int >> 8) & 255, b: int & 255 };
+}
+
+function withAlpha(hex: string, alpha: number): string {
+  const { r, g, b } = hexToRgb(hex);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function isDark(hex: string): boolean {
+  const { r, g, b } = hexToRgb(hex);
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.52;
+}
+
+function truncateToWidth(
+  context: CanvasRenderingContext2D,
+  value: string,
+  maxWidth: number,
+): string {
+  if (context.measureText(value).width <= maxWidth) return value;
+  let text = value;
+  while (text.length > 1 && context.measureText(`${text}…`).width > maxWidth)
+    text = text.slice(0, -1);
+  return `${text}…`;
+}
+
+function drawLock(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+) {
+  context.save();
+  context.strokeStyle = color;
+  context.fillStyle = color;
+  context.lineWidth = Math.max(1.2, size * 0.14);
+  context.beginPath();
+  context.arc(x + size / 2, y + size * 0.42, size * 0.28, Math.PI, 0);
+  context.stroke();
+  roundRect(context, x, y + size * 0.4, size, size * 0.6, size * 0.16);
+  context.fill();
+  context.restore();
+}
+
+function drawChevron(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+  direction: -1 | 1,
+) {
+  context.save();
+  context.strokeStyle = color;
+  context.lineWidth = 2;
+  context.lineCap = "round";
+  context.lineJoin = "round";
+  context.beginPath();
+  if (direction < 0) {
+    context.moveTo(x + size, y);
+    context.lineTo(x, y + size / 2);
+    context.lineTo(x + size, y + size);
+  } else {
+    context.moveTo(x, y);
+    context.lineTo(x + size, y + size / 2);
+    context.lineTo(x, y + size);
+  }
+  context.stroke();
+  context.restore();
+}
+
+function drawFrameScreen(
+  context: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+) {
+  context.save();
+  roundRect(context, x, y, width, height, radius);
+  context.clip();
+  context.fillStyle = "#ffffff";
+  context.fillRect(x, y, width, height);
+  drawCover(context, image, x, y, width, height);
+  context.restore();
+  context.save();
+  context.strokeStyle = "rgba(0,0,0,0.12)";
+  context.lineWidth = 1;
+  roundRect(context, x, y, width, height, radius);
+  context.stroke();
+  context.restore();
+}
+
 function drawBrowser(
   context: CanvasRenderingContext2D,
   image: HTMLImageElement,
@@ -299,39 +419,198 @@ function drawBrowser(
   const y = 200;
   const chrome = String(values.chrome ?? "#f5f3ec");
   const shadow = toNumber(values.shadow, 0.5);
+  const frame = String(values.frame ?? "macos");
+  const url = String(values.url ?? "utils.sbs").trim() || "utils.sbs";
+  const tab = String(values.tab ?? url).trim() || url;
+  const dark = isDark(chrome);
+  const ink = dark ? "rgba(255,255,255,0.78)" : "rgba(20,21,15,0.62)";
+  const faint = dark ? "rgba(255,255,255,0.14)" : "rgba(20,21,15,0.08)";
+  const strong = dark ? "rgba(255,255,255,0.24)" : "rgba(20,21,15,0.14)";
+  const radius = frame === "windows" ? 10 : 22;
+
   deviceShadow(context, x, y, w, h, shadow);
-  // Window
-  context.fillStyle = chrome;
-  roundRect(context, x, y, w, h, 26);
-  context.fill();
-  context.fillStyle = "rgba(0,0,0,0.07)";
-  context.fillRect(x, y + 64, w, 1);
-  // Traffic lights
-  ["#ff6b5e", "#ffbd4a", "#2fc26e"].forEach((dot, index) => {
-    context.fillStyle = dot;
-    context.beginPath();
-    context.arc(x + 34 + index * 26, y + 32, 7, 0, Math.PI * 2);
-    context.fill();
-  });
-  // URL pill
-  context.fillStyle = "rgba(0,0,0,0.06)";
-  roundRect(context, x + 150, y + 16, w - 220, 32, 16);
-  context.fill();
-  context.fillStyle = "rgba(20,21,15,0.45)";
-  context.font = "500 16px system-ui, sans-serif";
-  context.fillText(`⌂  ${String(values.url ?? "utils.sbs")}`, x + 180, y + 38);
-  // Screen
+
+  if (frame === "none") {
+    drawFrameScreen(context, image, x + 10, y + 10, w - 20, h - 20, 16);
+    return;
+  }
+
+  // Window shell
   context.save();
-  roundRect(context, x + 18, y + 82, w - 36, h - 100, 12);
+  roundRect(context, x, y, w, h, radius);
+  context.fillStyle = chrome;
+  context.fill();
   context.clip();
-  context.fillStyle = "#ffffff";
-  context.fillRect(x + 18, y + 82, w - 36, h - 100);
-  drawCover(context, image, x + 18, y + 82, w - 36, h - 100);
+  const sheen = context.createLinearGradient(0, y, 0, y + h * 0.5);
+  sheen.addColorStop(0, dark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.42)");
+  sheen.addColorStop(1, "rgba(255,255,255,0)");
+  context.fillStyle = sheen;
+  context.fillRect(x, y, w, h);
   context.restore();
-  context.strokeStyle = "rgba(0,0,0,0.08)";
+
+  context.strokeStyle = strong;
   context.lineWidth = 1;
-  roundRect(context, x, y, w, h, 26);
+  roundRect(context, x + 0.5, y + 0.5, w - 1, h - 1, radius);
   context.stroke();
+
+  if (frame === "macos") {
+    const bar = 64;
+    context.fillStyle = faint;
+    context.fillRect(x, y + bar, w, 1);
+    ["#ff5f57", "#febc2e", "#28c840"].forEach((dot, index) => {
+      const cx = x + 34 + index * 27;
+      context.beginPath();
+      context.fillStyle = dot;
+      context.arc(cx, y + 32, 7.5, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = "rgba(0,0,0,0.12)";
+      context.lineWidth = 1;
+      context.stroke();
+    });
+    const pillX = x + 150;
+    const pillW = w - 300;
+    context.fillStyle = faint;
+    roundRect(context, pillX, y + 17, pillW, 30, 15);
+    context.fill();
+    drawLock(context, pillX + 14, y + 26, 11, ink);
+    context.fillStyle = ink;
+    context.font = "500 15px system-ui, sans-serif";
+    context.textAlign = "center";
+    context.fillText(
+      truncateToWidth(context, url, pillW - 64),
+      pillX + pillW / 2 + 8,
+      y + 38,
+    );
+    context.textAlign = "left";
+    drawFrameScreen(context, image, x + 14, y + bar + 10, w - 28, h - bar - 24, 12);
+    return;
+  }
+
+  if (frame === "windows") {
+    const strip = 40;
+    const bar = 88;
+    // Tab strip
+    context.save();
+    roundRect(context, x, y, w, h, radius);
+    context.clip();
+    context.fillStyle = dark ? "rgba(0,0,0,0.22)" : "rgba(0,0,0,0.05)";
+    context.fillRect(x, y, w, strip);
+    context.restore();
+    const tabX = x + 16;
+    const tabW = Math.min(300, w * 0.28);
+    context.fillStyle = chrome;
+    roundRect(context, tabX, y + 8, tabW, strip, 8);
+    context.fill();
+    context.fillStyle = "rgba(194,65,12,0.85)";
+    roundRect(context, tabX + 14, y + 16, 9, 9, 2);
+    context.fill();
+    context.fillStyle = ink;
+    context.font = "500 13px system-ui, sans-serif";
+    context.fillText(
+      truncateToWidth(context, tab, tabW - 78),
+      tabX + 32,
+      y + 25,
+    );
+    // Window controls
+    const controlY = y + 20;
+    context.strokeStyle = ink;
+    context.lineWidth = 1.4;
+    context.beginPath();
+    context.moveTo(x + w - 96, controlY);
+    context.lineTo(x + w - 82, controlY);
+    context.stroke();
+    context.strokeRect(x + w - 64, controlY - 6, 12, 12);
+    context.beginPath();
+    context.moveTo(x + w - 36, controlY - 7);
+    context.lineTo(x + w - 24, controlY + 5);
+    context.moveTo(x + w - 24, controlY - 7);
+    context.lineTo(x + w - 36, controlY + 5);
+    context.stroke();
+    // Navigation row
+    context.fillStyle = faint;
+    context.fillRect(x, y + strip, w, bar - strip);
+    drawChevron(context, x + 24, y + strip + 15, 12, ink, -1);
+    drawChevron(context, x + 48, y + strip + 15, 12, ink, 1);
+    const pillX = x + 84;
+    const pillW = w - 184;
+    context.fillStyle = dark ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.85)";
+    roundRect(context, pillX, y + strip + 10, pillW, 28, 14);
+    context.fill();
+    context.strokeStyle = faint;
+    context.lineWidth = 1;
+    context.stroke();
+    drawLock(context, pillX + 13, y + strip + 18, 10, ink);
+    context.fillStyle = ink;
+    context.font = "500 14px system-ui, sans-serif";
+    context.fillText(
+      truncateToWidth(context, url, pillW - 70),
+      pillX + 32,
+      y + strip + 29,
+    );
+    context.fillStyle = faint;
+    context.fillRect(x, y + bar, w, 1);
+    drawFrameScreen(context, image, x + 8, y + bar + 8, w - 16, h - bar - 18, 6);
+    return;
+  }
+
+  if (frame === "chrome") {
+    const bar = 58;
+    context.fillStyle = faint;
+    context.fillRect(x, y + bar, w, 1);
+    // Tab pill
+    const tabX = x + 18;
+    const tabW = Math.min(250, w * 0.24);
+    context.fillStyle = dark ? "rgba(255,255,255,0.09)" : "rgba(255,255,255,0.8)";
+    roundRect(context, tabX, y + 12, tabW, 34, 10);
+    context.fill();
+    context.strokeStyle = faint;
+    context.lineWidth = 1;
+    context.stroke();
+    context.fillStyle = "rgba(194,65,12,0.85)";
+    roundRect(context, tabX + 12, y + 24, 9, 9, 2);
+    context.fill();
+    context.fillStyle = ink;
+    context.font = "500 13px system-ui, sans-serif";
+    context.fillText(
+      truncateToWidth(context, tab, tabW - 62),
+      tabX + 29,
+      y + 33,
+    );
+    // Address bar
+    const pillX = tabX + tabW + 18;
+    const pillW = w - (pillX - x) - 120;
+    context.fillStyle = dark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)";
+    roundRect(context, pillX, y + 14, pillW, 30, 15);
+    context.fill();
+    drawLock(context, pillX + 13, y + 23, 10, ink);
+    context.fillStyle = ink;
+    context.font = "500 14px system-ui, sans-serif";
+    context.fillText(
+      truncateToWidth(context, url, pillW - 70),
+      pillX + 31,
+      y + 33,
+    );
+    // Menu dots
+    context.fillStyle = ink;
+    [0, 1, 2].forEach((index) => {
+      context.beginPath();
+      context.arc(x + w - 78 + index * 14, y + 29, 2.2, 0, Math.PI * 2);
+      context.fill();
+    });
+    drawFrameScreen(context, image, x + 12, y + bar + 10, w - 24, h - bar - 24, 9);
+    return;
+  }
+
+  // Minimal: a thin, quiet bar with a centred address.
+  const bar = 42;
+  context.fillStyle = faint;
+  context.fillRect(x, y + bar, w, 1);
+  context.fillStyle = ink;
+  context.font = "500 13px system-ui, sans-serif";
+  context.textAlign = "center";
+  context.fillText(url, x + w / 2, y + 26);
+  context.textAlign = "left";
+  drawFrameScreen(context, image, x + 12, y + bar + 10, w - 24, h - bar - 24, 10);
 }
 
 function drawPhone(

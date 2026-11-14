@@ -4,7 +4,7 @@ export const mockups: Row[] = [
     [
       "browser-window-mockup",
       "Browser Window Mockup",
-      "Place a screenshot inside a clean browser chrome with traffic lights and URL bar.",
+      "Place a screenshot inside a macOS, Windows, Chrome or minimal browser frame.",
       "mockup",
       "browser",
       { badge: "popular" },
