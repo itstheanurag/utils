@@ -17,11 +17,13 @@
 
 ### Phase 1 progress
 
-Live and indexable (43 pages):
+Live and indexable (46 pages):
 
-- **22 format comparisons:** the image, data, media, document and design sets, including `png-vs-jpg`, `webp-vs-png`, `webp-vs-jpg`, `avif-vs-webp`, `svg-vs-png`, `heic-vs-jpg`, `gif-vs-webp`, `ico-vs-png`, `json-vs-yaml`, `json-vs-xml`, `xml-vs-yaml`, `csv-vs-json`, `markdown-vs-html`, `base64-vs-hex`, `srt-vs-vtt`, `mp3-vs-wav`, `mp4-vs-webm`, `mov-vs-mp4`, `pdf-vs-jpg`, `pdf-vs-docx`, `hex-vs-rgb`, `rgb-vs-cmyk`.
+- **24 format comparisons:** the image, data, media, document and design sets, including `png-vs-jpg`, `webp-vs-png`, `webp-vs-jpg`, `avif-vs-webp`, `svg-vs-png`, `heic-vs-jpg`, `gif-vs-webp`, `ico-vs-png`, `json-vs-yaml`, `json-vs-xml`, `xml-vs-yaml`, `csv-vs-json`, `csv-vs-excel`, `csv-vs-tsv`, `markdown-vs-html`, `base64-vs-hex`, `srt-vs-vtt`, `mp3-vs-wav`, `mp4-vs-webm`, `mov-vs-mp4`, `pdf-vs-jpg`, `pdf-vs-docx`, `hex-vs-rgb`, `rgb-vs-cmyk`.
 - **12 alternatives:** `tinypng`, `ilovepdf`, `smallpdf`, `adobe-acrobat-online`, `pdf24`, `squoosh`, `cloudconvert`, `freeconvert`, `photopea`, `kapwing`, `clideo`, `veed`.
-- **9 best-tool roundups:** `free-image-compressors`, `free-image-converters`, `free-pdf-tools`, `free-json-formatters`, `free-password-generators`, `free-video-trimmers`, `free-subtitle-converters`, `free-audio-converters`, `free-qr-code-generators`.
+- **10 best-tool roundups:** `free-image-compressors`, `free-image-converters`, `free-pdf-tools`, `free-json-formatters`, `free-csv-tools`, `free-password-generators`, `free-video-trimmers`, `free-subtitle-converters`, `free-audio-converters`, `free-qr-code-generators`.
+
+The CSV batch also added eight tools to the data shelf: `csv-to-jsonl`, `jsonl-to-csv`, `csv-pivot`, `csv-split-column`, `csv-search-replace`, `csv-rename-columns`, `csv-trim-whitespace` and `csv-head-tail`. They are cross-linked from `free-csv-tools`, `csv-vs-excel` and `csv-vs-tsv`.
 
 All are server-rendered with `WebPage` + `Article` + `BreadcrumbList` + `FAQPage` JSON-LD; alternatives and roundups also emit `ItemList`. They are in the split sitemaps and `llms.txt`, and are linked from the relevant tool pages, category pages, hubs and footer. The three families also have generated Open Graph and Twitter images, and every category page now includes a local Tool Finder that searches that shelf. The `/compare`, `/alternatives` and `/best` hubs are indexable now that they list real pages.
 
@@ -31,7 +33,7 @@ To scale: add records to `lib/seo/seo-pages.ts`; the routes, sitemaps, hubs, foo
 
 ## 0. TL;DR
 
-utils.sbs already has the hard part: 600 working tools across 30 categories, unique per-tool copy, category hubs, structured data, `sitemap.xml`, `robots.txt`, and an AI-readable `llms.txt`. What it does not have is **commercial-intent pages** — the pages people read _before_ they choose a tool.
+utils.sbs already has the hard part: 608 working tools across 30 categories, unique per-tool copy, category hubs, structured data, `sitemap.xml`, `robots.txt`, and an AI-readable `llms.txt`. What it does not have is **commercial-intent pages** — the pages people read _before_ they choose a tool.
 
 We should add four page families, in this order:
 

@@ -1,6 +1,6 @@
 # utils
 
-**600 browser-native tools across 30 categories.** No uploads, no accounts, no API keys.
+**608 browser-native tools across 30 categories.** No uploads, no accounts, no API keys.
 
 A working shelf of utilities for images, PDFs, video, audio, subtitles, data, code, colour, finance, health, time, security, writing, web, math, random picks, QR codes, mockups and everyday odd jobs. Every tool runs locally in the browser.
 
@@ -14,7 +14,7 @@ bun run dev
 Open [http://localhost:3000](http://localhost:3000).
 
 ```bash
-bun run build   # production build (all 600 tool pages pre-rendered)
+bun run build   # production build (all 608 tool pages pre-rendered)
 bun run start   # serve the production build
 bun run count   # print the tool/category count from the registry
 ```
@@ -58,7 +58,7 @@ lib/
     pdf-ops.ts              pdf-lib + pdfjs operations
     audio-ops.ts            Web Audio + WAV encoder
     video-ops.ts            MediaRecorder, frames, GIF, metadata
-    data-ops.ts             CSV parsing and conversion
+    data-ops.ts             CSV/TSV parsing, conversion, cleanup and pivots
     subtitle-ops.ts         SRT/VTT parsing and retiming
     color-ops.ts            colour conversions and CSS generators
     calc-*.ts               math, finance, health, time calculators

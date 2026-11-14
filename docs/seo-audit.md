@@ -6,12 +6,12 @@ Generated 2026-11-12.
 
 | Family | Pages | Sitemap |
 | --- | ---: | --- |
-| Comparisons | 22 | https://utils.sbs/compare/sitemap.xml |
+| Comparisons | 24 | https://utils.sbs/compare/sitemap.xml |
 | Alternatives | 12 | https://utils.sbs/alternatives/sitemap.xml |
-| Roundups | 9 | https://utils.sbs/best/sitemap.xml |
-| **Total** | **43** | https://utils.sbs/sitemap.xml |
+| Roundups | 10 | https://utils.sbs/best/sitemap.xml |
+| **Total** | **46** | https://utils.sbs/sitemap.xml |
 
-- Tools: 600
+- Tools: 608
 - Categories: 30
 - Competitors: 13
 - Canonical duplicate mappings: 31

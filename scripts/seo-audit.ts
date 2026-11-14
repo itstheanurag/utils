@@ -73,7 +73,7 @@ for (const [duplicate, canonical] of Object.entries(duplicateToolCanonicals)) {
     error(`canonical map: ${canonical} is missing or also a duplicate`);
   }
 }
-if (tools.length !== 600) warn(`tool count is ${tools.length}, expected 600`);
+if (tools.length !== 608) warn(`tool count is ${tools.length}, expected 608`);
 if (categories.length !== 30)
   warn(`category count is ${categories.length}, expected 30`);
 
