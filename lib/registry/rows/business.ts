@@ -4,7 +4,7 @@ export const business: Row[] = [
     [
       "invoice-generator",
       "Invoice Generator",
-      "Generate a printable invoice with editable line items.",
+      "Build a branded invoice with a logo, custom colours, unlimited line items and a clean print-ready export.",
       "text",
       "invoice",
       { badge: "popular" },

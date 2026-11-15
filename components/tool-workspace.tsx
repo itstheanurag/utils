@@ -23,6 +23,7 @@ import { QrTool } from "./workspace/tools/data/qr-tool";
 import { MockupTool } from "./workspace/tools/media/mockup-tool";
 import { MockupFileTool } from "./workspace/tools/media/mockup-file-tool";
 import { SpecialTool } from "./workspace/tools/special/special-tool";
+import { InvoiceBuilder } from "./workspace/tools/business/invoice-builder";
 
 // Capture tools still use the dedicated recorder UI; slideshows have their own composer.
 // Every file-based video operation runs inside the shared video studio.
@@ -35,6 +36,7 @@ const IMAGE_LEGACY_OPS = new Set(["color-picker", "from-base64", "collage"]);
 const PDF_LEGACY_OPS = new Set(["images-to-pdf", "text-to-pdf", "from-base64"]);
 
 export function SingleToolWorkspace({ tool }: { tool: Tool }) {
+  if (tool.op === "invoice") return <InvoiceBuilder />;
   switch (tool.ui) {
     case "image":
       // File-based image tools use the same single-tool flow as video: upload,
@@ -56,6 +58,7 @@ export function SingleToolWorkspace({ tool }: { tool: Tool }) {
 }
 
 export function ToolWorkspace({ tool }: { tool: Tool }) {
+  if (tool.op === "invoice") return <InvoiceBuilder />;
   switch (tool.ui) {
     case "text":
       if (tool.op === "social-fonts") return <SocialFontGenerator />;

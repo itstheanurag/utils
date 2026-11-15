@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { duplicateToolCanonicals } from "./lib/seo/seo-canonical";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -30,6 +31,14 @@ const nextConfig: NextConfig = {
         destination: `/compare/${destination}`,
         permanent: true,
       })),
+      // Duplicate tool pages now redirect to the tool that owns the entry.
+      ...Object.entries(duplicateToolCanonicals).map(
+        ([source, destination]) => ({
+          source: `/tools/${source}`,
+          destination: `/tools/${destination}`,
+          permanent: true,
+        }),
+      ),
     ];
   },
 };

@@ -165,4 +165,12 @@ export const pdf: Row[] = [
       "redact",
       { badge: "new" },
     ],
+    [
+      "crop-pdf",
+      "Crop PDF",
+      "Trim page margins and export a PDF with a smaller visible page area.",
+      "pdf",
+      "crop",
+      { badge: "new" },
+    ],
   ];

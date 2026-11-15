@@ -2,12 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowLeft,
   ArrowUpRight,
   Check,
   Clock3,
   ShieldCheck,
-  Sparkles,
   Wand2,
 } from "lucide-react";
 import { CategoryIcon } from "@/components/icon";
@@ -18,8 +16,6 @@ import { canonicalToolSlug } from "@/lib/seo/seo-canonical";
 import { alternativesForTool, comparisonsForTool } from "@/lib/seo/seo-pages";
 import { categoryTheme } from "@/lib/site/category-theme";
 import { toolCardBackground } from "@/lib/site/tool-tint";
-import { studioKindForCategory } from "@/lib/site/studio-router";
-import { STUDIOS_ENABLED } from "@/lib/site/studio-access";
 import { buildToolContent, relatedToolLinks } from "@/lib/content/tool-content";
 
 type Params = { slug: string };
@@ -140,7 +136,6 @@ export default async function ToolPage({
     })),
   ];
   const theme = categoryTheme(tool.category);
-  const studioKind = studioKindForCategory(tool.category);
   const reviewed = new Date().toLocaleDateString("en-US", {
     month: "long",
     year: "numeric",
@@ -299,24 +294,6 @@ export default async function ToolPage({
                   Free
                 </span>
               </div>
-            </div>
-            <div className="flex shrink-0 flex-wrap gap-2">
-              {STUDIOS_ENABLED && studioKind && (
-                <Link
-                  href={`/studio/${studioKind}`}
-                  className="depth-ink inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-2 text-[11px] font-medium text-paper hover:bg-ink-soft"
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-lime" />
-                  Open studio
-                </Link>
-              )}
-              <Link
-                href={`/category/${tool.category}`}
-                className="depth-raised inline-flex items-center gap-1.5 rounded-full border border-dashed border-ink/25 bg-white px-3 py-2 text-[11px] font-medium text-muted transition hover:border-ink/40 hover:text-ink"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                All {category.name.toLowerCase()} tools
-              </Link>
             </div>
           </div>
         </div>

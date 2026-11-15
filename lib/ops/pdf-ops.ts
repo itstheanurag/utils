@@ -15,6 +15,44 @@ type Options = Record<string, string | number | boolean | undefined>;
 
 export const pdfFields: Record<string, Field[]> = {
   merge: [],
+  crop: [
+    {
+      key: "top",
+      label: "Top margin",
+      type: "number",
+      defaultValue: 0,
+      min: 0,
+      max: 45,
+      suffix: "%",
+    },
+    {
+      key: "right",
+      label: "Right margin",
+      type: "number",
+      defaultValue: 0,
+      min: 0,
+      max: 45,
+      suffix: "%",
+    },
+    {
+      key: "bottom",
+      label: "Bottom margin",
+      type: "number",
+      defaultValue: 0,
+      min: 0,
+      max: 45,
+      suffix: "%",
+    },
+    {
+      key: "left",
+      label: "Left margin",
+      type: "number",
+      defaultValue: 0,
+      min: 0,
+      max: 45,
+      suffix: "%",
+    },
+  ],
   split: [
     {
       key: "ranges",
@@ -677,6 +715,36 @@ export async function processPdf(
     return {
       blob: pdfBlob(await output.save()),
       filename: `${file.name.replace(/\.pdf$/i, "")}-reordered.pdf`,
+    };
+  }
+
+  if (op === "crop") {
+    const percent = (value: unknown) =>
+      Math.min(45, Math.max(0, toNumber(value, 0))) / 100;
+    const margins = {
+      top: percent(options.top),
+      right: percent(options.right),
+      bottom: percent(options.bottom),
+      left: percent(options.left),
+    };
+    if (!margins.top && !margins.right && !margins.bottom && !margins.left) {
+      throw new Error("Set at least one margin to crop the pages.");
+    }
+    for (const page of pdf.getPages()) {
+      const box = page.getCropBox();
+      const width = Math.max(1, box.width * (1 - margins.left - margins.right));
+      const height = Math.max(
+        1,
+        box.height * (1 - margins.top - margins.bottom),
+      );
+      const x = box.x + box.width * margins.left;
+      const y = box.y + box.height * margins.bottom;
+      page.setCropBox(x, y, width, height);
+      page.setMediaBox(x, y, width, height);
+    }
+    return {
+      blob: pdfBlob(await pdf.save()),
+      filename: `${file.name.replace(/\.pdf$/i, "")}-cropped.pdf`,
     };
   }
 

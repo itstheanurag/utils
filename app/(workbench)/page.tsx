@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { CategoryIcon } from "@/components/icon";
-import { BrowseShelves } from "@/components/browse-shelves";
-import { GridFillers } from "@/components/grid-fillers";
+import { CategoryWheel, type WheelShelf } from "@/components/landing/category-wheel";
 import { PartnerShelf } from "@/components/partner-shelf";
+import { GridFillers } from "@/components/grid-fillers";
 import { partners } from "@/lib/site/partners";
-import type { CatalogItem } from "@/components/landing-catalog";
 import { categoryTheme } from "@/lib/site/category-theme";
 import { toolCardBackground } from "@/lib/site/tool-tint";
 import {
-  CATEGORY_COUNT,
   TOOL_COUNT,
   categories,
   categoryBySlug,
@@ -22,7 +20,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const catalog: CatalogItem[] = categories.map((category) => ({
+const shelves: WheelShelf[] = categories.map((category) => ({
   slug: category.slug,
   name: category.name,
   tagline: category.tagline,
@@ -30,6 +28,9 @@ const catalog: CatalogItem[] = categories.map((category) => ({
   icon: category.icon,
   count: toolsInCategory(category.slug).length,
   theme: categoryTheme(category.slug),
+  tools: toolsInCategory(category.slug)
+    .slice(0, 8)
+    .map((tool) => ({ slug: tool.slug, name: tool.name })),
 }));
 
 const popular = featuredTools.slice(0, 9).map((tool) => ({
@@ -44,32 +45,12 @@ const popular = featuredTools.slice(0, 9).map((tool) => ({
 export default function HomePage() {
   return (
     <>
-      <section className="border-b border-dashed border-ink/20 px-5 py-8 text-center sm:px-8 lg:px-12 lg:py-10">
-        <div className="fade-up mx-auto max-w-2xl">
-          <div className="depth-raised inline-flex items-center gap-2 rounded-lg border border-dashed border-ink/25 bg-white px-3 py-1.5 text-[11px] font-medium text-muted">
-            <Sparkles className="h-3.5 w-3.5 text-brand" />
-            {TOOL_COUNT} tools · {CATEGORY_COUNT} shelves
-          </div>
+      <h1 className="sr-only">
+        Free local-first online tools for images, PDFs, video, audio, text,
+        code and everyday small jobs
+      </h1>
 
-          <h1 className="serif mt-4 text-[clamp(2.6rem,5.4vw,4.2rem)] leading-[0.9] tracking-[-0.045em]">
-            Tools for the <span className="italic text-brand">small jobs</span>{" "}
-            in between.
-          </h1>
-
-          <p className="mx-auto mt-4 max-w-lg text-[13.5px] leading-relaxed text-muted sm:text-[14px]">
-            Local-first utilities that open instantly. No sign-in, no uploads
-            and no install. Studios and players are a work in progress.
-          </p>
-        </div>
-      </section>
-
-      <PartnerShelf partners={partners} />
-
-      <BrowseShelves
-        items={catalog}
-        totalTools={TOOL_COUNT}
-        categoryCount={CATEGORY_COUNT}
-      />
+      <CategoryWheel shelves={shelves} />
 
       <section id="popular" className="scroll-mt-4">
         <div className="px-5 py-6 sm:px-8 lg:px-10">
@@ -123,6 +104,9 @@ export default function HomePage() {
           <GridFillers count={popular.length} />
         </div>
       </section>
+
+      <PartnerShelf partners={partners} />
+
     </>
   );
 }

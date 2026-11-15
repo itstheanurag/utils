@@ -137,15 +137,15 @@ export function SearchCommand() {
                 onClick={() => setOpen(false)}
                 onMouseEnter={() => setActive(index)}
                 className={cn(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5",
-                  active === index ? "bg-ink text-paper" : "hover:bg-paper-2",
+                  "relative flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors duration-200",
+                  active === index ? "bg-paper-2" : "hover:bg-paper-2/60",
                 )}
               >
                 <span
                   className={cn(
-                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border",
+                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors duration-200",
                     active === index
-                      ? "border-white/15 bg-white/10"
+                      ? "border-ink/15 bg-white"
                       : "border-line bg-paper",
                   )}
                 >
@@ -160,8 +160,8 @@ export function SearchCommand() {
                   </span>
                   <span
                     className={cn(
-                      "block truncate text-xs",
-                      active === index ? "text-paper/60" : "text-muted",
+                      "block truncate text-xs transition-colors duration-200",
+                      active === index ? "text-ink/60" : "text-muted",
                     )}
                   >
                     {categoryBySlug.get(tool.category)?.name} ·{" "}
@@ -170,8 +170,15 @@ export function SearchCommand() {
                 </span>
                 <ArrowUpRight
                   className={cn(
-                    "h-4 w-4 shrink-0",
-                    active === index ? "text-lime" : "text-muted",
+                    "h-4 w-4 shrink-0 transition-colors duration-200",
+                    active === index ? "text-brand" : "text-muted",
+                  )}
+                />
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute inset-y-2 left-0 w-[2px] rounded-full bg-brand transition-opacity duration-200",
+                    active === index ? "opacity-100" : "opacity-0",
                   )}
                 />
               </Link>

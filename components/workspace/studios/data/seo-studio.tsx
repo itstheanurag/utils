@@ -457,7 +457,7 @@ ${config.description || `${topic} is easier when the workflow stays in one place
           <p className="mono-label text-muted/70">Search preview</p>
           <div className="mt-3 rounded-xl border border-line bg-white p-3">
             <p className="truncate text-[11px] text-[#3c4043]">
-              {config.url || "https://example.com"}
+              {config.url || "https://utils.sbs"}
             </p>
             <p className="mt-1 text-[18px] leading-snug text-[#1a0dab]">
               {config.title || "Page title"}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { CategoryIcon } from "@/components/icon";
 import { GridFillers } from "@/components/grid-fillers";
 import { categories, categoryBySlug, toolsInCategory } from "@/lib/registry";
@@ -10,8 +10,6 @@ import { toolCardBackground } from "@/lib/site/tool-tint";
 import { canonicalToolSlug } from "@/lib/seo/seo-canonical";
 import { guidesForCategory } from "@/lib/seo/seo-pages";
 import { CategoryToolChooser } from "@/components/category-tool-chooser";
-import { studioKindForCategory } from "@/lib/site/studio-router";
-import { STUDIOS_ENABLED } from "@/lib/site/studio-access";
 
 type Params = { slug: string };
 
@@ -80,7 +78,6 @@ export default async function CategoryPage({
   const guideCount =
     guides.comparisons.length + guides.alternatives.length + guides.best.length;
   const theme = categoryTheme(slug);
-  const studioKind = studioKindForCategory(slug);
   const others = categories.filter((item) => item.slug !== slug).slice(0, 6);
   const reviewed = new Date().toLocaleDateString("en-US", {
     month: "long",
@@ -206,15 +203,6 @@ export default async function CategoryPage({
                 <ShieldCheck className="h-3 w-3 text-brand" />
                 Runs on-device
               </span>
-              {STUDIOS_ENABLED && studioKind && (
-                <Link
-                  href={`/studio/${studioKind}`}
-                  className="depth-ink inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-[10.5px] font-medium text-paper hover:bg-ink-soft"
-                >
-                  <Sparkles className="h-3 w-3 text-lime" />
-                  Open studio
-                </Link>
-              )}
             </div>
           </div>
 

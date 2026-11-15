@@ -51,7 +51,7 @@ Start writing here. Use Markdown headings, lists, tables and quotes.
     markdown: `# Alex Morgan
 
 **Product designer** · Lisbon, Portugal  
-alex@example.com · yoursite.com
+alex@example.com · utils.sbs
 
 ## Profile
 

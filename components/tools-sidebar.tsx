@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, ChevronRight, Search, Sparkles, X } from "lucide-react";
+import { ChevronRight, LayoutGrid, X } from "lucide-react";
 import { CategoryIcon } from "./icon";
 import { cn } from "@/lib/utils";
 import type { ToolCategory, Tool } from "@/lib/registry";
@@ -23,52 +23,19 @@ export function ToolsSidebar({
   tools,
   activeToolSlug,
   onClose,
-  studioHref,
 }: {
   category: ToolCategory;
   theme: CategoryTheme;
   tools: Tool[];
   activeToolSlug: string | null;
-  onClose: () => void;
-  studioHref: string | null;
+  onClose?: () => void;
 }) {
-  const [studioNotice, setStudioNotice] = useState(false);
-  const [query, setQuery] = useState("");
   const activeItemRef = useRef<HTMLLIElement>(null);
   const reduce = useReducedMotion();
 
   useEffect(() => {
     activeItemRef.current?.scrollIntoView({ block: "nearest" });
   }, [activeToolSlug]);
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return tools;
-    return tools.filter((tool) =>
-      `${tool.name} ${tool.description} ${tool.keywords.join(" ")}`
-        .toLowerCase()
-        .includes(q),
-    );
-  }, [query, tools]);
-
-  const studioContent = (
-    <>
-      <Sparkles
-        className={cn(
-          "h-3.5 w-3.5 shrink-0",
-          studioHref ? "text-lime" : "text-brand",
-        )}
-      />
-      <span className="flex-1">Open studio</span>
-      {studioHref ? (
-        <ArrowUpRight className="h-3.5 w-3.5 text-paper/60 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-paper" />
-      ) : (
-        <span className="rounded-full border border-ink/10 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.12em]">
-          Soon
-        </span>
-      )}
-    </>
-  );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -105,14 +72,25 @@ export function ToolsSidebar({
                 </Link>
               </p>
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-md p-1.5 text-muted transition hover:bg-paper-2 hover:text-ink"
-              aria-label={`Close ${category.name} tools`}
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
+            {onClose ? (
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-md p-1.5 text-muted transition hover:bg-paper-2 hover:text-ink"
+                aria-label={`Close ${category.name} tools`}
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            ) : (
+              <Link
+                href="/"
+                className="rounded-md p-1.5 text-muted transition hover:bg-paper-2 hover:text-ink"
+                aria-label="Browse shelves on the homepage"
+                title="Browse shelves"
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+              </Link>
+            )}
           </div>
 
           <div className="mt-2.5 flex items-center gap-1.5 text-[10px] text-muted/70">
@@ -121,57 +99,7 @@ export function ToolsSidebar({
             <span>Runs on-device</span>
           </div>
 
-          {studioHref ? (
-            <Link
-              href={studioHref}
-              className="depth-ink group mt-3 flex w-full items-center gap-2 rounded-lg bg-ink px-3 py-2.5 text-left text-[12px] font-medium text-paper hover:bg-ink-soft"
-            >
-              {studioContent}
-            </Link>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setStudioNotice((value) => !value)}
-              aria-expanded={studioNotice}
-              className="depth-raised mt-3 flex w-full items-center gap-2 rounded-lg border border-dashed border-ink/25 bg-white/70 px-3 py-2.5 text-left text-[12px] font-medium text-muted transition hover:border-ink/40 hover:text-ink"
-            >
-              {studioContent}
-            </button>
-          )}
-          {!studioHref && studioNotice && (
-            <p
-              className="mt-2 text-[10.5px] leading-relaxed text-muted"
-              role="status"
-            >
-              The {category.name.toLowerCase()} studio is being built. Tools
-              still run right here, on-device.
-            </p>
-          )}
         </div>
-      </div>
-
-      {/* Filter */}
-      <div className="shrink-0 px-2.5 pt-2.5">
-        <label className="depth-inset flex h-8 items-center gap-2 rounded-lg border border-dashed border-ink/20 bg-white px-2.5 transition focus-within:border-ink/40">
-          <Search className="h-3 w-3 shrink-0 text-muted/60" />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Filter tools…"
-            className="w-full bg-transparent text-[11px] text-ink outline-none placeholder:text-muted/50"
-            aria-label={`Filter ${category.name} tools`}
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              className="rounded p-0.5 text-muted/60 transition hover:text-ink"
-              aria-label="Clear filter"
-            >
-              <X className="h-3 w-3" />
-            </button>
-          )}
-        </label>
       </div>
 
       {/* Tool list */}
@@ -182,13 +110,12 @@ export function ToolsSidebar({
         <div className="flex items-center justify-between px-1.5 pb-1 pt-1">
           <span className="mono-label text-[9px] text-muted/60">Tools</span>
           <span className="font-mono text-[9px] text-muted/50">
-            {filtered.length}
-            {query ? ` / ${tools.length}` : ""}
+            {tools.length}
           </span>
         </div>
 
         <ul className="mt-1 space-y-0.5">
-          {filtered.map((tool, index) => {
+          {tools.map((tool, index) => {
             const active = tool.slug === activeToolSlug;
             const href = active
               ? `/category/${category.slug}`
@@ -293,18 +220,6 @@ export function ToolsSidebar({
           })}
         </ul>
 
-        {filtered.length === 0 && (
-          <div className="mt-8 px-4 text-center">
-            <p className="text-[11px] text-muted">No tools match “{query}”.</p>
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              className="mt-2 text-[10px] font-medium text-brand hover:text-brand-deep"
-            >
-              Clear filter
-            </button>
-          </div>
-        )}
       </nav>
 
       {/* Footer */}
