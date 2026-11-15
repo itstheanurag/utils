@@ -4,7 +4,7 @@ export const mockups: Row[] = [
     [
       "browser-window-mockup",
       "Browser Window Mockup",
-      "Place a screenshot inside a clean browser chrome with traffic lights and URL bar.",
+      "Place a screenshot inside a macOS, Windows, Chrome or minimal browser frame.",
       "mockup",
       "browser",
       { badge: "popular" },
@@ -12,14 +12,14 @@ export const mockups: Row[] = [
     [
       "laptop-mockup",
       "Laptop Mockup",
-      "Frame a website or app screenshot on a laptop with a soft studio shadow.",
+      "Frame a screenshot on a MacBook or Windows laptop with a studio shadow.",
       "mockup",
       "laptop",
     ],
     [
       "phone-mockup",
       "Phone Mockup",
-      "Show a mobile screen inside a modern phone frame on a custom background.",
+      "Show a mobile screen inside an iPhone or Android frame on a custom background.",
       "mockup",
       "phone",
     ],
@@ -33,7 +33,7 @@ export const mockups: Row[] = [
     [
       "desktop-monitor-mockup",
       "Desktop Monitor Mockup",
-      "Put a wide screenshot on a monitor with a stand and ambient light.",
+      "Put a wide screenshot on a monitor with a desk stand or floating mount.",
       "mockup",
       "monitor",
     ],

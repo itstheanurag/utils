@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowRight, ChevronDown, LayoutGrid } from "lucide-react";
+import { ArrowRight, ChevronDown, LayoutGrid, Search } from "lucide-react";
 import mascot from "@/public/mascot.png";
 import {
   CATEGORY_COUNT,
@@ -31,6 +31,7 @@ import { SidebarCategories } from "./sidebar-categories";
 import { ToolsSidebar } from "./tools-sidebar";
 import { CategoryIcon } from "./icon";
 import { MobileWorkbenchNav, type MobilePanel } from "./workbench-mobile-nav";
+import { openSearch } from "./search";
 import type { CatalogItem } from "./landing-catalog";
 
 const catalog: CatalogItem[] = categories.map((category) => ({
@@ -169,13 +170,22 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
                 utils<span className="text-brand">.sbs</span>
               </span>
             </Link>
-            <div className="ml-auto flex items-center gap-4">
+            <div className="ml-auto flex items-center gap-3">
               <Link
                 href="/tools"
                 className="hidden text-[11px] text-muted transition hover:text-ink sm:inline"
               >
                 All {TOOL_COUNT} tools
               </Link>
+              <button
+                type="button"
+                onClick={openSearch}
+                aria-label="Search tools"
+                title="Search tools (⌘K)"
+                className="depth-raised flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-dashed border-ink/25 bg-white text-muted transition hover:border-ink/40 hover:text-ink"
+              >
+                <Search className="h-4 w-4" />
+              </button>
             </div>
           </div>
 

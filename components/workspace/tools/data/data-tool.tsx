@@ -14,12 +14,18 @@ Sam Reed,Engineer,Berlin,2021-08-02
 Priya Patel,Researcher,Mumbai,2023-01-09
 Chloe Chen,Writer,Toronto,2020-11-23`;
 
+const SAMPLE_JSONL = `{"name":"Alex Morgan","role":"Designer","city":"Lisbon"}
+{"name":"Sam Reed","role":"Engineer","city":"Berlin"}
+{"name":"Priya Patel","role":"Researcher","city":"Mumbai"}`;
+
 export function DataTool({ tool }: { tool: Tool }) {
   const fields = dataFields[tool.op] ?? [];
   const [input, setInput] = useState(
-    tool.op.startsWith("json")
-      ? `[\n  { "name": "Alex", "role": "Designer", "city": "Lisbon" },\n  { "name": "Sam", "role": "Engineer", "city": "Berlin" }\n]`
-      : SAMPLE_CSV,
+    tool.op === "jsonl-to-csv"
+      ? SAMPLE_JSONL
+      : tool.op.startsWith("json")
+        ? `[\n  { "name": "Alex", "role": "Designer", "city": "Lisbon" },\n  { "name": "Sam", "role": "Engineer", "city": "Berlin" }\n]`
+        : SAMPLE_CSV,
   );
   const [files, setFiles] = useState<File[]>([]);
   const [values, setValues] = useState<
@@ -134,9 +140,21 @@ export function DataTool({ tool }: { tool: Tool }) {
         mime={
           filename.endsWith(".json")
             ? "application/json"
-            : filename.endsWith(".html")
-              ? "text/html"
-              : "text/csv"
+            : filename.endsWith(".jsonl")
+              ? "application/x-ndjson"
+              : filename.endsWith(".html")
+                ? "text/html"
+                : filename.endsWith(".tsv")
+                  ? "text/tab-separated-values"
+                  : filename.endsWith(".yaml")
+                    ? "application/yaml"
+                    : filename.endsWith(".xml")
+                      ? "application/xml"
+                      : filename.endsWith(".sql")
+                        ? "application/sql"
+                        : filename.endsWith(".md")
+                          ? "text/markdown"
+                          : "text/csv"
         }
         label="Result"
         meta={meta}

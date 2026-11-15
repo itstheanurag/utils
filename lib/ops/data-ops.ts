@@ -166,6 +166,211 @@ export const dataFields: Record<string, Field[]> = {
       defaultValue: "my_table",
     },
   ],
+  "csv-to-jsonl": [
+    {
+      key: "delimiter",
+      label: "Delimiter",
+      type: "select",
+      defaultValue: "auto",
+      options: [
+        { value: "auto", label: "Auto-detect" },
+        { value: ",", label: "Comma" },
+        { value: ";", label: "Semicolon" },
+        { value: "\\t", label: "Tab" },
+        { value: "|", label: "Pipe" },
+      ],
+    },
+  ],
+  "jsonl-to-csv": [
+    {
+      key: "delimiter",
+      label: "Output delimiter",
+      type: "select",
+      defaultValue: ",",
+      options: [
+        { value: ",", label: "Comma" },
+        { value: ";", label: "Semicolon" },
+        { value: "\\t", label: "Tab" },
+        { value: "|", label: "Pipe" },
+      ],
+    },
+  ],
+  pivot: [
+    {
+      key: "group",
+      label: "Group by column",
+      type: "text",
+      placeholder: "department",
+      full: true,
+    },
+    {
+      key: "value",
+      label: "Value column",
+      type: "text",
+      placeholder: "amount",
+      help: "Not needed for a row count",
+    },
+    {
+      key: "aggregate",
+      label: "Aggregate",
+      type: "select",
+      defaultValue: "sum",
+      options: [
+        { value: "sum", label: "Sum" },
+        { value: "count", label: "Count rows" },
+        { value: "average", label: "Average" },
+        { value: "min", label: "Minimum" },
+        { value: "max", label: "Maximum" },
+      ],
+    },
+  ],
+  "split-column": [
+    {
+      key: "column",
+      label: "Column to split",
+      type: "text",
+      placeholder: "full_name",
+    },
+    {
+      key: "separator",
+      label: "Separator",
+      type: "text",
+      defaultValue: " ",
+      help: "Use \\t for a tab",
+    },
+    {
+      key: "keep",
+      label: "Keep the original column",
+      type: "checkbox",
+      defaultValue: false,
+    },
+  ],
+  "search-replace": [
+    {
+      key: "find",
+      label: "Find",
+      type: "text",
+      placeholder: "Text to find",
+      full: true,
+    },
+    {
+      key: "replace",
+      label: "Replace with",
+      type: "text",
+      placeholder: "Leave blank to delete matches",
+      full: true,
+    },
+    {
+      key: "column",
+      label: "Limit to column",
+      type: "text",
+      placeholder: "All columns",
+    },
+    {
+      key: "matchCase",
+      label: "Match case",
+      type: "checkbox",
+      defaultValue: false,
+    },
+    {
+      key: "includeHeader",
+      label: "Include the header row",
+      type: "checkbox",
+      defaultValue: false,
+    },
+  ],
+  "rename-columns": [
+    {
+      key: "mapping",
+      label: "Rename map",
+      type: "textarea",
+      placeholder: "old_name=new_name\ncity=town",
+      help: "One old=new pair per line, or separate pairs with semicolons.",
+      full: true,
+    },
+  ],
+  trim: [
+    {
+      key: "mode",
+      label: "Clean-up mode",
+      type: "select",
+      defaultValue: "trim",
+      options: [
+        { value: "trim", label: "Trim leading and trailing spaces" },
+        { value: "collapse", label: "Trim and collapse inner spaces" },
+      ],
+    },
+    {
+      key: "removeEmptyColumns",
+      label: "Remove empty columns",
+      type: "checkbox",
+      defaultValue: false,
+    },
+  ],
+  "csv-head-tail": [
+    {
+      key: "count",
+      label: "Rows to keep",
+      type: "number",
+      defaultValue: 10,
+      min: 1,
+    },
+    {
+      key: "position",
+      label: "Take from",
+      type: "select",
+      defaultValue: "first",
+      options: [
+        { value: "first", label: "Start of the file" },
+        { value: "last", label: "End of the file" },
+      ],
+    },
+  ],
+  chart: [
+    {
+      key: "type",
+      label: "Chart type",
+      type: "select",
+      defaultValue: "bar",
+      options: [
+        { value: "bar", label: "Bar" },
+        { value: "line", label: "Line" },
+        { value: "area", label: "Area" },
+        { value: "pie", label: "Pie" },
+        { value: "scatter", label: "Scatter" },
+        { value: "histogram", label: "Histogram" },
+      ],
+    },
+    {
+      key: "title",
+      label: "Chart title",
+      type: "text",
+      placeholder: "Revenue by month",
+    },
+    {
+      key: "x",
+      label: "X axis / category column",
+      type: "text",
+      placeholder: "month",
+    },
+    {
+      key: "y",
+      label: "Y axis / value column",
+      type: "text",
+      placeholder: "revenue",
+    },
+    {
+      key: "aggregate",
+      label: "Aggregate",
+      type: "select",
+      defaultValue: "sum",
+      options: [
+        { value: "sum", label: "Sum" },
+        { value: "avg", label: "Average" },
+        { value: "count", label: "Count rows" },
+      ],
+    },
+  ],
 };
 
 function detectDelimiter(text: string): string {
@@ -327,6 +532,40 @@ export async function processData(
     };
   }
 
+  if (op === "csv-to-jsonl") {
+    const rows = parseCsv(input, String(options.delimiter ?? "auto"));
+    const records = rowsToObjects(rows);
+    return {
+      text: records.map((record) => JSON.stringify(record)).join("\n"),
+      filename: "data.jsonl",
+      meta: `${records.length} rows`,
+    };
+  }
+
+  if (op === "jsonl-to-csv") {
+    const records = input
+      .split(/\r?\n/)
+      .map((line, index) => ({ line: line.trim(), index }))
+      .filter(({ line }) => line.length > 0)
+      .map(({ line, index }) => {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(line);
+        } catch {
+          throw new Error(`Line ${index + 1} is not valid JSON.`);
+        }
+        if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed))
+          throw new Error(`Line ${index + 1} must be a JSON object.`);
+        return parsed as Record<string, unknown>;
+      });
+    if (!records.length) throw new Error("No JSON lines detected.");
+    return {
+      text: toCsv(objectsToRows(records), delimiter),
+      filename: "data.csv",
+      meta: `${records.length} rows`,
+    };
+  }
+
   if (
     op === "json-to-csv" ||
     op === "json-to-markdown" ||
@@ -357,6 +596,197 @@ export async function processData(
   if (!rows.length) throw new Error("No rows detected.");
   const header = rows[0];
   const records = rowsToObjects(rows);
+
+  if (op === "pivot") {
+    const group = String(options.group ?? "").trim();
+    const value = String(options.value ?? "").trim();
+    const aggregate = String(options.aggregate ?? "sum");
+    if (!group) throw new Error("Name the column to group by.");
+    if (!header.includes(group))
+      throw new Error(`Column “${group}” was not found.`);
+    if (aggregate !== "count" && !value)
+      throw new Error("Name a value column to aggregate.");
+    if (value && !header.includes(value))
+      throw new Error(`Column “${value}” was not found.`);
+
+    const buckets = new Map<string, string[]>();
+    for (const record of records) {
+      const key = record[group] ?? "";
+      const cells = buckets.get(key) ?? [];
+      cells.push(value ? (record[value] ?? "") : "");
+      buckets.set(key, cells);
+    }
+
+    const label = aggregate === "count" ? "rows" : `${aggregate}(${value})`;
+    const out: Array<Array<string | number>> = [[group, label]];
+    for (const [key, cells] of buckets) {
+      if (aggregate === "count") {
+        out.push([key, cells.length]);
+        continue;
+      }
+      const numbers = cells.map(Number).filter(Number.isFinite);
+      if (!numbers.length) {
+        out.push([key, ""]);
+        continue;
+      }
+      let result: number;
+      if (aggregate === "average")
+        result = numbers.reduce((a, b) => a + b, 0) / numbers.length;
+      else if (aggregate === "min") result = Math.min(...numbers);
+      else if (aggregate === "max") result = Math.max(...numbers);
+      else result = numbers.reduce((a, b) => a + b, 0);
+      out.push([key, Math.round(result * 1e6) / 1e6]);
+    }
+    return {
+      text: toCsv(out, delimiter),
+      filename: "pivot.csv",
+      meta: `${buckets.size} groups`,
+    };
+  }
+
+  if (op === "split-column") {
+    const column = String(options.column ?? "").trim();
+    const rawSeparator = String(options.separator ?? " ");
+    const separator = rawSeparator === "\\t" ? "\t" : rawSeparator;
+    const keep = options.keep === true;
+    if (!column) throw new Error("Name the column to split.");
+    const index = header.indexOf(column);
+    if (index === -1) throw new Error(`Column “${column}” was not found.`);
+    if (!separator) throw new Error("Enter a separator.");
+
+    const dataRows = rows.slice(1);
+    const split = dataRows.map((row) => (row[index] ?? "").split(separator));
+    const width = Math.max(1, ...split.map((parts) => parts.length));
+    const names = Array.from(
+      { length: width },
+      (_, part) => `${column}_${part + 1}`,
+    );
+    const insertAt = keep ? index + 1 : index;
+    const replaced = keep ? 1 : 0;
+    const newHeader = [
+      ...header.slice(0, insertAt),
+      ...names,
+      ...header.slice(insertAt + replaced),
+    ];
+    const out = [
+      newHeader,
+      ...dataRows.map((row, rowIndex) => {
+        const parts = Array.from(
+          { length: width },
+          (_, part) => split[rowIndex][part] ?? "",
+        );
+        return [
+          ...row.slice(0, insertAt),
+          ...parts,
+          ...row.slice(insertAt + replaced),
+        ];
+      }),
+    ];
+    return {
+      text: toCsv(out, delimiter),
+      filename: "split.csv",
+      meta: `${names.length} new columns`,
+    };
+  }
+
+  if (op === "search-replace") {
+    const find = String(options.find ?? "");
+    if (!find) throw new Error("Enter the text to find.");
+    const replacement = String(options.replace ?? "");
+    const column = String(options.column ?? "").trim();
+    const matchCase = options.matchCase === true;
+    const includeHeader = options.includeHeader === true;
+    const index = column ? header.indexOf(column) : -1;
+    if (column && index === -1)
+      throw new Error(`Column “${column}” was not found.`);
+
+    const escaped = find.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pattern = new RegExp(escaped, matchCase ? "g" : "gi");
+    let matches = 0;
+    const out = rows.map((row, rowIndex) =>
+      row.map((cell, cellIndex) => {
+        if (!includeHeader && rowIndex === 0) return cell;
+        if (index >= 0 && cellIndex !== index) return cell;
+        return cell.replace(pattern, () => {
+          matches += 1;
+          return replacement;
+        });
+      }),
+    );
+    return {
+      text: toCsv(out, delimiter),
+      filename: "replaced.csv",
+      meta: `${matches} replacement${matches === 1 ? "" : "s"}`,
+    };
+  }
+
+  if (op === "rename-columns") {
+    const raw = String(options.mapping ?? "").trim();
+    if (!raw) throw new Error("Enter at least one old=new pair.");
+    const pairs = raw
+      .split(/\r?\n|;/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line): [string, string] => {
+        const equal = line.indexOf("=");
+        if (equal === -1)
+          throw new Error(`Mapping “${line}” needs an old=new pair.`);
+        return [line.slice(0, equal).trim(), line.slice(equal + 1).trim()];
+      });
+    const missing = pairs
+      .map(([old]) => old)
+      .filter((old) => !header.includes(old));
+    if (missing.length)
+      throw new Error(`Unknown column(s): ${missing.join(", ")}`);
+    const lookup = new Map(pairs);
+    return {
+      text: toCsv(
+        [header.map((name) => lookup.get(name) ?? name), ...rows.slice(1)],
+        delimiter,
+      ),
+      filename: "renamed.csv",
+      meta: `${pairs.length} header${pairs.length === 1 ? "" : "s"} renamed`,
+    };
+  }
+
+  if (op === "trim") {
+    const collapse = String(options.mode ?? "trim") === "collapse";
+    const clean = (cell: string) =>
+      collapse ? cell.trim().replace(/\s+/g, " ") : cell.trim();
+    let out = rows.map((row, rowIndex) =>
+      row.map((cell) => (rowIndex === 0 ? cell.trim() : clean(cell))),
+    );
+    if (options.removeEmptyColumns === true) {
+      const width = Math.max(...out.map((row) => row.length));
+      const keepIndexes = Array.from({ length: width }, (_, index) => index)
+        .filter((index) =>
+          out.some(
+            (row, rowIndex) =>
+              rowIndex > 0 && (row[index] ?? "").trim() !== "",
+          ),
+        );
+      out = out.map((row) => keepIndexes.map((index) => row[index] ?? ""));
+    }
+    return {
+      text: toCsv(out, delimiter),
+      filename: "trimmed.csv",
+      meta: `${out.length - 1} rows cleaned`,
+    };
+  }
+
+  if (op === "csv-head-tail") {
+    const count = Math.max(1, Math.floor(toNumber(options.count, 10)));
+    const data = rows.slice(1);
+    const kept =
+      String(options.position ?? "first") === "last"
+        ? data.slice(-count)
+        : data.slice(0, count);
+    return {
+      text: toCsv([header, ...kept], delimiter),
+      filename: "sample.csv",
+      meta: `${kept.length} of ${data.length} rows`,
+    };
+  }
 
   if (op === "format")
     return { text: toCsv(rows, delimiter), filename: "formatted.csv" };

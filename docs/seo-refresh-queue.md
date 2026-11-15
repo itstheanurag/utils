@@ -27,6 +27,8 @@ Generated 2026-11-12. Comparisons are reviewed annually; alternatives and roundu
 | Scheduled | best | [Best free subtitle converters in 2026](https://utils.sbs/best/free-subtitle-converters) | 2026-11-12 | 2027-02-10 |
 | Scheduled | best | [Best free audio converters in 2026](https://utils.sbs/best/free-audio-converters) | 2026-11-12 | 2027-02-10 |
 | Scheduled | best | [Best free QR code generators in 2026](https://utils.sbs/best/free-qr-code-generators) | 2026-11-12 | 2027-02-10 |
+| Scheduled | best | [Best free CSV tools and converters in 2026](https://utils.sbs/best/free-csv-tools) | 2026-11-14 | 2027-02-12 |
+| Scheduled | best | [Best free CSV to chart tools in 2026](https://utils.sbs/best/free-csv-chart-makers) | 2026-11-14 | 2027-02-12 |
 | Scheduled | compare | [PNG vs JPG](https://utils.sbs/compare/png-vs-jpg) | 2026-11-12 | 2027-11-12 |
 | Scheduled | compare | [WebP vs PNG](https://utils.sbs/compare/webp-vs-png) | 2026-11-12 | 2027-11-12 |
 | Scheduled | compare | [WebP vs JPG](https://utils.sbs/compare/webp-vs-jpg) | 2026-11-12 | 2027-11-12 |
@@ -49,6 +51,8 @@ Generated 2026-11-12. Comparisons are reviewed annually; alternatives and roundu
 | Scheduled | compare | [PDF vs DOCX](https://utils.sbs/compare/pdf-vs-docx) | 2026-11-12 | 2027-11-12 |
 | Scheduled | compare | [HEX vs RGB](https://utils.sbs/compare/hex-vs-rgb) | 2026-11-12 | 2027-11-12 |
 | Scheduled | compare | [RGB vs CMYK](https://utils.sbs/compare/rgb-vs-cmyk) | 2026-11-12 | 2027-11-12 |
+| Scheduled | compare | [CSV vs Excel (XLSX)](https://utils.sbs/compare/csv-vs-excel) | 2026-11-14 | 2027-11-14 |
+| Scheduled | compare | [CSV vs TSV](https://utils.sbs/compare/csv-vs-tsv) | 2026-11-14 | 2027-11-14 |
 
 ## Competitors
 

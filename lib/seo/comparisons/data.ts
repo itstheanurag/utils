@@ -675,4 +675,271 @@ export const dataComparisons: FormatComparison[] = [
     related: ["json-vs-yaml", "json-vs-xml"],
     reviewed: "2026-11-12",
   },
+  {
+    slug: "csv-vs-excel",
+    a: {
+      name: "CSV",
+      summary:
+        "A plain-text table with one row per line and values separated by a delimiter.",
+    },
+    b: {
+      name: "Excel (XLSX)",
+      summary:
+        "A zipped workbook format that stores typed cells, styles, formulas and multiple sheets.",
+    },
+    verdict:
+      "Use CSV when data has to move between systems, be diffed in version control or stream through a script. Use Excel when people need formulas, formatting, multiple sheets or charts, or when the file is the deliverable rather than the transport. If a spreadsheet is the destination, exporting to CSV at the end removes formulas and styling on purpose; if a spreadsheet is the source, export a copy to CSV instead of editing the original.",
+    intro:
+      "CSV and Excel are often treated as the same thing because a double-click opens one in the other. They are not. CSV is a text convention with no types, no formatting and no formulas. XLSX is a ZIP container full of XML parts that describes a workbook. The practical difference shows up when data is imported: Excel guesses what a column means, and a CSV gives it almost nothing to guess from. This comparison covers the structural differences, the import problems that change values, and how to choose which one to keep as the source of truth.",
+    rows: [
+      {
+        label: "File structure",
+        a: "Plain text: newline-separated rows, one delimiter between cells",
+        b: "ZIP archive of XML parts, styles and shared strings",
+      },
+      {
+        label: "Data types",
+        a: "Text only; the receiving app interprets numbers and dates",
+        b: "Typed cells for numbers, dates, currencies, booleans and errors",
+      },
+      {
+        label: "Formatting",
+        a: "None",
+        b: "Fonts, colours, borders, number formats and conditional formatting",
+      },
+      {
+        label: "Formulas",
+        a: "None; a leading = is stored as text and may be treated as a formula on import",
+        b: "Stored formulas plus cached calculated values",
+      },
+      {
+        label: "Multiple sheets",
+        a: "One table per file; split larger workbooks into several files",
+        b: "Many worksheets in one workbook",
+      },
+      {
+        label: "File size",
+        a: "Close to the size of the text itself",
+        b: "Larger because of XML parts, styles and shared strings",
+      },
+      {
+        label: "Diff and version control",
+        a: "Line-based diffs work well in Git and code review",
+        b: "Compressed archive; binary diffs are not reviewable",
+      },
+      {
+        label: "Tooling",
+        a: "Readable by every spreadsheet, database and scripting language",
+        b: "Best supported by spreadsheet apps and libraries such as openpyxl",
+      },
+      {
+        label: "Best for",
+        a: "Exports, imports, data pipelines and large flat tables",
+        b: "Reports, financial models, formatted deliverables and manual analysis",
+      },
+    ],
+    chooseA: [
+      "The file is a transport format between two systems or a database import.",
+      "You want to diff, review or version the data alongside code.",
+      "The table is large and mostly flat, with no formulas or styling.",
+      "The receiving system should apply its own types instead of inheriting spreadsheet types.",
+    ],
+    chooseB: [
+      "People need formulas, charts, pivot tables or multiple sheets.",
+      "The workbook is a report or model that someone will read and edit by hand.",
+      "You need to preserve formatting, comments or validation rules.",
+      "The file is the final deliverable rather than an interchange step.",
+    ],
+    technical: [
+      {
+        heading: "CSV is a convention, not a specification with types",
+        body: "There is an RFC for CSV, but it describes the text shape, not the meaning of a column. Nothing in the file says that a value is a date, a currency or an identifier. Each importer decides: Excel may turn 01/02/2024 into a date, drop a leading zero from a postcode, or read a 20-digit account number as a float and lose precision. Delimiters and quoting also vary by locale and exporter. Treat a CSV as text and parse it with explicit column types on the receiving side.",
+      },
+      {
+        heading: "XLSX is a ZIP of XML, not a single binary blob",
+        body: "An XLSX file contains separate parts for the workbook, each worksheet, shared strings and styles. That structure is why it can store types, formulas and formatting. It also means the format is larger and more complex to generate than CSV. The older .xls format is a different binary format and is not interchangeable with .xlsx, even though spreadsheet apps usually open both.",
+      },
+      {
+        heading: "Excel is an application as well as a format",
+        body: "When people say Excel they usually mean the desktop or web application, not only the file container. The application adds import rules, locale settings, formula recalculation and a calculation engine. Those rules are what change CSV values on open. Keeping the data in CSV and the presentation in Excel separates the two concerns, which is why pipelines often store CSV and generate XLSX only for the final report.",
+      },
+    ],
+    gotchas: [
+      "Excel converts values that look like dates, so 1/2 may become January 2 or February 1 depending on locale.",
+      "Leading zeros disappear from postcodes, phone numbers and IDs unless the column is imported as text.",
+      "Numbers longer than 15 significant digits lose precision because Excel stores them as doubles.",
+      "Cells beginning with =, +, - or @ can be interpreted as formulas; sanitise untrusted CSV before opening it.",
+      "A UTF-8 BOM or the wrong encoding turns accented characters into mojibake when the file is opened.",
+    ],
+    steps: [
+      "Keep the CSV as the source of truth and export a separate XLSX for presentation work.",
+      "Use the CSV formatter to normalise quoting and line endings before importing.",
+      "Import into Excel with the data-from-text flow so each column's type can be set explicitly.",
+      "When exporting from Excel, choose CSV UTF-8 and check that leading zeros and long IDs survived.",
+      "Open the exported file in a text editor to confirm the delimiter and encoding before shipping it.",
+    ],
+    toolSlugs: [
+      "csv-to-json",
+      "json-to-csv",
+      "csv-formatter",
+      "change-csv-delimiter",
+    ],
+    faqs: [
+      {
+        question: "Is CSV better than Excel?",
+        answer:
+          "Neither is better in general. CSV is better for exchange, scripts and version control. Excel is better for formulas, formatting and manual analysis. Many teams keep CSV as the data source and produce XLSX reports from it.",
+      },
+      {
+        question: "Can Excel open a CSV file?",
+        answer:
+          "Yes, but it applies its own import rules. Use Data > From Text/CSV and set each column's type so dates, leading zeros and long numbers are not changed.",
+      },
+      {
+        question: "Why does my CSV open in one column in Excel?",
+        answer:
+          "The delimiter does not match the list separator expected by your Excel locale. In locales where the list separator is a semicolon, a comma-separated file may not split automatically. Use the import dialog or convert the delimiter first.",
+      },
+      {
+        question: "Does CSV keep formulas or formatting?",
+        answer:
+          "No. CSV stores the calculated text values only. Formulas, cell colours, number formats and multiple sheets are lost when you save a workbook as CSV.",
+      },
+      {
+        question: "Is XLSX more secure than CSV?",
+        answer:
+          "Not automatically. CSV has a formula-injection risk when opened in a spreadsheet, and XLSX can carry macros in macro-enabled variants. Sanitise untrusted data and avoid opening files from unknown sources with macros enabled.",
+      },
+    ],
+    related: ["csv-vs-json", "csv-vs-tsv"],
+    reviewed: "2026-11-14",
+  },
+  {
+    slug: "csv-vs-tsv",
+    a: {
+      name: "CSV",
+      summary:
+        "Comma-separated values, usually quoted when a field contains a comma, quote or newline.",
+    },
+    b: {
+      name: "TSV",
+      summary:
+        "Tab-separated values, common in pasted spreadsheet data and bioinformatics pipelines.",
+    },
+    verdict:
+      "Use CSV when the file has to open cleanly in the widest range of software, especially when fields contain commas. Use TSV when the data contains many commas but rarely tabs, or when a tool or pipeline already expects tab-separated input. The delimiter is the only real difference; both formats still need a quoting or escaping rule for newlines and for the delimiter itself.",
+    intro:
+      "CSV and TSV are both plain-text tables, so the choice is mostly about which character is least likely to appear inside a value. Commas are common in addresses and prose, while tabs show up in pasted code and copied spreadsheet cells. This comparison covers the compatibility differences, the quoting problems, and the cases where swapping the delimiter quietly breaks a pipeline.",
+    rows: [
+      {
+        label: "Delimiter",
+        a: "Comma by default; semicolon and pipe are common variants",
+        b: "Tab character",
+      },
+      {
+        label: "Quoting convention",
+        a: "Well established: wrap fields in double quotes and double internal quotes",
+        b: "No single convention; some tools quote, others escape or reject tabs",
+      },
+      {
+        label: "Values containing commas",
+        a: "Need quoting, which most parsers handle correctly",
+        b: "Safe without quoting",
+      },
+      {
+        label: "Values containing tabs",
+        a: "Safe",
+        b: "Break the row unless escaped or quoted by a convention the parser understands",
+      },
+      {
+        label: "Spreadsheet support",
+        a: "Universal",
+        b: "Good, but paste and import behaviour varies more",
+      },
+      {
+        label: "File extension and media type",
+        a: ".csv, text/csv",
+        b: ".tsv or .tab, text/tab-separated-values",
+      },
+      {
+        label: "Human readability",
+        a: "Readable, though commas and quotes can look noisy",
+        b: "Aligned-looking in an editor, but tabs may render as variable-width gaps",
+      },
+      {
+        label: "Best for",
+        a: "General interchange, imports and exports",
+        b: "Data with many commas, command-line pipelines and bioinformatics tools",
+      },
+    ],
+    chooseA: [
+      "You want the widest compatibility with spreadsheets and import tools.",
+      "Your values contain tabs or pasted code more often than commas.",
+      "You need a quoting rule that other software already implements.",
+      "The file will be exchanged with people who expect a .csv file.",
+    ],
+    chooseB: [
+      "The data is full of commas, such as addresses or prose fields.",
+      "A tool or pipeline in your stack already reads or writes TSV.",
+      "You are pasting copied spreadsheet cells into a text workflow.",
+      "You can guarantee that the values contain no literal tabs.",
+    ],
+    technical: [
+      {
+        heading: "CSV has a widely implemented quoting rule",
+        body: "RFC 4180 describes how to quote fields that contain commas, double quotes or line breaks. Parsers differ at the edges, especially around blank lines and trailing delimiters, but the core rule is implemented almost everywhere. That is why CSV remains the safer default for interchange even though the format has no formal type system.",
+      },
+      {
+        heading: "TSV is simpler but less standardised",
+        body: "TSV has a registered media type, but there is no equally universal escaping rule. Some generators quote fields, some replace tabs with \\t, and some simply assume tabs never occur in values. If a cell contains a tab, two parsers can disagree about where the row ends. Confirm the convention used by the tool at the other end before relying on TSV for arbitrary text.",
+      },
+      {
+        heading: "Encoding matters more than the delimiter",
+        body: "Both formats are usually UTF-8, but legacy exports may be Windows-1252 or Latin-1. A mismatch produces mojibake regardless of whether the separator is a comma or a tab. Check for a UTF-8 BOM and confirm the encoding before blaming the delimiter.",
+      },
+    ],
+    gotchas: [
+      "A single literal tab inside a value can shift every following column when a naive parser splits the line.",
+      "Not every TSV exporter quotes fields, so round-tripping through another tool can corrupt data silently.",
+      "A CSV opened in a locale that expects semicolons may land in a single column until imported correctly.",
+      "Trailing delimiters and blank lines are handled inconsistently and can add empty rows or columns.",
+      "Changing the delimiter does not fix stray quotes or malformed line endings; normalise the file first.",
+    ],
+    steps: [
+      "Use the CSV to TSV converter to replace commas with tab characters.",
+      "Check that no field contains a literal tab before sending the file to a plain TSV parser.",
+      "Use the TSV to CSV converter for the reverse direction and inspect quoted fields.",
+      "Open the result in a text editor and a spreadsheet to confirm the column count matches.",
+    ],
+    toolSlugs: [
+      "csv-to-tsv",
+      "tsv-to-csv",
+      "change-csv-delimiter",
+      "csv-column-stats",
+    ],
+    faqs: [
+      {
+        question: "Is TSV better than CSV?",
+        answer:
+          "TSV avoids quoting when values contain commas, but it breaks when values contain tabs and has weaker standardisation. CSV is the safer default for general interchange; TSV is useful when your tooling already expects tabs.",
+      },
+      {
+        question: "Can I convert CSV to TSV without losing data?",
+        answer:
+          "Yes, as long as the parser understands the CSV quoting rules. If a value contains a literal tab, the TSV output needs an escaping convention that the receiving tool supports.",
+      },
+      {
+        question: "Why does my TSV file have extra columns?",
+        answer:
+          "A value probably contains a tab character, or the file mixes delimiters. Inspect the affected rows and escape or remove the tab before re-exporting.",
+      },
+      {
+        question: "Which format should I use for Excel?",
+        answer:
+          "CSV has the most predictable import path. Use Data > From Text/CSV so you can set the delimiter and column types explicitly rather than relying on a double-click.",
+      },
+    ],
+    related: ["csv-vs-json", "csv-vs-excel"],
+    reviewed: "2026-11-14",
+  },
 ];
