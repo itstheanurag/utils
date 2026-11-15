@@ -367,7 +367,7 @@ export function ApiStudio({
           <input
             value={url}
             onChange={(event) => setUrl(event.target.value)}
-            placeholder="https://api.example.com"
+            placeholder="https://api.utils.sbs"
             className="h-8 min-w-0 flex-1 rounded-lg border border-line bg-card px-2 font-mono text-[10px] outline-none focus:border-ink/40"
           />
         </div>

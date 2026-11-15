@@ -1359,7 +1359,7 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
             <input
               value={url}
               onChange={(event) => setUrl(event.target.value)}
-              placeholder="yourdomain.com"
+              placeholder="utils.sbs"
               className="h-9 w-full rounded-lg border border-line bg-card pl-7 pr-2 font-mono text-[11px] outline-none transition focus:border-ink/40"
             />
           </span>
@@ -1865,7 +1865,7 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
                         <input
                           value={url}
                           onChange={(event) => setUrl(event.target.value)}
-                          placeholder="yourdomain.com"
+                          placeholder="utils.sbs"
                           aria-label="Preview address bar"
                           className="min-w-0 flex-1 bg-transparent font-mono text-[10px] text-ink outline-none placeholder:text-muted/50"
                         />

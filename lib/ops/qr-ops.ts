@@ -55,11 +55,11 @@ const appearance: Field[] = [
 
 export const qrFields: Record<string, Field[]> = {
   qr: [
-    area("content", "Text or URL", "https://example.com", { full: true }),
+    area("content", "Text or URL", "https://utils.sbs", { full: true }),
     ...appearance,
   ],
   url: [
-    text("url", "Website URL", "https://example.com", { full: true }),
+    text("url", "Website URL", "https://utils.sbs", { full: true }),
     ...appearance,
   ],
   wifi: [
@@ -85,7 +85,7 @@ export const qrFields: Record<string, Field[]> = {
     text("email", "Email", "alex@example.com"),
     text("org", "Company", "Studio North"),
     text("title", "Job title", "Product Designer"),
-    text("site", "Website", "https://example.com", { full: true }),
+    text("site", "Website", "https://utils.sbs", { full: true }),
     ...appearance,
   ],
   email: [
@@ -134,7 +134,7 @@ export const qrFields: Record<string, Field[]> = {
 
 export function qrPayload(op: string, values: Values): string {
   const s = (key: string, fallback = "") => String(values[key] ?? fallback);
-  if (op === "url") return s("url", "https://example.com").trim();
+  if (op === "url") return s("url", "https://utils.sbs").trim();
   if (op === "wifi") {
     const security = s("security", "WPA");
     const password = security === "nopass" ? "" : s("password");
@@ -149,7 +149,7 @@ export function qrPayload(op: string, values: Values): string {
   if (op === "phone") return `tel:${s("phone").replace(/\s/g, "")}`;
   if (op === "whatsapp")
     return `https://wa.me/${s("phone").replace(/\D/g, "")}?text=${encodeURIComponent(s("message"))}`;
-  return s("content", "https://example.com");
+  return s("content", "https://utils.sbs");
 }
 
 export async function makeQr(op: string, values: Values): Promise<QrOutput> {
