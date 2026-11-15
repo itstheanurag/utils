@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, ChevronDown, LayoutGrid, Search } from "lucide-react";
 import mascot from "@/public/mascot.png";
 import {
@@ -21,13 +20,8 @@ import {
   bestPages,
   formatComparisons,
 } from "@/lib/seo/seo-pages";
-import { STUDIOS_ENABLED } from "@/lib/site/studio-access";
-import {
-  studioKindForCategory,
-  type StudioKind,
-} from "@/lib/site/studio-router";
+import type { StudioKind } from "@/lib/site/studio-router";
 import { recordRecentTool } from "@/lib/site/recent-tools";
-import { SidebarCategories } from "./sidebar-categories";
 import { ToolsSidebar } from "./tools-sidebar";
 import { CategoryIcon } from "./icon";
 import { MobileWorkbenchNav, type MobilePanel } from "./workbench-mobile-nav";
@@ -69,12 +63,12 @@ const STUDIO_CATEGORY: Record<StudioKind, string> = {
 
 export function WorkbenchShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "/";
-  const reduce = useReducedMotion();
   const mainRef = useRef<HTMLElement>(null);
-  const [railDismissed, setRailDismissed] = useState(false);
   const [mobilePanel, setMobilePanel] = useState<MobilePanel>(null);
   const closeMobilePanel = useCallback(() => setMobilePanel(null), []);
   const segments = pathname.split("/");
+  // The home page is a full-bleed index: its own wheel replaces the rail.
+  const isHome = pathname === "/";
 
   let activeCategorySlug: string | null = null;
   let activeToolSlug: string | null = null;
@@ -100,28 +94,10 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
   const activeTheme = activeCategorySlug
     ? categoryTheme(activeCategorySlug)
     : null;
-  const studioKind = activeCategorySlug
-    ? studioKindForCategory(activeCategorySlug)
-    : null;
-  const categoryIndex = activeCategorySlug
-    ? categories.findIndex((category) => category.slug === activeCategorySlug)
-    : -1;
-  const previousCategoryIndex = useRef(-1);
-  const categoryDirection =
-    previousCategoryIndex.current === -1 ||
-    categoryIndex < previousCategoryIndex.current
-      ? -1
-      : 1;
-
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0 });
-    setRailDismissed(false);
     setMobilePanel(null);
   }, [pathname]);
-
-  useEffect(() => {
-    previousCategoryIndex.current = categoryIndex;
-  }, [categoryIndex]);
 
   useEffect(() => {
     if (activeToolSlug) recordRecentTool(activeToolSlug);
@@ -140,12 +116,6 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
       window.removeEventListener("beforeunload", stopMedia);
     };
   }, []);
-
-  const showToolsRail = Boolean(activeCategory) && !railDismissed;
-
-  const spring = reduce
-    ? { duration: 0 }
-    : { type: "spring" as const, stiffness: 420, damping: 42, mass: 0.9 };
 
   return (
     <div className="min-h-screen bg-paper">
@@ -189,134 +159,35 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          {/* Mobile access to the shelves and the active shelf's tools. */}
-          <div className="flex items-center gap-2 border-t border-dashed border-ink/20 px-4 py-2 lg:hidden">
-            <button
-              type="button"
-              onClick={() => setMobilePanel("categories")}
-              className="depth-raised flex shrink-0 items-center gap-2 rounded-lg border border-dashed border-ink/25 bg-white px-3 py-2 text-[11.5px] font-medium text-muted transition hover:border-ink/40 hover:text-ink"
-              aria-label="Browse tool shelves"
-            >
-              <LayoutGrid className="h-3.5 w-3.5" />
-              Shelves
-            </button>
-
-            {activeCategory && activeTheme ? (
-              <button
-                type="button"
-                onClick={() => setMobilePanel("tools")}
-                className="depth-raised flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-ink/15 bg-white px-2.5 py-1.5 text-left transition hover:border-ink/35"
-                aria-label={`Open ${activeCategory.name} tools`}
-              >
-                <span
-                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white"
-                  style={{
-                    background: `linear-gradient(145deg, color-mix(in srgb, white 16%, ${activeTheme.tile}) 0%, ${activeTheme.tile} 55%, color-mix(in srgb, black 7%, ${activeTheme.tile}) 100%)`,
-                  }}
-                >
-                  <CategoryIcon
-                    name={activeCategory.icon}
-                    className="h-3.5 w-3.5"
-                  />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[12px] font-medium text-ink">
-                    {activeCategory.name}
-                  </span>
-                  <span className="block font-mono text-[9px] text-muted/70">
-                    {activeTools.length} tools
-                  </span>
-                </span>
-                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted/60" />
-              </button>
-            ) : (
-              <Link
-                href="/tools"
-                className="depth-raised flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border border-ink/15 bg-white px-3 py-2 text-[11.5px] font-medium text-muted transition hover:border-ink/35 hover:text-ink"
-              >
-                <span className="truncate">All {TOOL_COUNT} tools</span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-              </Link>
-            )}
-          </div>
         </header>
 
-        <div className="relative grid min-h-0 flex-1 lg:grid-cols-[208px_auto_minmax(0,1fr)]">
-          {/* Rail divider — contained between the header and footer. */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-[208px] hidden w-px border-l border-solid border-ink/25 lg:block"
-          />
+        <div
+          className={`relative grid min-h-0 flex-1 ${
+            activeCategory && activeTheme
+              ? "lg:grid-cols-[284px_minmax(0,1fr)]"
+              : "lg:grid-cols-[minmax(0,1fr)]"
+          }`}
+        >
+          {activeCategory && activeTheme && (
+            <>
+              {/* Rail divider — contained between the header and footer. */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-[284px] hidden w-px border-l border-solid border-ink/25 lg:block"
+              />
 
-          {/* Divider for the tools rail — contained to the working area. */}
-          <motion.div
-            aria-hidden="true"
-            initial={false}
-            animate={{
-              x: showToolsRail ? 284 : 0,
-              opacity: showToolsRail ? 1 : 0,
-            }}
-            transition={spring}
-            className="pointer-events-none absolute inset-y-0 left-[208px] hidden w-px border-l border-dashed border-ink/25 lg:block"
-          />
-
-          {/* Left index rail */}
-          <aside className="hidden lg:flex lg:min-h-0 lg:flex-col">
-            <SidebarCategories
-              items={catalog}
-              activeSlug={activeCategorySlug}
-              activeHref={
-                activeCategorySlug
-                  ? segments[1] === "category"
-                    ? "/"
-                    : `/category/${activeCategorySlug}`
-                  : undefined
-              }
-            />
-          </aside>
-
-          {/* Tools rail, revealed by a category. Skip the mount animation so a
-              hard reload renders the final width immediately instead of sliding
-              the main column in from under the category rail. */}
-          <motion.aside
-            initial={false}
-            animate={{ width: showToolsRail ? 284 : 0 }}
-            transition={spring}
-            aria-hidden={!showToolsRail}
-            className="hidden min-h-0 overflow-hidden lg:flex lg:flex-col"
-          >
-            <div className="relative min-h-0 w-[284px] flex-1">
-              <AnimatePresence initial={false} mode="popLayout">
-                {showToolsRail && activeCategory && activeTheme && (
-                  <motion.div
-                    key={activeCategory.slug}
-                    initial={
-                      reduce ? false : { opacity: 0, x: categoryDirection * 20 }
-                    }
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={reduce ? undefined : { opacity: 0, x: -14 }}
-                    transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
-                    className="absolute inset-0 flex min-h-0 flex-col"
-                  >
-                    <ToolsSidebar
-                      category={activeCategory}
-                      theme={activeTheme}
-                      tools={activeTools}
-                      activeToolSlug={activeToolSlug}
-                      onClose={() => {
-                        setRailDismissed(true);
-                      }}
-                      studioHref={
-                        STUDIOS_ENABLED && studioKind
-                          ? `/studio/${studioKind}`
-                          : null
-                      }
-                    />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </motion.aside>
+              {/* The selected shelf's tools. Categories are chosen on the
+                  landing wheel, so this rail is always a tool index. */}
+              <aside className="hidden lg:flex lg:min-h-0 lg:flex-col">
+                <ToolsSidebar
+                  category={activeCategory}
+                  theme={activeTheme}
+                  tools={activeTools}
+                  activeToolSlug={activeToolSlug}
+                />
+              </aside>
+            </>
+          )}
 
           {/* Main column */}
           <main
@@ -389,9 +260,6 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
         activeTheme={activeTheme}
         activeTools={activeTools}
         activeToolSlug={activeToolSlug}
-        studioHref={
-          STUDIOS_ENABLED && studioKind ? `/studio/${studioKind}` : null
-        }
       />
     </div>
   );

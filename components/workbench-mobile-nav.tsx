@@ -21,7 +21,6 @@ export function MobileWorkbenchNav({
   activeTheme,
   activeTools,
   activeToolSlug,
-  studioHref,
 }: {
   panel: MobilePanel;
   onClose: () => void;
@@ -31,7 +30,6 @@ export function MobileWorkbenchNav({
   activeTheme: CategoryTheme | null;
   activeTools: Tool[];
   activeToolSlug: string | null;
-  studioHref: string | null;
 }) {
   const reduce = useReducedMotion();
   const asideRef = useRef<HTMLElement>(null);
@@ -142,7 +140,6 @@ export function MobileWorkbenchNav({
                 tools={activeTools}
                 activeToolSlug={activeToolSlug}
                 onClose={onClose}
-                studioHref={studioHref}
               />
             ) : (
               <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
