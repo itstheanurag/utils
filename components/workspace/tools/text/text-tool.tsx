@@ -40,6 +40,15 @@ Try it with your next image, PDF or JSON file.`;
 
 function sampleFor(tool: Tool): string {
   const { op, category } = tool;
+  if (op === "svg-optimize")
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <!-- a small mark -->
+  <metadata>Generator: example</metadata>
+  <sodipodi:namedview id="base" pagecolor="#ffffff" />
+  <rect x="10.123456" y="10.98765" width="100" height="100" rx="20.5" fill="#c2410c" />
+  <circle cx="60.000001" cy="60.000001" r="24.5555" fill="#fbf8f3" />
+  <g></g>
+</svg>`;
   if (
     op.startsWith("json") ||
     category === "json" ||
@@ -48,7 +57,7 @@ function sampleFor(tool: Tool): string {
   )
     return SAMPLE_JSON;
   if (op === "html-to-markdown")
-    return `<h1>Hello</h1><p>This is a <strong>simple</strong> document with a <a href="https://example.com">link</a>.</p>`;
+    return `<h1>Hello</h1><p>This is a <strong>simple</strong> document with a <a href="https://utils.sbs">link</a>.</p>`;
   if (
     op === "markdown-to-html" ||
     op === "markdown-to-pdf" ||
@@ -75,9 +84,9 @@ function sampleFor(tool: Tool): string {
   if (op.includes("sql"))
     return `select users.id, users.name, count(orders.id) as order_count from users left join orders on orders.user_id = users.id where users.active = true group by users.id, users.name order by order_count desc limit 20;`;
   if (op.includes("url") && op !== "url-parse")
-    return "https://example.com/search?q=browser tools&page=2";
+    return "https://utils.sbs/search?q=browser tools&page=2";
   if (op === "url-parse")
-    return "https://example.com/tools?q=image&sort=popular#results";
+    return "https://utils.sbs/tools?q=image&sort=popular#results";
   if (op === "jwt-decode")
     return "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFsaWNlIiwiYWRtaW4iOnRydWUsImlhdCI6MTcwMDAwMDAwMH0.signature";
   if (
@@ -190,7 +199,9 @@ export function TextTool({ tool }: { tool: Tool }) {
     ...defaultValues(optionFields),
     ...(schema ? defaultValues(schema.fields) : {}),
   }));
-  const [content, setContent] = useState("");
+  const [content, setContent] = useState(
+    tool.op === "svg-optimize" ? sampleFor(tool) : "",
+  );
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);

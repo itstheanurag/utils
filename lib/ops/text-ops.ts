@@ -715,7 +715,7 @@ function parseUrl(input: string): string {
 
 function curlToFetch(input: string): string {
   const url =
-    input.match(/https?:\/\/[^\s'"\\]+/)?.[0] ?? "https://example.com";
+    input.match(/https?:\/\/[^\s'"\\]+/)?.[0] ?? "https://utils.sbs";
   const method =
     input.match(/-X\s+([A-Z]+)/)?.[1] ??
     (input.includes("-d ") || input.includes("--data") ? "POST" : "GET");
@@ -845,8 +845,8 @@ function buildMetaTags(options: TextOptions, input: string): string {
   const description = String(
     options.description ?? options.desc ?? input.split("\n").slice(1).join(" "),
   );
-  const url = String(options.url ?? "https://example.com");
-  const image = String(options.image ?? "https://example.com/og-image.jpg");
+  const url = String(options.url ?? "https://utils.sbs");
+  const image = String(options.image ?? "https://utils.sbs/og-image.jpg");
   return `<title>${title}</title>\n<meta name="description" content="${description}" />\n<link rel="canonical" href="${url}" />\n\n<!-- Open Graph -->\n<meta property="og:type" content="website" />\n<meta property="og:title" content="${title}" />\n<meta property="og:description" content="${description}" />\n<meta property="og:url" content="${url}" />\n<meta property="og:image" content="${image}" />\n\n<!-- X / Twitter -->\n<meta name="twitter:card" content="summary_large_image" />\n<meta name="twitter:title" content="${title}" />\n<meta name="twitter:description" content="${description}" />\n<meta name="twitter:image" content="${image}" />`;
 }
 
@@ -855,7 +855,7 @@ function buildRobots(options: TextOptions, input: string): string {
     options.sitemap ??
       (input.trim()
         ? `${input.trim().replace(/\/$/, "")}/sitemap.xml`
-        : "https://example.com/sitemap.xml"),
+        : "https://utils.sbs/sitemap.xml"),
   );
   const disallow = String(options.disallow ?? "/admin/\n/private/");
   return `User-agent: *\nAllow: /\n${disallow
@@ -879,7 +879,7 @@ function buildSchema(options: TextOptions, input: string): string {
   const description = String(
     options.description ?? input.split("\n").slice(1).join(" ") ?? "",
   );
-  const url = String(options.url ?? "https://example.com");
+  const url = String(options.url ?? "https://utils.sbs");
   if (type === "FAQPage") {
     const lines = input
       .split("\n")
@@ -924,8 +924,8 @@ function buildOpenGraph(options: TextOptions, input: string): string {
   const description = String(
     options.description ?? input.split("\n").slice(1).join(" "),
   );
-  const url = String(options.url ?? "https://example.com");
-  const image = String(options.image ?? "https://example.com/og.jpg");
+  const url = String(options.url ?? "https://utils.sbs");
+  const image = String(options.image ?? "https://utils.sbs/og.jpg");
   return `<meta property="og:type" content="${String(options.type ?? "website")}" />\n<meta property="og:title" content="${title}" />\n<meta property="og:description" content="${description}" />\n<meta property="og:url" content="${url}" />\n<meta property="og:image" content="${image}" />\n<meta property="og:site_name" content="${String(options.site ?? "Site name")}" />`;
 }
 
@@ -934,11 +934,11 @@ function buildTwitterCard(options: TextOptions, input: string): string {
   const description = String(
     options.description ?? input.split("\n").slice(1).join(" "),
   );
-  return `<meta name="twitter:card" content="${String(options.card ?? "summary_large_image")}" />\n<meta name="twitter:title" content="${title}" />\n<meta name="twitter:description" content="${description}" />\n<meta name="twitter:image" content="${String(options.image ?? "https://example.com/card.jpg")}" />\n<meta name="twitter:site" content="${String(options.site ?? "@yourhandle")}" />`;
+  return `<meta name="twitter:card" content="${String(options.card ?? "summary_large_image")}" />\n<meta name="twitter:title" content="${title}" />\n<meta name="twitter:description" content="${description}" />\n<meta name="twitter:image" content="${String(options.image ?? "https://utils.sbs/card.jpg")}" />\n<meta name="twitter:site" content="${String(options.site ?? "@yourhandle")}" />`;
 }
 
 function buildUtm(options: TextOptions): string {
-  const base = String(options.url ?? "https://example.com");
+  const base = String(options.url ?? "https://utils.sbs");
   try {
     const url = new URL(base);
     const params: Array<[string, string]> = [
@@ -960,7 +960,7 @@ function buildSerp(options: TextOptions, input: string): string {
   const title = String(
     options.title ?? input.split("\n")[0] ?? "Your page title",
   );
-  const url = String(options.url ?? "https://example.com/page");
+  const url = String(options.url ?? "https://utils.sbs/page");
   const description = String(
     options.description ?? input.split("\n").slice(1).join(" "),
   );
@@ -1292,6 +1292,34 @@ function generateHeadlines(topic: string): string {
     `${titleCase(subject)}, Explained in 5 Minutes`,
     `Why Most ${titleCase(subject)} Advice Falls Short`,
   ].join("\n");
+}
+
+function optimizeSvg(source: string, options: TextOptions): string {
+  let svg = source.trim();
+  if (!svg.toLowerCase().includes("<svg")) {
+    throw new Error("Paste an SVG document first.");
+  }
+  if (options.removeComments !== false) {
+    svg = svg.replace(/<!--[\s\S]*?-->/g, "");
+  }
+  if (options.removeMetadata !== false) {
+    svg = svg
+      .replace(/<metadata[\s\S]*?<\/metadata>/gi, "")
+      .replace(/<sodipodi:namedview[\s\S]*?\/>/gi, "")
+      .replace(/<inkscape:[^>]*\/>/gi, "");
+  }
+  if (options.removeEmptyGroups === true) {
+    svg = svg.replace(/<g[^>]*>\s*<\/g>/gi, "");
+  }
+  const precision = Math.min(4, Math.max(0, toNumber(options.precision, 2)));
+  svg = svg.replace(/(\d+\.\d+)/g, (match) =>
+    String(Number(Number(match).toFixed(precision))),
+  );
+  svg = svg
+    .replace(/>\s+</g, "><")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return svg;
 }
 
 export async function runTextOp(
@@ -1765,7 +1793,7 @@ export async function runTextOp(
     }
     case "hreflang": {
       const lines = text.split(/\r?\n/).filter(Boolean);
-      const defaultUrl = lines[0] ?? "https://example.com";
+      const defaultUrl = lines[0] ?? "https://utils.sbs";
       const pairs =
         lines.length > 1
           ? lines
@@ -1782,7 +1810,7 @@ export async function runTextOp(
         .join("\n");
     }
     case "canonical":
-      return `<link rel="canonical" href="${String(options.url ?? text.trim()) || "https://example.com"}" />`;
+      return `<link rel="canonical" href="${String(options.url ?? text.trim()) || "https://utils.sbs"}" />`;
     case "utm":
       return buildUtm(options);
     case "faq-schema": {
@@ -2211,6 +2239,8 @@ export async function runTextOp(
       return minifyJs(text);
     case "css-minify":
       return minifyCss(text);
+    case "svg-optimize":
+      return optimizeSvg(text, options);
     case "html-minify":
       return minifyHtml(text);
     case "css-beautify":

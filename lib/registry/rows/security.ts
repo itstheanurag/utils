@@ -156,4 +156,12 @@ export const security: Row[] = [
       "text",
       "redaction-check",
     ],
+    [
+      "totp-generator",
+      "TOTP Generator",
+      "Generate time-based one-time passwords from a Base32 secret with a live countdown.",
+      "special",
+      "totp",
+      { badge: "new" },
+    ],
   ];

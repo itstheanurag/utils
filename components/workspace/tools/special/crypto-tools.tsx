@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
+  Check,
+  Copy,
   FileUp,
   Fingerprint,
   KeyRound,
@@ -490,5 +492,214 @@ export function CryptoDispatcher({ tool }: { tool: Tool }) {
   if (tool.op === "aes-encrypt") return <AesTool mode="encrypt" />;
   if (tool.op === "aes-decrypt") return <AesTool mode="decrypt" />;
   if (tool.op === "file-hash") return <FileHashTool />;
+  if (tool.op === "totp") return <TotpTool />;
   return null;
+}
+
+const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
+function decodeBase32(input: string): Uint8Array<ArrayBuffer> {
+  const clean = input.toUpperCase().replace(/[^A-Z2-7]/g, "");
+  if (!clean) throw new Error("Enter the Base32 secret from your authenticator.");
+  let bits = 0;
+  let value = 0;
+  const bytes: number[] = [];
+  for (const character of clean) {
+    value = (value << 5) | BASE32_ALPHABET.indexOf(character);
+    bits += 5;
+    if (bits >= 8) {
+      bytes.push((value >>> (bits - 8)) & 0xff);
+      bits -= 8;
+    }
+  }
+  return new Uint8Array(bytes);
+}
+
+async function totpCode(
+  secret: string,
+  period: number,
+  digits: number,
+  algorithm: string,
+  at = Date.now(),
+): Promise<{ code: string; remaining: number }> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    decodeBase32(secret),
+    { name: "HMAC", hash: algorithm },
+    false,
+    ["sign"],
+  );
+  const counter = Math.floor(at / 1000 / period);
+  const buffer = new ArrayBuffer(8);
+  const view = new DataView(buffer);
+  view.setUint32(0, 0);
+  view.setUint32(4, counter);
+  const signature = new Uint8Array(
+    await crypto.subtle.sign("HMAC", key, buffer),
+  );
+  const offset = signature[signature.length - 1] & 0x0f;
+  const binary =
+    ((signature[offset] & 0x7f) << 24) |
+    ((signature[offset + 1] & 0xff) << 16) |
+    ((signature[offset + 2] & 0xff) << 8) |
+    (signature[offset + 3] & 0xff);
+  const code = String(binary % 10 ** digits).padStart(digits, "0");
+  const remaining = period - Math.floor((at / 1000) % period);
+  return { code, remaining };
+}
+
+export function TotpTool() {
+  const [secret, setSecret] = useState("JBSWY3DPEHPK3PXP");
+  const [digits, setDigits] = useState("6");
+  const [period, setPeriod] = useState("30");
+  const [algorithm, setAlgorithm] = useState("SHA-1");
+  const [code, setCode] = useState("");
+  const [remaining, setRemaining] = useState(0);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const update = async () => {
+      try {
+        const next = await totpCode(
+          secret,
+          Number(period),
+          Number(digits),
+          algorithm,
+        );
+        if (!cancelled) {
+          setCode(next.code);
+          setRemaining(next.remaining);
+          setError("");
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setCode("");
+          setError((err as Error).message);
+        }
+      }
+    };
+    void update();
+    const timer = window.setInterval(update, 1000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [secret, digits, period, algorithm]);
+
+  const otpauth = `otpauth://totp/utils.sbs?secret=${secret
+    .toUpperCase()
+    .replace(/[^A-Z2-7]/g, "")}&issuer=utils.sbs&digits=${digits}&period=${period}&algorithm=${algorithm.replace("-", "")}`;
+
+  async function copy(value: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Clipboard access can be denied; the code is still readable.
+    }
+  }
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-2">
+      <div className="space-y-4">
+        <label className="block space-y-1.5">
+          <span className="text-[11px] text-muted">Base32 secret</span>
+          <input
+            value={secret}
+            onChange={(event) => setSecret(event.target.value)}
+            spellCheck={false}
+            autoComplete="off"
+            className="h-10 w-full rounded-xl border border-ink/15 bg-card px-3 font-mono text-[12px] outline-none focus:border-ink/40"
+            placeholder="JBSWY3DPEHPK3PXP"
+          />
+        </label>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <label className="space-y-1.5">
+            <span className="text-[11px] text-muted">Digits</span>
+            <ThemedSelect
+              value={digits}
+              onChange={setDigits}
+              options={[
+                { value: "6", label: "6 digits" },
+                { value: "8", label: "8 digits" },
+              ]}
+              ariaLabel="Code length"
+            />
+          </label>
+          <label className="space-y-1.5">
+            <span className="text-[11px] text-muted">Period</span>
+            <ThemedSelect
+              value={period}
+              onChange={setPeriod}
+              options={[
+                { value: "30", label: "30 seconds" },
+                { value: "60", label: "60 seconds" },
+              ]}
+              ariaLabel="Code period"
+            />
+          </label>
+          <label className="space-y-1.5">
+            <span className="text-[11px] text-muted">Algorithm</span>
+            <ThemedSelect
+              value={algorithm}
+              onChange={setAlgorithm}
+              options={[
+                { value: "SHA-1", label: "SHA-1" },
+                { value: "SHA-256", label: "SHA-256" },
+                { value: "SHA-512", label: "SHA-512" },
+              ]}
+              ariaLabel="Hash algorithm"
+            />
+          </label>
+        </div>
+        <StatusLine error={error} />
+        <p className="text-[11px] leading-relaxed text-muted">
+          Codes are computed locally with the Web Crypto API. The secret never
+          leaves this browser. Use the same secret in your authenticator app.
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <div className="rounded-2xl border border-ink/10 bg-ink p-6 text-center text-paper">
+          <p className="mono-label text-paper/50">Current code</p>
+          <button
+            type="button"
+            onClick={() => void copy(code)}
+            className="mt-3 inline-flex items-center gap-2 font-mono text-3xl tracking-[0.22em] text-lime transition hover:text-lime/80"
+            aria-label="Copy current code"
+          >
+            {code || "------"}
+            {copied ? (
+              <Check className="h-4 w-4" />
+            ) : (
+              <Copy className="h-4 w-4 opacity-50" />
+            )}
+          </button>
+          <div className="mx-auto mt-4 h-1.5 w-40 overflow-hidden rounded-full bg-white/10">
+            <div
+              className="h-full rounded-full bg-lime transition-[width] duration-1000 ease-linear"
+              style={{
+                width: `${Math.max(0, Math.min(100, (remaining / Number(period)) * 100))}%`,
+              }}
+            />
+          </div>
+          <p className="mt-2 font-mono text-[10px] text-paper/40">
+            {remaining ? `${remaining}s remaining` : "waiting for a secret"}
+          </p>
+        </div>
+        <label className="block space-y-1.5">
+          <span className="text-[11px] text-muted">otpauth URI</span>
+          <textarea
+            readOnly
+            value={otpauth}
+            rows={4}
+            className="w-full resize-none rounded-xl border border-ink/15 bg-paper px-3 py-2 font-mono text-[10.5px] leading-relaxed text-muted outline-none"
+          />
+        </label>
+      </div>
+    </div>
+  );
 }

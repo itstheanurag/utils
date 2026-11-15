@@ -5,7 +5,7 @@ import { CryptoDispatcher } from "./crypto-tools";
 import { CountdownTimer, PomodoroTimer, Stopwatch, WorldClock } from "./time-special";
 import { BrowserInfo, EmojiPicker, ScreenRuler, SpeechToText, SymbolPicker, TextToSpeech } from "./utility-special";
 
-const cryptoOps = new Set(["regex", "hash", "sha256-generator", "sha512-generator", "sha1-generator", "hmac", "aes-encrypt", "aes-decrypt", "file-hash"]);
+const cryptoOps = new Set(["regex", "hash", "sha256-generator", "sha512-generator", "sha1-generator", "hmac", "aes-encrypt", "aes-decrypt", "file-hash", "totp"]);
 
 export function SpecialTool({ tool }: { tool: Tool }) {
   if (cryptoOps.has(tool.op)) return <CryptoDispatcher tool={tool} />;

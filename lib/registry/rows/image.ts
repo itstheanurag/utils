@@ -159,4 +159,12 @@ export const image: Row[] = [
       "image",
       "compress-size",
     ],
+    [
+      "remove-image-metadata",
+      "Image Metadata Remover",
+      "Re-encode an image to strip EXIF, GPS, camera and software metadata.",
+      "image",
+      "strip-metadata",
+      { badge: "new" },
+    ],
   ];

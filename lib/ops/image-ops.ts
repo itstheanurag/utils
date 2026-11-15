@@ -103,6 +103,28 @@ function wrapText(
 
 export const imageFields: Record<string, Field[]> = {
   resize: [],
+  "strip-metadata": [
+    {
+      key: "format",
+      label: "Output format",
+      type: "select",
+      defaultValue: "jpeg",
+      options: [
+        { value: "jpeg", label: "JPEG" },
+        { value: "png", label: "PNG" },
+        { value: "webp", label: "WebP" },
+      ],
+    },
+    {
+      key: "quality",
+      label: "Quality",
+      type: "range",
+      defaultValue: 0.92,
+      min: 0.5,
+      max: 1,
+      step: 0.01,
+    },
+  ],
   compress: [
     {
       key: "format",
@@ -1303,6 +1325,20 @@ export async function processImage(
       filename: `${name}-${factor}x.png`,
       previewUrl: URL.createObjectURL(blob),
       meta: `${c.width}×${c.height}px`,
+    };
+  }
+
+  if (op === "strip-metadata") {
+    const format = formatFromOption(options.format, "jpeg");
+    const quality = clamp(toNumber(options.quality, 0.92), 0.5, 1);
+    const clean = canvas(image.naturalWidth, image.naturalHeight);
+    drawImageTo(clean, image);
+    const blob = await canvasToBlob(clean, format.mime, quality);
+    return {
+      blob,
+      filename: `${name}-clean.${format.ext}`,
+      previewUrl: URL.createObjectURL(blob),
+      meta: `${formatBytes(file.size)} → ${formatBytes(blob.size)} · metadata removed`,
     };
   }
 

@@ -141,4 +141,12 @@ export const web: Row[] = [
       "text",
       "viewport-convert",
     ],
+    [
+      "svg-optimizer",
+      "SVG Optimizer",
+      "Strip comments and metadata, tighten whitespace and round coordinates in SVG files.",
+      "text",
+      "svg-optimize",
+      { badge: "new" },
+    ],
   ];
