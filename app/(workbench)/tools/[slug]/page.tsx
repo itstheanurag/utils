@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowLeft,
   ArrowUpRight,
   Check,
   Clock3,
@@ -300,8 +299,8 @@ export default async function ToolPage({
                 </span>
               </div>
             </div>
-            <div className="flex shrink-0 flex-wrap gap-2">
-              {STUDIOS_ENABLED && studioKind && (
+            {STUDIOS_ENABLED && studioKind && (
+              <div className="flex shrink-0 flex-wrap gap-2">
                 <Link
                   href={`/studio/${studioKind}`}
                   className="depth-ink inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-2 text-[11px] font-medium text-paper hover:bg-ink-soft"
@@ -309,15 +308,8 @@ export default async function ToolPage({
                   <Sparkles className="h-3.5 w-3.5 text-lime" />
                   Open studio
                 </Link>
-              )}
-              <Link
-                href={`/category/${tool.category}`}
-                className="depth-raised inline-flex items-center gap-1.5 rounded-full border border-dashed border-ink/25 bg-white px-3 py-2 text-[11px] font-medium text-muted transition hover:border-ink/40 hover:text-ink"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                All {category.name.toLowerCase()} tools
-              </Link>
-            </div>
+              </div>
+            )}
           </div>
         </div>
       </header>
