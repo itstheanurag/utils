@@ -5,9 +5,9 @@
  * example `json-formatter` in JSON and `json-formatter-dev` in Coding). Both
  * URLs share the same operation, so they compete for the same query.
  *
- * Each duplicate keeps working for bookmarks and existing links, but its
- * canonical URL points at the primary tool and it is excluded from the
- * sitemap. Do not delete the duplicate pages without a redirect.
+ * Every duplicate is excluded from the catalogue, so it is only counted once.
+ * Its old URL redirects to the primary tool (see next.config.ts), which keeps
+ * bookmarks working without exposing a second copy of the page.
  */
 export const duplicateToolCanonicals: Record<string, string> = {
   "text-to-pdf-doc": "text-to-pdf",

@@ -1,14 +1,14 @@
 import type { Extras, Row, Tool, ToolCategory, ToolUI } from "./registry/types";
 import { categories } from "./registry/categories";
 import { rows } from "./registry/rows";
-import { canonicalToolSlug } from "./seo/seo-canonical";
+import { canonicalToolSlug, isDuplicateToolSlug } from "./seo/seo-canonical";
 
 export type { Extras, Row, Tool, ToolCategory, ToolUI };
 export { categories };
 
 // Flatten and validate while keeping categories ordered.
 const seen = new Set<string>();
-export const tools: Tool[] = categories.flatMap((category) =>
+const allTools: Tool[] = categories.flatMap((category) =>
   (rows[category.slug] ?? []).map(
     ([slug, name, description, ui, op, extras]) => {
       if (seen.has(slug)) throw new Error(`Duplicate tool slug: ${slug}`);
@@ -41,6 +41,23 @@ export const tools: Tool[] = categories.flatMap((category) =>
     },
   ),
 );
+
+/**
+ * Duplicate tools live on in the canonical map so old URLs can redirect, but
+ * they are not part of the catalogue: every tool is counted exactly once.
+ */
+export const tools: Tool[] = allTools.filter(
+  (tool) => !isDuplicateToolSlug(tool.slug),
+);
+
+// A catalogue entry is only ever counted once: sharing a name across
+// categories is a duplicate, even under a different slug.
+const toolNames = new Set<string>();
+for (const tool of tools) {
+  const name = tool.name.trim().toLowerCase();
+  if (toolNames.has(name)) throw new Error(`Duplicate tool name: ${tool.name}`);
+  toolNames.add(name);
+}
 
 export const categoryBySlug = new Map(
   categories.map((category) => [category.slug, category]),
