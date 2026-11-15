@@ -9,7 +9,6 @@ import { partners } from "@/lib/site/partners";
 import { categoryTheme } from "@/lib/site/category-theme";
 import { toolCardBackground } from "@/lib/site/tool-tint";
 import {
-  CATEGORY_COUNT,
   TOOL_COUNT,
   categories,
   categoryBySlug,
@@ -108,10 +107,6 @@ export default function HomePage() {
 
       <PartnerShelf partners={partners} />
 
-      <footer className="px-5 py-6 text-center text-[11px] text-muted sm:px-8 lg:px-10">
-        {TOOL_COUNT} tools across {CATEGORY_COUNT} shelves. Every file stays on
-        your device.
-      </footer>
     </>
   );
 }
