@@ -474,3 +474,29 @@ body:has([data-studio-variant="page"]) {
     ) {
     border-radius: 0;
 }
+
+/* Dashed guide rings for the landing wheel. Radius comes from the stage so
+   the wheel scales between phone and desktop without measuring in JS. */
+.wheel-ring {
+    cx: 50%;
+    cy: calc(100% - 56px - var(--wheel-radius));
+}
+
+@media (min-width: 1024px) {
+    .wheel-ring {
+        cx: calc(60% - var(--wheel-radius));
+        cy: 50%;
+    }
+}
+
+.wheel-ring--main {
+    r: var(--wheel-radius);
+}
+
+.wheel-ring--outer {
+    r: calc(var(--wheel-radius) + 34px);
+}
+
+.wheel-ring--inner {
+    r: calc(var(--wheel-radius) - 126px);
+}
