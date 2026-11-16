@@ -1,0 +1,22 @@
+# Build output and dependencies
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Vendored assets and generated files
+public/
+assets/
+bun.lock
+skills-lock.json
+*.report.html
+
+# Local agent and environment configuration
+.agents/
+.codex/
+.aws/
+.env*
+AGENTS.md

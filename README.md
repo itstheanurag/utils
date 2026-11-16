@@ -137,3 +137,11 @@ Files are read with browser APIs and are never uploaded. There is no upload endp
 - Production build: `bun run build`
 - All 600 tool routes crawled in headless Chrome with zero page errors.
 - Core pipelines tested: image compression, image→PDF, PDF merge, PDF→images/text, video frames/GIF, audio trim, data/JSON, subtitles, QR/barcode, mockups, hashing, AES, calculators, generators and special UIs.
+
+## Formatting
+
+Prettier is the project formatter. Run `bun run format` to format source and
+project documentation, or `bun run format:check` to check without changing files.
+The shared configuration uses two spaces, double quotes, semicolons, and an
+80-character print width. Build output, vendored assets, and local agent files
+are excluded in `.prettierignore`.
