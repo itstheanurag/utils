@@ -20,7 +20,8 @@ export default async function Image({
     return createSocialImage({
       eyebrow: "utils.sbs",
       title: "Compare file formats",
-      description: "Plain-English format comparisons with a local tool for each job.",
+      description:
+        "Plain-English format comparisons with a local tool for each job.",
       accent: "#d8f36b",
       meta: "utils.sbs",
     });

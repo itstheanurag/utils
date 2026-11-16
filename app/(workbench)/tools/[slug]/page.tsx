@@ -1,13 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ArrowUpRight,
-  Check,
-  Clock3,
-  ShieldCheck,
-  Wand2,
-} from "lucide-react";
+import { ArrowUpRight, Check, Clock3, ShieldCheck, Wand2 } from "lucide-react";
 import { CategoryIcon } from "@/components/icon";
 import { GridFillers } from "@/components/grid-fillers";
 import { SingleToolWorkspace } from "@/components/tool-workspace";

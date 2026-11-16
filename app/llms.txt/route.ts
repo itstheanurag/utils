@@ -41,8 +41,7 @@ export function GET() {
         `- [Free alternatives to ${page.competitor.name}](${BASE}/alternatives/${page.slug}): ${page.intro}`,
     ),
     ...bestPages.map(
-      (page) =>
-        `- [${page.title}](${BASE}/best/${page.slug}): ${page.intro}`,
+      (page) => `- [${page.title}](${BASE}/best/${page.slug}): ${page.intro}`,
     ),
   ].join("\n");
 

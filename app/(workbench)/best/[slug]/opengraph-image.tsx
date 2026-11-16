@@ -18,7 +18,8 @@ export default async function Image({
     return createSocialImage({
       eyebrow: "utils.sbs",
       title: "Best free tools, tested",
-      description: "Roundups with a published scoring method and honest trade-offs.",
+      description:
+        "Roundups with a published scoring method and honest trade-offs.",
       accent: "#d8f36b",
       meta: "utils.sbs",
     });
