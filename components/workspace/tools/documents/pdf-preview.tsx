@@ -2,7 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
-import { ChevronLeft, ChevronRight, Loader2, ZoomIn, ZoomOut } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type PreviewSource = {
@@ -110,11 +116,18 @@ export function PdfPreview({
         canvas.style.height = `${Math.ceil(viewport.height)}px`;
         const context = canvas.getContext("2d");
         if (!context) throw new Error("Canvas unavailable.");
-        const render = page.render({ canvas, canvasContext: context, viewport });
+        const render = page.render({
+          canvas,
+          canvasContext: context,
+          viewport,
+        });
         task.cancel = () => render.cancel();
         await render.promise;
       } catch (err) {
-        if (!cancelled && (err as Error).name !== "RenderingCancelledException") {
+        if (
+          !cancelled &&
+          (err as Error).name !== "RenderingCancelledException"
+        ) {
           setError((err as Error).message);
         }
       } finally {
@@ -158,7 +171,9 @@ export function PdfPreview({
       >
         {error ? (
           <div className="flex h-full items-center justify-center px-6 text-center">
-            <p className="max-w-sm text-xs leading-relaxed text-muted">{error}</p>
+            <p className="max-w-sm text-xs leading-relaxed text-muted">
+              {error}
+            </p>
           </div>
         ) : (
           <div className="relative shadow-[0_20px_60px_-30px_rgba(20,21,15,0.45)]">

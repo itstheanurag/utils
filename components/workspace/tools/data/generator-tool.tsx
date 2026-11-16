@@ -5,7 +5,12 @@ import { RefreshCw, Sparkles } from "lucide-react";
 import type { Tool } from "@/lib/registry";
 import { generate, generatorFields } from "@/lib/ops/generator-ops";
 import { defaultValues } from "@/lib/ops/forms";
-import { FieldInput, OutputPanel, RunButton, StatusLine } from "../../shared/ui";
+import {
+  FieldInput,
+  OutputPanel,
+  RunButton,
+  StatusLine,
+} from "../../shared/ui";
 
 export function GeneratorTool({ tool }: { tool: Tool }) {
   const fields = generatorFields[tool.op] ?? [];

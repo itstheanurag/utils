@@ -13,7 +13,13 @@ import {
 import type { Tool } from "@/lib/registry";
 import { pdfFields, processPdf, type PdfOutput } from "@/lib/ops/pdf-ops";
 import { defaultValues } from "@/lib/ops/forms";
-import { FileDrop, FieldInput, OutputPanel, RunButton, StatusLine } from "../../shared/ui";
+import {
+  FileDrop,
+  FieldInput,
+  OutputPanel,
+  RunButton,
+  StatusLine,
+} from "../../shared/ui";
 import { downloadBlob, formatBytes } from "@/lib/utils";
 import { PdfPreview } from "./pdf-preview";
 
@@ -22,7 +28,9 @@ function isPdfFile(file: File) {
 }
 
 function isImageFile(file: File) {
-  return file.type.startsWith("image/") || /\.(png|jpe?g|webp)$/i.test(file.name);
+  return (
+    file.type.startsWith("image/") || /\.(png|jpe?g|webp)$/i.test(file.name)
+  );
 }
 
 function ImagePreview({ files }: { files: File[] }) {
@@ -254,7 +262,10 @@ export function PdfTool({ tool }: { tool: Tool }) {
                     field={field}
                     value={values[field.key]}
                     onChange={(value) =>
-                      setValues((current) => ({ ...current, [field.key]: value }))
+                      setValues((current) => ({
+                        ...current,
+                        [field.key]: value,
+                      }))
                     }
                   />
                 ))}
@@ -271,8 +282,8 @@ export function PdfTool({ tool }: { tool: Tool }) {
             success={result ? "PDF processed locally." : undefined}
           />
           <p className="text-[11px] leading-relaxed text-muted">
-            pdf-lib reads and writes the document in your browser. Large documents
-            may take a moment; encrypted PDFs may not open.
+            pdf-lib reads and writes the document in your browser. Large
+            documents may take a moment; encrypted PDFs may not open.
           </p>
         </div>
 
@@ -286,7 +297,9 @@ export function PdfTool({ tool }: { tool: Tool }) {
               rows={18}
             />
           )}
-          {result?.blob && <ResultCard result={result} onPreview={openPreview} />}
+          {result?.blob && (
+            <ResultCard result={result} onPreview={openPreview} />
+          )}
           {!result && !loading && (
             <div className="flex min-h-[320px] items-center justify-center rounded-xl border border-dashed border-ink/15 bg-paper/40 p-6">
               <div className="text-center">
@@ -416,7 +429,9 @@ export function PdfTool({ tool }: { tool: Tool }) {
                   <aside className="hide-scrollbar min-h-0 space-y-4 overflow-y-auto p-4">
                     <div className="space-y-2">
                       <p className="mono-label text-muted">
-                        {tool.op === "sign" ? "PDF and signature" : "Input files"}
+                        {tool.op === "sign"
+                          ? "PDF and signature"
+                          : "Input files"}
                       </p>
                       <FileDrop
                         files={files}

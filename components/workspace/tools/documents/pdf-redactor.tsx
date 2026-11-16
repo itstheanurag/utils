@@ -142,7 +142,11 @@ export function PdfRedactor() {
         canvas.style.height = `${Math.ceil(viewport.height)}px`;
         const context = canvas.getContext("2d");
         if (!context) throw new Error("Canvas unavailable.");
-        const render = page.render({ canvas, canvasContext: context, viewport });
+        const render = page.render({
+          canvas,
+          canvasContext: context,
+          viewport,
+        });
         task.cancel = () => render.cancel();
         await render.promise;
       } catch (err) {
@@ -369,209 +373,219 @@ export function PdfRedactor() {
 
                 <div className="hide-scrollbar min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
                   <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-card px-3 py-2">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <FileText className="h-3.5 w-3.5 shrink-0 text-muted" />
+                          <span className="truncate text-[11px] font-medium">
+                            {file.name}
+                          </span>
+                          <span className="shrink-0 font-mono text-[9px] text-muted">
+                            {formatBytes(file.size)}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPageNumber((value) => Math.max(1, value - 1))
+                            }
+                            disabled={pageNumber <= 1}
+                            className="rounded-md border border-line p-1 text-muted transition hover:text-ink disabled:opacity-30"
+                            aria-label="Previous page"
+                          >
+                            <ChevronLeft className="h-3.5 w-3.5" />
+                          </button>
+                          <span className="min-w-[60px] text-center font-mono text-[10px] text-muted">
+                            {pageNumber} / {pageCount || "…"}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPageNumber((value) =>
+                                Math.min(pageCount, value + 1),
+                              )
+                            }
+                            disabled={!pageCount || pageNumber >= pageCount}
+                            className="rounded-md border border-line p-1 text-muted transition hover:text-ink disabled:opacity-30"
+                            aria-label="Next page"
+                          >
+                            <ChevronRight className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
 
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-card px-3 py-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <FileText className="h-3.5 w-3.5 shrink-0 text-muted" />
-            <span className="truncate text-[11px] font-medium">{file.name}</span>
-            <span className="shrink-0 font-mono text-[9px] text-muted">
-              {formatBytes(file.size)}
-            </span>
-          </div>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() =>
-                setPageNumber((value) => Math.max(1, value - 1))
-              }
-              disabled={pageNumber <= 1}
-              className="rounded-md border border-line p-1 text-muted transition hover:text-ink disabled:opacity-30"
-              aria-label="Previous page"
-            >
-              <ChevronLeft className="h-3.5 w-3.5" />
-            </button>
-            <span className="min-w-[60px] text-center font-mono text-[10px] text-muted">
-              {pageNumber} / {pageCount || "…"}
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                setPageNumber((value) => Math.min(pageCount, value + 1))
-              }
-              disabled={!pageCount || pageNumber >= pageCount}
-              className="rounded-md border border-line p-1 text-muted transition hover:text-ink disabled:opacity-30"
-              aria-label="Next page"
-            >
-              <ChevronRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
+                      <div
+                        ref={hostRef}
+                        className="hide-scrollbar relative min-h-[420px] overflow-auto rounded-xl border border-ink/10 bg-paper-2/50 p-4"
+                      >
+                        <div className="relative mx-auto w-fit select-none">
+                          <canvas
+                            ref={canvasRef}
+                            className="block max-w-none bg-white shadow-[0_16px_40px_-24px_rgba(28,24,19,0.45)]"
+                          />
+                          <div
+                            className="absolute inset-0 cursor-crosshair touch-none"
+                            onPointerDown={startDrawing}
+                            onPointerMove={drawBox}
+                            onPointerUp={finishDrawing}
+                            onPointerCancel={() => finishDrawing()}
+                          >
+                            {currentRects.map((rect, index) => (
+                              <div
+                                key={`${index}-${rect.x}-${rect.y}`}
+                                className="pointer-events-none absolute bg-black"
+                                style={{
+                                  left: `${rect.x * 100}%`,
+                                  top: `${rect.y * 100}%`,
+                                  width: `${rect.width * 100}%`,
+                                  height: `${rect.height * 100}%`,
+                                }}
+                              />
+                            ))}
+                            {draft && (
+                              <div
+                                className="pointer-events-none absolute border border-white/80 bg-black/80"
+                                style={{
+                                  left: `${draft.x * 100}%`,
+                                  top: `${draft.y * 100}%`,
+                                  width: `${draft.width * 100}%`,
+                                  height: `${draft.height * 100}%`,
+                                }}
+                              />
+                            )}
+                          </div>
+                          {loading && (
+                            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-paper/40">
+                              <Loader2 className="h-6 w-6 animate-spin text-muted" />
+                            </div>
+                          )}
+                        </div>
+                      </div>
 
-        <div
-          ref={hostRef}
-          className="hide-scrollbar relative min-h-[420px] overflow-auto rounded-xl border border-ink/10 bg-paper-2/50 p-4"
-        >
-          <div className="relative mx-auto w-fit select-none">
-            <canvas
-              ref={canvasRef}
-              className="block max-w-none bg-white shadow-[0_16px_40px_-24px_rgba(28,24,19,0.45)]"
-            />
-            <div
-              className="absolute inset-0 cursor-crosshair touch-none"
-              onPointerDown={startDrawing}
-              onPointerMove={drawBox}
-              onPointerUp={finishDrawing}
-              onPointerCancel={() => finishDrawing()}
-            >
-              {currentRects.map((rect, index) => (
-                <div
-                  key={`${index}-${rect.x}-${rect.y}`}
-                  className="pointer-events-none absolute bg-black"
-                  style={{
-                    left: `${rect.x * 100}%`,
-                    top: `${rect.y * 100}%`,
-                    width: `${rect.width * 100}%`,
-                    height: `${rect.height * 100}%`,
-                  }}
-                />
-              ))}
-              {draft && (
-                <div
-                  className="pointer-events-none absolute border border-white/80 bg-black/80"
-                  style={{
-                    left: `${draft.x * 100}%`,
-                    top: `${draft.y * 100}%`,
-                    width: `${draft.width * 100}%`,
-                    height: `${draft.height * 100}%`,
-                  }}
-                />
-              )}
-            </div>
-            {loading && (
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-paper/40">
-                <Loader2 className="h-6 w-6 animate-spin text-muted" />
-              </div>
-            )}
-          </div>
-        </div>
+                      <p className="flex items-center gap-2 text-[11px] text-muted">
+                        <MousePointer2 className="h-3.5 w-3.5" />
+                        Drag on the page to draw a redaction box.
+                      </p>
+                    </div>
 
-        <p className="flex items-center gap-2 text-[11px] text-muted">
-          <MousePointer2 className="h-3.5 w-3.5" />
-          Drag on the page to draw a redaction box.
-        </p>
-      </div>
+                    <div className="space-y-3">
+                      <FileDrop
+                        files={[file]}
+                        onFiles={(files) => setFile(files[0] ?? null)}
+                        accept="application/pdf"
+                        label="PDF to redact"
+                        compact
+                        hideDropZone
+                      />
 
-      <div className="space-y-3">
-        <FileDrop
-          files={[file]}
-          onFiles={(files) => setFile(files[0] ?? null)}
-          accept="application/pdf"
-          label="PDF to redact"
-          compact
-          hideDropZone
-        />
+                      <div className="rounded-xl border border-line bg-card p-3">
+                        <div className="flex items-center justify-between">
+                          <p className="mono-label text-muted">Redactions</p>
+                          <span className="rounded-full bg-lime/60 px-2 py-0.5 font-mono text-[9px]">
+                            {totalBoxes} total
+                          </span>
+                        </div>
+                        <p className="mt-2 text-[11px] text-muted">
+                          {currentRects.length} box
+                          {currentRects.length === 1 ? "" : "es"} on this page.
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          <button
+                            type="button"
+                            onClick={undoLast}
+                            disabled={!currentRects.length}
+                            className="inline-flex items-center gap-1 rounded-full border border-line bg-paper px-2.5 py-1 text-[10px] text-muted transition hover:text-ink disabled:opacity-40"
+                          >
+                            <Undo2 className="h-3 w-3" /> Undo
+                          </button>
+                          <button
+                            type="button"
+                            onClick={clearPage}
+                            disabled={!currentRects.length}
+                            className="inline-flex items-center gap-1 rounded-full border border-line bg-paper px-2.5 py-1 text-[10px] text-muted transition hover:text-ink disabled:opacity-40"
+                          >
+                            <Trash2 className="h-3 w-3" /> Clear page
+                          </button>
+                          <button
+                            type="button"
+                            onClick={clearAll}
+                            disabled={!totalBoxes}
+                            className="inline-flex items-center gap-1 rounded-full border border-line bg-paper px-2.5 py-1 text-[10px] text-muted transition hover:text-ink disabled:opacity-40"
+                          >
+                            Clear all
+                          </button>
+                        </div>
+                      </div>
 
-        <div className="rounded-xl border border-line bg-card p-3">
-          <div className="flex items-center justify-between">
-            <p className="mono-label text-muted">Redactions</p>
-            <span className="rounded-full bg-lime/60 px-2 py-0.5 font-mono text-[9px]">
-              {totalBoxes} total
-            </span>
-          </div>
-          <p className="mt-2 text-[11px] text-muted">
-            {currentRects.length} box
-            {currentRects.length === 1 ? "" : "es"} on this page.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={undoLast}
-              disabled={!currentRects.length}
-              className="inline-flex items-center gap-1 rounded-full border border-line bg-paper px-2.5 py-1 text-[10px] text-muted transition hover:text-ink disabled:opacity-40"
-            >
-              <Undo2 className="h-3 w-3" /> Undo
-            </button>
-            <button
-              type="button"
-              onClick={clearPage}
-              disabled={!currentRects.length}
-              className="inline-flex items-center gap-1 rounded-full border border-line bg-paper px-2.5 py-1 text-[10px] text-muted transition hover:text-ink disabled:opacity-40"
-            >
-              <Trash2 className="h-3 w-3" /> Clear page
-            </button>
-            <button
-              type="button"
-              onClick={clearAll}
-              disabled={!totalBoxes}
-              className="inline-flex items-center gap-1 rounded-full border border-line bg-paper px-2.5 py-1 text-[10px] text-muted transition hover:text-ink disabled:opacity-40"
-            >
-              Clear all
-            </button>
-          </div>
-        </div>
+                      <RunButton
+                        onClick={() => void applyRedactions()}
+                        loading={working}
+                        disabled={!totalBoxes || working || loading}
+                      >
+                        Apply redactions
+                      </RunButton>
 
-        <RunButton
-          onClick={() => void applyRedactions()}
-          loading={working}
-          disabled={!totalBoxes || working || loading}
-        >
-          Apply redactions
-        </RunButton>
+                      <StatusLine
+                        loading={working}
+                        error={error}
+                        success={
+                          result ? "Redacted PDF created locally." : undefined
+                        }
+                      />
 
-        <StatusLine
-          loading={working}
-          error={error}
-          success={result ? "Redacted PDF created locally." : undefined}
-        />
+                      {progress && (
+                        <p className="font-mono text-[10px] text-muted">
+                          {progress}
+                        </p>
+                      )}
 
-        {progress && (
-          <p className="font-mono text-[10px] text-muted">{progress}</p>
-        )}
+                      {result && (
+                        <div className="overflow-hidden rounded-xl border border-ink/10 bg-card">
+                          <div className="flex items-center justify-between border-b border-line bg-paper/60 px-3 py-2.5">
+                            <span className="mono-label text-muted">
+                              Redacted copy
+                            </span>
+                            <span className="rounded-full bg-lime/60 px-2 py-0.5 font-mono text-[9px]">
+                              {formatBytes(result.blob.size)}
+                            </span>
+                          </div>
+                          <div className="flex flex-col items-center px-4 py-5">
+                            <div className="flex h-16 w-14 items-center justify-center rounded-lg border border-ink/15 bg-paper">
+                              <FileText className="h-5 w-5 text-muted" />
+                            </div>
+                            <p className="mt-3 max-w-full truncate text-xs font-medium">
+                              {result.filename}
+                            </p>
+                            <div className="mt-4 flex gap-2">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  downloadBlob(result.blob, result.filename)
+                                }
+                                className="inline-flex items-center gap-2 rounded-lg bg-ink px-3 py-2 text-[11px] font-medium text-paper hover:bg-ink-soft"
+                              >
+                                <Download className="h-3.5 w-3.5" /> Download
+                              </button>
+                              <button
+                                type="button"
+                                onClick={openPreview}
+                                className="inline-flex items-center gap-2 rounded-lg border border-ink/15 px-3 py-2 text-[11px] font-medium hover:border-ink/30"
+                              >
+                                <ExternalLink className="h-3.5 w-3.5" /> Preview
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
 
-        {result && (
-          <div className="overflow-hidden rounded-xl border border-ink/10 bg-card">
-            <div className="flex items-center justify-between border-b border-line bg-paper/60 px-3 py-2.5">
-              <span className="mono-label text-muted">Redacted copy</span>
-              <span className="rounded-full bg-lime/60 px-2 py-0.5 font-mono text-[9px]">
-                {formatBytes(result.blob.size)}
-              </span>
-            </div>
-            <div className="flex flex-col items-center px-4 py-5">
-              <div className="flex h-16 w-14 items-center justify-center rounded-lg border border-ink/15 bg-paper">
-                <FileText className="h-5 w-5 text-muted" />
-              </div>
-              <p className="mt-3 max-w-full truncate text-xs font-medium">
-                {result.filename}
-              </p>
-              <div className="mt-4 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    downloadBlob(result.blob, result.filename)
-                  }
-                  className="inline-flex items-center gap-2 rounded-lg bg-ink px-3 py-2 text-[11px] font-medium text-paper hover:bg-ink-soft"
-                >
-                  <Download className="h-3.5 w-3.5" /> Download
-                </button>
-                <button
-                  type="button"
-                  onClick={openPreview}
-                  className="inline-flex items-center gap-2 rounded-lg border border-ink/15 px-3 py-2 text-[11px] font-medium hover:border-ink/30"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" /> Preview
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <p className="rounded-xl border border-coral/30 bg-coral/10 px-3 py-2 text-[10px] leading-relaxed text-ink/75">
-          Redaction flattens every page into an image. Text underneath the boxes
-          is removed, but the PDF also loses selectable text. Always check the
-          downloaded copy before sharing it.
-        </p>
-      </div>
+                      <p className="rounded-xl border border-coral/30 bg-coral/10 px-3 py-2 text-[10px] leading-relaxed text-ink/75">
+                        Redaction flattens every page into an image. Text
+                        underneath the boxes is removed, but the PDF also loses
+                        selectable text. Always check the downloaded copy before
+                        sharing it.
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>

@@ -12,7 +12,12 @@ import {
   processColor,
 } from "@/lib/ops/color-ops";
 import { defaultValues } from "@/lib/ops/forms";
-import { FieldInput, OutputPanel, RunButton, StatusLine } from "../../shared/ui";
+import {
+  FieldInput,
+  OutputPanel,
+  RunButton,
+  StatusLine,
+} from "../../shared/ui";
 
 export function ColorTool({ tool }: { tool: Tool }) {
   const fields = colorFields[tool.op] ?? [];
