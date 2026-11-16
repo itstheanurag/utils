@@ -81,8 +81,8 @@ export function CollectionHub({
             </p>
             <p className="mt-2 text-[12px] leading-relaxed text-muted">
               Each page is written and fact-checked before it is published
-              rather than generated in bulk. In the meantime, the tool
-              catalogue is fully available.
+              rather than generated in bulk. In the meantime, the tool catalogue
+              is fully available.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               {emptyLinks.map((link) => (

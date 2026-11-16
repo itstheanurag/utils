@@ -53,9 +53,7 @@ export function StudioOutputCard({
   const isAudio = type.startsWith("audio/");
   const isPdf = type === "application/pdf" || /\.pdf$/i.test(name);
   const isZip =
-    type === "application/zip" ||
-    type.includes("zip") ||
-    /\.zip$/i.test(name);
+    type === "application/zip" || type.includes("zip") || /\.zip$/i.test(name);
   const preview = output.previewUrl;
 
   return (

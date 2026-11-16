@@ -98,7 +98,6 @@ export function ToolsSidebar({
             <span className="h-1 w-1 rounded-full bg-muted/30" />
             <span>Runs on-device</span>
           </div>
-
         </div>
       </div>
 
@@ -219,7 +218,6 @@ export function ToolsSidebar({
             );
           })}
         </ul>
-
       </nav>
 
       {/* Footer */}

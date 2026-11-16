@@ -306,7 +306,10 @@ export function CropStage({
     const drag = dragRef.current;
     if (!drag || !image) return;
     const p = point(event);
-    if (Math.abs(p.x - drag.anchor.x) > 0.5 || Math.abs(p.y - drag.anchor.y) > 0.5)
+    if (
+      Math.abs(p.x - drag.anchor.x) > 0.5 ||
+      Math.abs(p.y - drag.anchor.y) > 0.5
+    )
       drag.moved = true;
 
     if (drag.kind === "move") {
@@ -457,7 +460,8 @@ export function CropStage({
       )}
       {image && crop && (
         <span className="pointer-events-none absolute bottom-2 left-3 inline-flex items-center gap-1 rounded-full bg-ink/80 px-2 py-1 font-mono text-[9px] text-paper/80">
-          <MousePointer2 className="h-2.5 w-2.5" /> drag to move · handles to resize
+          <MousePointer2 className="h-2.5 w-2.5" /> drag to move · handles to
+          resize
         </span>
       )}
     </div>

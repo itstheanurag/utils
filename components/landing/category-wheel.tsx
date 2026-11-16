@@ -114,7 +114,9 @@ export function CategoryWheel({ shelves }: { shelves: WheelShelf[] }) {
     const controls = animate(
       wheel,
       -active * STEP,
-      reduce ? { duration: 0 } : { type: "spring", stiffness: 70, damping: 20, mass: 1 },
+      reduce
+        ? { duration: 0 }
+        : { type: "spring", stiffness: 70, damping: 20, mass: 1 },
     );
     return () => controls.stop();
   }, [active, reduce, wheel]);
@@ -122,9 +124,7 @@ export function CategoryWheel({ shelves }: { shelves: WheelShelf[] }) {
   const nodes = Array.from({ length: 19 }, (_, index) => shown - 9 + index);
 
   return (
-    <section
-      className="relative overflow-hidden border-b border-dashed border-ink/20"
-    >
+    <section className="relative overflow-hidden border-b border-dashed border-ink/20">
       <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,42%)_minmax(0,58%)]">
         {/* ── The wheel ─────────────────────────────────────────────── */}
         <div
@@ -210,25 +210,25 @@ export function CategoryWheel({ shelves }: { shelves: WheelShelf[] }) {
                 style={{ rotate: wheel, transformOrigin: "0 0" }}
                 suppressHydrationWarning
               >
-            {nodes.map((g) => {
-              const item = shelves[wrap(g)];
-              if (!item) return null;
-              return (
-                <WheelNode
-                  key={g}
-                  g={g}
-                  wheel={wheel}
-                  shelf={item}
-                  total={total}
-                  isActive={g === shown}
-                  reduce={Boolean(reduce)}
-                  onSelect={() => {
-                    markManual();
-                    setActive(g);
-                  }}
-                />
-              );
-              })}
+                {nodes.map((g) => {
+                  const item = shelves[wrap(g)];
+                  if (!item) return null;
+                  return (
+                    <WheelNode
+                      key={g}
+                      g={g}
+                      wheel={wheel}
+                      shelf={item}
+                      total={total}
+                      isActive={g === shown}
+                      reduce={Boolean(reduce)}
+                      onSelect={() => {
+                        markManual();
+                        setActive(g);
+                      }}
+                    />
+                  );
+                })}
               </motion.div>
             </div>
           </div>
@@ -332,7 +332,10 @@ export function CategoryWheel({ shelves }: { shelves: WheelShelf[] }) {
                   boxShadow: `0 18px 34px -18px ${shelf.theme.shadow}, inset 0 1px 0 rgba(255,255,255,0.5)`,
                 }}
               >
-                <CategoryIcon name={shelf.icon} className="h-7 w-7 sm:h-9 sm:w-9" />
+                <CategoryIcon
+                  name={shelf.icon}
+                  className="h-7 w-7 sm:h-9 sm:w-9"
+                />
               </span>
               <div className="min-w-0">
                 <h2 className="serif truncate text-[clamp(2.1rem,4.2vw,3.3rem)] leading-[0.95] tracking-[-0.04em]">
@@ -429,7 +432,9 @@ function WheelNode({
   return (
     <div
       className="absolute left-0 top-0"
-      style={{ transform: `rotate(${g * STEP}deg) translateX(var(--wheel-radius))` }}
+      style={{
+        transform: `rotate(${g * STEP}deg) translateX(var(--wheel-radius))`,
+      }}
     >
       <div className="absolute left-0 top-0 -ml-[22px] -mt-[22px] h-11 w-11">
         <motion.div
@@ -438,25 +443,25 @@ function WheelNode({
           suppressHydrationWarning
         >
           <div className="h-full w-full rotate-[-90deg] lg:rotate-0">
-          <motion.button
-            type="button"
-            aria-pressed={isActive}
-            aria-label={`${shelf.name}, ${shelf.count} tools`}
-            tabIndex={isActive ? -1 : 0}
-            onClick={onSelect}
-            whileHover={reduce ? undefined : { scale: 1.1 }}
-            transition={{ type: "spring", stiffness: 420, damping: 24 }}
-            className={cn(
-              "flex h-11 w-11 items-center justify-center rounded-[14px] text-white outline-offset-4",
-              isActive && "pointer-events-none",
-            )}
-            style={{
-              background: tileGradient(shelf.theme.tile),
-              boxShadow: tileShadow(shelf.theme.shadow),
-            }}
-          >
-            <CategoryIcon name={shelf.icon} className="h-5 w-5" />
-          </motion.button>
+            <motion.button
+              type="button"
+              aria-pressed={isActive}
+              aria-label={`${shelf.name}, ${shelf.count} tools`}
+              tabIndex={isActive ? -1 : 0}
+              onClick={onSelect}
+              whileHover={reduce ? undefined : { scale: 1.1 }}
+              transition={{ type: "spring", stiffness: 420, damping: 24 }}
+              className={cn(
+                "flex h-11 w-11 items-center justify-center rounded-[14px] text-white outline-offset-4",
+                isActive && "pointer-events-none",
+              )}
+              style={{
+                background: tileGradient(shelf.theme.tile),
+                boxShadow: tileShadow(shelf.theme.shadow),
+              }}
+            >
+              <CategoryIcon name={shelf.icon} className="h-5 w-5" />
+            </motion.button>
           </div>
         </motion.div>
       </div>

@@ -57,7 +57,10 @@ export function ActionRail({
     >
       <div className="flex min-w-0 gap-2 overflow-x-auto pb-1 @7xl:flex-col @7xl:overflow-visible @7xl:pb-0">
         {groups.map(([group, items]) => (
-          <div key={group} className="flex shrink-0 gap-1 @7xl:flex-col @7xl:shrink">
+          <div
+            key={group}
+            className="flex shrink-0 gap-1 @7xl:flex-col @7xl:shrink"
+          >
             <p className="mono-label hidden px-2 pb-1 pt-2 text-muted/70 @7xl:block">
               {group}
             </p>

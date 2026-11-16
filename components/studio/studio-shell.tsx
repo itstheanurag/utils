@@ -122,7 +122,9 @@ export function StudioShell({
           isPage && "min-h-0 flex-1 overflow-hidden",
           "@5xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.42fr)] @7xl:grid-cols-[184px_minmax(0,1fr)_minmax(300px,0.4fr)]",
         )}
-      >        <div
+      >
+        {" "}
+        <div
           className={cn(
             "order-1 min-w-0 -mt-px @5xl:col-span-2 @5xl:row-start-1 @7xl:col-span-1 @7xl:col-start-1 @7xl:row-start-1",
             isPage && "min-h-0 overflow-hidden",
@@ -189,15 +191,14 @@ export function StudioPanel({
 }) {
   return (
     <section
-      className={cn(
-        "rounded-none border border-ink/10 bg-card p-4",
-        className,
-      )}
+      className={cn("rounded-none border border-ink/10 bg-card p-4", className)}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           {eyebrow && <p className="mono-label text-muted/80">{eyebrow}</p>}
-          <h2 className="mt-1 text-sm font-medium tracking-[-0.01em]">{title}</h2>
+          <h2 className="mt-1 text-sm font-medium tracking-[-0.01em]">
+            {title}
+          </h2>
           {description && (
             <p className="mt-1 text-[11px] leading-relaxed text-muted">
               {description}

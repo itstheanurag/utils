@@ -46,9 +46,7 @@ export function VideoTimeline({
   function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
     if (disabled || duration <= 0) return;
     const handle = (event.target as HTMLElement).dataset.handle as
-      | "start"
-      | "end"
-      | undefined;
+      "start" | "end" | undefined;
     const time = timeAt(event.clientX);
 
     if (mode === "range" && handle === "start") {

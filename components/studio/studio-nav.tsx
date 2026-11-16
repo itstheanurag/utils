@@ -16,7 +16,11 @@ const TABS: Array<{ href: string; label: string; kind: StudioKind }> = [
   { href: "/studio/audio", label: "Audio", kind: "audio" },
   { href: "/studio/video", label: "Video", kind: "video" },
   { href: "/studio/pdf", label: "PDF", kind: "pdf" },
-  { href: "/studio/presentations", label: "Presentations", kind: "presentations" },
+  {
+    href: "/studio/presentations",
+    label: "Presentations",
+    kind: "presentations",
+  },
   { href: "/studio/social", label: "Social", kind: "social" },
   { href: "/studio/data", label: "Data", kind: "data" },
   { href: "/studio/code", label: "Code", kind: "code" },
@@ -66,23 +70,24 @@ export function StudioNav() {
         <span className="mono-label hidden text-muted md:block">Studio</span>
 
         <nav className="flex min-w-0 items-center gap-1 overflow-x-auto">
-          {STUDIOS_ENABLED && TABS.map((tab) => {
-            const active = currentKind === tab.kind;
-            return (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                className={cn(
-                  "shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition",
-                  active
-                    ? "bg-ink text-paper"
-                    : "text-muted hover:bg-paper-2 hover:text-ink",
-                )}
-              >
-                {tab.label}
-              </Link>
-            );
-          })}
+          {STUDIOS_ENABLED &&
+            TABS.map((tab) => {
+              const active = currentKind === tab.kind;
+              return (
+                <Link
+                  key={tab.href}
+                  href={tab.href}
+                  className={cn(
+                    "shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition",
+                    active
+                      ? "bg-ink text-paper"
+                      : "text-muted hover:bg-paper-2 hover:text-ink",
+                  )}
+                >
+                  {tab.label}
+                </Link>
+              );
+            })}
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
