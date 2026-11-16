@@ -27,14 +27,14 @@ Phase 3 is the measurement, pruning and refresh loop. Code and data checks can r
 
 Track by page family:
 
-| KPI | Target |
-| --- | --- |
-| Indexed / submitted | > 80% for complete pages |
-| Impressions | Growing month over month |
-| Clicks | Growing month over month |
-| Average position | Improving on target queries |
-| CTR | Compare by template; rewrite low-CTR titles |
-| Tool opens from guides | Track via Vercel Analytics or link events |
+| KPI                    | Target                                      |
+| ---------------------- | ------------------------------------------- |
+| Indexed / submitted    | > 80% for complete pages                    |
+| Impressions            | Growing month over month                    |
+| Clicks                 | Growing month over month                    |
+| Average position       | Improving on target queries                 |
+| CTR                    | Compare by template; rewrite low-CTR titles |
+| Tool opens from guides | Track via Vercel Analytics or link events   |
 
 Do not judge new pages in the first two weeks. Use 60–90 days before pruning.
 
