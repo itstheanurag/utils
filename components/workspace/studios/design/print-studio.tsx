@@ -39,13 +39,69 @@ type PrintFormat = {
 };
 
 const FORMATS: PrintFormat[] = [
-  { id: "a4", name: "A4 poster", width: 1240, height: 1754, mmW: 210, mmH: 297, note: "2× = 300 DPI" },
-  { id: "a3", name: "A3 poster", width: 1754, height: 2480, mmW: 297, mmH: 420, note: "2× = 300 DPI" },
-  { id: "square", name: "Square print", width: 1500, height: 1500, mmW: 254, mmH: 254, note: "Poster or cover" },
-  { id: "flyer", name: "Flyer", width: 1240, height: 1754, mmW: 210, mmH: 297, note: "A4 handbill" },
-  { id: "postcard", name: "Postcard", width: 1800, height: 1200, mmW: 152, mmH: 102, note: "6×4 inch" },
-  { id: "card", name: "Business card", width: 1050, height: 600, mmW: 89, mmH: 51, note: "3.5×2 inch" },
-  { id: "label", name: "Label", width: 1200, height: 800, mmW: 102, mmH: 68, note: "4×2.7 inch" },
+  {
+    id: "a4",
+    name: "A4 poster",
+    width: 1240,
+    height: 1754,
+    mmW: 210,
+    mmH: 297,
+    note: "2× = 300 DPI",
+  },
+  {
+    id: "a3",
+    name: "A3 poster",
+    width: 1754,
+    height: 2480,
+    mmW: 297,
+    mmH: 420,
+    note: "2× = 300 DPI",
+  },
+  {
+    id: "square",
+    name: "Square print",
+    width: 1500,
+    height: 1500,
+    mmW: 254,
+    mmH: 254,
+    note: "Poster or cover",
+  },
+  {
+    id: "flyer",
+    name: "Flyer",
+    width: 1240,
+    height: 1754,
+    mmW: 210,
+    mmH: 297,
+    note: "A4 handbill",
+  },
+  {
+    id: "postcard",
+    name: "Postcard",
+    width: 1800,
+    height: 1200,
+    mmW: 152,
+    mmH: 102,
+    note: "6×4 inch",
+  },
+  {
+    id: "card",
+    name: "Business card",
+    width: 1050,
+    height: 600,
+    mmW: 89,
+    mmH: 51,
+    note: "3.5×2 inch",
+  },
+  {
+    id: "label",
+    name: "Label",
+    width: 1200,
+    height: 800,
+    mmW: 102,
+    mmH: 68,
+    note: "4×2.7 inch",
+  },
 ];
 
 type PrintConfig = {
@@ -78,7 +134,9 @@ const STARTER: PrintConfig = {
   exportResolution: "2",
 };
 
-const FORMAT_BY_ID = Object.fromEntries(FORMATS.map((item) => [item.id, item])) as Record<string, PrintFormat>;
+const FORMAT_BY_ID = Object.fromEntries(
+  FORMATS.map((item) => [item.id, item]),
+) as Record<string, PrintFormat>;
 
 const STORAGE = "utils:print-studio-v1";
 
@@ -154,11 +212,22 @@ function renderPrint(
   ctx.textAlign = "left";
 
   ctx.fillStyle = config.accent;
-  roundedRect(ctx, margin, margin, Math.max(60, W * 0.12), Math.max(8, H * 0.008), 999);
+  roundedRect(
+    ctx,
+    margin,
+    margin,
+    Math.max(60, W * 0.12),
+    Math.max(8, H * 0.008),
+    999,
+  );
   ctx.fill();
   ctx.fillStyle = config.accent;
   ctx.font = `600 ${Math.round(W * 0.022)}px "Instrument Sans", sans-serif`;
-  ctx.fillText(config.badge || "utils.sbs", margin, margin + Math.max(8, H * 0.008) + W * 0.035);
+  ctx.fillText(
+    config.badge || "utils.sbs",
+    margin,
+    margin + Math.max(8, H * 0.008) + W * 0.035,
+  );
 
   const contentTop = margin + H * 0.12;
   const contentWidth = W - margin * 2;
@@ -171,7 +240,10 @@ function renderPrint(
     ctx.save();
     roundedRect(ctx, imageX, imageY, imageW, imageH, W * 0.025);
     ctx.clip();
-    const ratio = Math.max(imageW / image.naturalWidth, imageH / image.naturalHeight);
+    const ratio = Math.max(
+      imageW / image.naturalWidth,
+      imageH / image.naturalHeight,
+    );
     const sw = imageW / ratio;
     const sh = imageH / ratio;
     ctx.drawImage(
@@ -188,10 +260,15 @@ function renderPrint(
     ctx.restore();
   }
 
-  const titleWidth = config.layout === "split" ? contentWidth * 0.52 : contentWidth;
+  const titleWidth =
+    config.layout === "split" ? contentWidth * 0.52 : contentWidth;
   ctx.fillStyle = config.text;
   const titleSize =
-    config.layout === "minimal" ? W * 0.11 : config.layout === "split" ? W * 0.075 : W * 0.1;
+    config.layout === "minimal"
+      ? W * 0.11
+      : config.layout === "split"
+        ? W * 0.075
+        : W * 0.1;
   ctx.font = `500 ${Math.round(titleSize)}px "Instrument Serif", Georgia, serif`;
   const titleLines = wrapText(ctx, config.title || "Your title", titleWidth);
   let y = contentTop + titleSize * 0.8;
@@ -218,7 +295,10 @@ function renderPrint(
     ctx.save();
     roundedRect(ctx, margin, imageY, imageW, imageH, W * 0.025);
     ctx.clip();
-    const ratio = Math.max(imageW / image.naturalWidth, imageH / image.naturalHeight);
+    const ratio = Math.max(
+      imageW / image.naturalWidth,
+      imageH / image.naturalHeight,
+    );
     const sw = imageW / ratio;
     const sh = imageH / ratio;
     ctx.drawImage(
@@ -254,7 +334,11 @@ function renderPrint(
   return { canvas, format, width: W, height: H };
 }
 
-export function PrintStudio({ variant = "page" }: { variant?: "embedded" | "page" }) {
+export function PrintStudio({
+  variant = "page",
+}: {
+  variant?: "embedded" | "page";
+}) {
   const [config, setConfig] = useState<PrintConfig>(STARTER);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [imageName, setImageName] = useState("");
@@ -266,7 +350,8 @@ export function PrintStudio({ variant = "page" }: { variant?: "embedded" | "page
 
   const format = FORMAT_BY_ID[config.formatId] ?? FORMATS[0];
   const outputSize = useMemo(
-    () => resolutionSizeLabel(config.exportResolution, format.width, format.height),
+    () =>
+      resolutionSizeLabel(config.exportResolution, format.width, format.height),
     [config.exportResolution, format.width, format.height],
   );
 
@@ -585,7 +670,9 @@ export function PrintStudio({ variant = "page" }: { variant?: "embedded" | "page
         ) : (
           <div className="flex min-h-[280px] flex-col items-center justify-center text-center">
             <Printer className="h-9 w-9 text-muted/40" />
-            <p className="mt-2 text-[11px] text-muted">Rendering print preview…</p>
+            <p className="mt-2 text-[11px] text-muted">
+              Rendering print preview…
+            </p>
           </div>
         )}
       </div>

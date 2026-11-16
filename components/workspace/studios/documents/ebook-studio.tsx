@@ -166,7 +166,11 @@ th, td { border-bottom: 1px solid #e7e1d8; padding: .4em; text-align: left; }
   return true;
 }
 
-export function EbookStudio({ variant = "page" }: { variant?: "embedded" | "page" }) {
+export function EbookStudio({
+  variant = "page",
+}: {
+  variant?: "embedded" | "page";
+}) {
   const [book, setBook] = useState<Book>(STARTER);
   const [activeId, setActiveId] = useState(STARTER.chapters[0].id);
   const [notice, setNotice] = useState("");
@@ -175,11 +179,15 @@ export function EbookStudio({ variant = "page" }: { variant?: "embedded" | "page
   const [hydrated, setHydrated] = useState(false);
 
   const active =
-    book.chapters.find((chapter) => chapter.id === activeId) ?? book.chapters[0];
+    book.chapters.find((chapter) => chapter.id === activeId) ??
+    book.chapters[0];
   const activeIndex = book.chapters.findIndex(
     (chapter) => chapter.id === active?.id,
   );
-  const html = useMemo(() => safeHtml(active?.markdown ?? ""), [active?.markdown]);
+  const html = useMemo(
+    () => safeHtml(active?.markdown ?? ""),
+    [active?.markdown],
+  );
   const words = wordsOf(book);
 
   useEffect(() => {
@@ -347,7 +355,10 @@ th, td { border-bottom: 1px solid #e7e1d8; padding: .4em; text-align: left; }`,
           chapterXhtml(chapter.title, chapter.markdown),
         );
       });
-      const blob = await zip.generateAsync({ type: "blob", mimeType: "application/epub+zip" });
+      const blob = await zip.generateAsync({
+        type: "blob",
+        mimeType: "application/epub+zip",
+      });
       downloadBlob(blob, `${slugify(book.title)}.epub`);
       setNotice("EPUB exported.");
     } catch (err) {
@@ -365,7 +376,8 @@ th, td { border-bottom: 1px solid #e7e1d8; padding: .4em; text-align: left; }`,
       return;
     }
     const opened = printBook(book);
-    if (!opened) throw new Error("The print window was blocked. Allow pop-ups.");
+    if (!opened)
+      throw new Error("The print window was blocked. Allow pop-ups.");
     setNotice("Print dialog opened — choose Save as PDF.");
   }
 
@@ -408,7 +420,9 @@ th, td { border-bottom: 1px solid #e7e1d8; padding: .4em; text-align: left; }`,
           Description
           <textarea
             value={book.description}
-            onChange={(event) => updateBook({ description: event.target.value })}
+            onChange={(event) =>
+              updateBook({ description: event.target.value })
+            }
             rows={4}
             className="mt-1 w-full resize-y rounded-lg border border-line bg-card px-2.5 py-2 text-[11px] outline-none focus:border-ink/40"
           />
@@ -446,7 +460,11 @@ th, td { border-bottom: 1px solid #e7e1d8; padding: .4em; text-align: left; }`,
               onClick={() => void copyMarkdown()}
               className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-line bg-card text-[10px] text-muted hover:text-ink"
             >
-              {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+              {copied ? (
+                <Check className="h-3 w-3" />
+              ) : (
+                <Copy className="h-3 w-3" />
+              )}
               Copy
             </button>
             <button
@@ -535,7 +553,8 @@ th, td { border-bottom: 1px solid #e7e1d8; padding: .4em; text-align: left; }`,
           <textarea
             value={active?.markdown ?? ""}
             onChange={(event) =>
-              active && updateChapter(active.id, { markdown: event.target.value })
+              active &&
+              updateChapter(active.id, { markdown: event.target.value })
             }
             spellCheck={false}
             aria-label="Chapter editor"

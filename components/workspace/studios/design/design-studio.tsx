@@ -14,11 +14,7 @@ import { copyText, downloadBlob } from "@/lib/utils";
 import type { StudioExportSelection } from "@/lib/ops/export-options";
 
 type PaletteMode =
-  | "analogous"
-  | "complementary"
-  | "monochrome"
-  | "pastel"
-  | "dark";
+  "analogous" | "complementary" | "monochrome" | "pastel" | "dark";
 
 type Pairing = {
   id: string;
@@ -177,11 +173,7 @@ function buildPalette(base: string, mode: PaletteMode): string[] {
     ];
   }
   return [-36, -18, 0, 18, 36].map((offset, index) =>
-    hslToHex(
-      h + offset,
-      clamp(s, 20, 82),
-      clamp(l + (index - 2) * 9, 20, 78),
-    ),
+    hslToHex(h + offset, clamp(s, 20, 82), clamp(l + (index - 2) * 9, 20, 78)),
   );
 }
 
@@ -191,7 +183,11 @@ function isLight(hex: string) {
 
 const STARTER_PALETTE = buildPalette("#c2410c", "analogous");
 
-export function DesignStudio({ variant = "page" }: { variant?: "embedded" | "page" }) {
+export function DesignStudio({
+  variant = "page",
+}: {
+  variant?: "embedded" | "page";
+}) {
   const [base, setBase] = useState("#c2410c");
   const [mode, setMode] = useState<PaletteMode>("analogous");
   const [palette, setPalette] = useState(STARTER_PALETTE);
@@ -209,10 +205,11 @@ export function DesignStudio({ variant = "page" }: { variant?: "embedded" | "pag
   const ratio = contrastRatio(fg, bg);
   const gradient = `linear-gradient(${angle}deg, ${gradientStart}, ${gradientEnd})`;
   const scale = useMemo(
-    () => [0.75, 0.875, 1, 1.25, 1.5, 2, 2.75].map((factor) => ({
-      factor,
-      size: Math.round(baseSize * factor * 10) / 10,
-    })),
+    () =>
+      [0.75, 0.875, 1, 1.25, 1.5, 2, 2.75].map((factor) => ({
+        factor,
+        size: Math.round(baseSize * factor * 10) / 10,
+      })),
     [baseSize],
   );
 
@@ -297,8 +294,14 @@ ${palette.map((color, index) => `        brand${index + 1}: "${color}",`).join("
         brand: "linear-gradient(${angle}deg, ${gradientStart}, ${gradientEnd})",
       },
       fontFamily: {
-        heading: [${pairing.heading.split(",").map((value) => `"${value.trim().replace(/^"|"$/g, "")}"`).join(", ")}],
-        body: [${pairing.body.split(",").map((value) => `"${value.trim().replace(/^"|"$/g, "")}"`).join(", ")}],
+        heading: [${pairing.heading
+          .split(",")
+          .map((value) => `"${value.trim().replace(/^"|"$/g, "")}"`)
+          .join(", ")}],
+        body: [${pairing.body
+          .split(",")
+          .map((value) => `"${value.trim().replace(/^"|"$/g, "")}"`)
+          .join(", ")}],
       },
     },
   },

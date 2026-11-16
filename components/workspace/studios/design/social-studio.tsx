@@ -636,17 +636,17 @@ function SlidePreview({
       >
         {slide.elements.map((element) => (
           <div key={element.id} style={elementStyle(element)}>
-            {element.type === "text"
-              ? element.text
-              : element.type === "image" && element.src
-                ? // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={element.src}
-                    alt=""
-                    className="h-full w-full object-cover"
-                    draggable={false}
-                  />
-                : null}
+            {element.type === "text" ? (
+              element.text
+            ) : element.type === "image" && element.src ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={element.src}
+                alt=""
+                className="h-full w-full object-cover"
+                draggable={false}
+              />
+            ) : null}
           </div>
         ))}
       </div>
@@ -681,7 +681,11 @@ function slugify(value: string) {
     .replace(/^-|-$/g, "");
 }
 
-export function SocialStudio({ variant = "page" }: { variant?: "embedded" | "page" }) {
+export function SocialStudio({
+  variant = "page",
+}: {
+  variant?: "embedded" | "page";
+}) {
   const [deck, setDeck] = useState<Deck>(() => starterDeck());
   const [activeSlideId, setActiveSlideId] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -735,7 +739,8 @@ export function SocialStudio({ variant = "page" }: { variant?: "embedded" | "pag
       if (stored) {
         const parsed = JSON.parse(stored) as Deck;
         if (parsed.slides?.length) {
-          const nextPreset = PRESET_BY_ID[parsed.presetId] ?? PRESET_BY_ID.instagram;
+          const nextPreset =
+            PRESET_BY_ID[parsed.presetId] ?? PRESET_BY_ID.instagram;
           setDeck({
             ...parsed,
             presetId: nextPreset.id,
@@ -1178,9 +1183,13 @@ export function SocialStudio({ variant = "page" }: { variant?: "embedded" | "pag
     canvas.height = Math.round(preset.height * renderScale);
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas unavailable.");
-    const background =
-      BACKGROUND_BY_ID[slide.background] ?? BACKGROUNDS[0];
-    const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    const background = BACKGROUND_BY_ID[slide.background] ?? BACKGROUNDS[0];
+    const gradient = ctx.createLinearGradient(
+      0,
+      0,
+      canvas.width,
+      canvas.height,
+    );
     gradient.addColorStop(0, background.colors[0]);
     gradient.addColorStop(1, background.colors[1]);
     ctx.fillStyle = gradient;
@@ -1350,7 +1359,9 @@ export function SocialStudio({ variant = "page" }: { variant?: "embedded" | "pag
       .join("\n\n");
   }
 
-  async function exportZip(resolution: ExportResolution = deck.exportResolution) {
+  async function exportZip(
+    resolution: ExportResolution = deck.exportResolution,
+  ) {
     setExporting(true);
     setError("");
     try {
@@ -1535,10 +1546,7 @@ export function SocialStudio({ variant = "page" }: { variant?: "embedded" | "pag
                     value={Math.round(selected.fontSize)}
                     onChange={(event) =>
                       updateElement(selected.id, {
-                        fontSize: Math.max(
-                          8,
-                          Number(event.target.value) || 8,
-                        ),
+                        fontSize: Math.max(8, Number(event.target.value) || 8),
                       })
                     }
                     className="mt-1 h-8 w-full rounded-lg border border-line bg-card px-2 text-[11px] outline-none"
@@ -1793,9 +1801,7 @@ export function SocialStudio({ variant = "page" }: { variant?: "embedded" | "pag
           <span
             className={
               "rounded-full px-2 py-0.5 font-mono text-[9px] " +
-              (overLimit
-                ? "bg-coral/15 text-coral"
-                : "bg-lime/60 text-ink")
+              (overLimit ? "bg-coral/15 text-coral" : "bg-lime/60 text-ink")
             }
           >
             {captionLength}/{preset.captionLimit}
@@ -2159,7 +2165,8 @@ export function SocialStudio({ variant = "page" }: { variant?: "embedded" | "pag
       <div className="hide-scrollbar min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
         {deck.slides.map((slide, index) => {
           const aspect = preset.width / preset.height;
-          const width = aspect >= 1 ? 150 : Math.max(76, Math.round(150 * aspect));
+          const width =
+            aspect >= 1 ? 150 : Math.max(76, Math.round(150 * aspect));
           return (
             <div key={slide.id} className="group relative">
               <span className="absolute -left-1 top-1 z-10 font-mono text-[9px] text-muted/60">
@@ -2319,9 +2326,7 @@ export function SocialStudio({ variant = "page" }: { variant?: "embedded" | "pag
           <div className="flex justify-center gap-2 pb-5">
             <button
               type="button"
-              onClick={() =>
-                setPreviewIndex((index) => Math.max(0, index - 1))
-              }
+              onClick={() => setPreviewIndex((index) => Math.max(0, index - 1))}
               disabled={previewIndex === 0}
               className="rounded-full border border-white/20 p-2 text-paper disabled:opacity-30"
               aria-label="Previous slide"

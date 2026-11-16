@@ -44,7 +44,11 @@ function baseName(name: string) {
   return name.replace(/\.[^.]+$/, "");
 }
 
-export function BatchStudio({ variant = "page" }: { variant?: "embedded" | "page" }) {
+export function BatchStudio({
+  variant = "page",
+}: {
+  variant?: "embedded" | "page";
+}) {
   const [files, setFiles] = useState<BatchFile[]>([]);
   const [config, setConfig] = useState<BatchConfig>({
     format: "webp",
@@ -119,8 +123,7 @@ export function BatchStudio({ variant = "page" }: { variant?: "embedded" | "page
           watermark: "",
         });
         if (!output.blob) throw new Error("No output produced.");
-        const extension =
-          config.format === "jpeg" ? "jpg" : config.format;
+        const extension = config.format === "jpeg" ? "jpg" : config.format;
         const filename = `${baseName(item.file.name)}${config.suffix}.${extension}`;
         setFiles((current) =>
           current.map((entry) =>
@@ -309,7 +312,10 @@ export function BatchStudio({ variant = "page" }: { variant?: "embedded" | "page
           <p>
             Output ·{" "}
             {formatBytes(
-              files.reduce((sum, item) => sum + (item.output?.blob.size ?? 0), 0),
+              files.reduce(
+                (sum, item) => sum + (item.output?.blob.size ?? 0),
+                0,
+              ),
             )}
           </p>
           <p>Local · nothing uploaded</p>

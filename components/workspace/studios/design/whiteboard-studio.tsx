@@ -181,11 +181,7 @@ function drawText(
   });
 }
 
-function renderBoard(
-  board: Board,
-  renderScale = 1,
-  includeBackground = true,
-) {
+function renderBoard(board: Board, renderScale = 1, includeBackground = true) {
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(BOARD_W * renderScale);
   canvas.height = Math.round(BOARD_H * renderScale);
@@ -312,7 +308,11 @@ function slugify(value: string) {
   );
 }
 
-export function WhiteboardStudio({ variant = "page" }: { variant?: "embedded" | "page" }) {
+export function WhiteboardStudio({
+  variant = "page",
+}: {
+  variant?: "embedded" | "page";
+}) {
   const [board, setBoard] = useState<Board>(() => starterBoard());
   const [tool, setTool] = useState<Tool>("select");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -384,7 +384,10 @@ export function WhiteboardStudio({ variant = "page" }: { variant?: "embedded" | 
   function addElement(type: Tool) {
     if (type === "select") return;
     const elementType = (
-      type === "rect" || type === "ellipse" || type === "arrow" || type === "text"
+      type === "rect" ||
+      type === "ellipse" ||
+      type === "arrow" ||
+      type === "text"
         ? type
         : "note"
     ) as BoardElementType;
@@ -544,14 +547,15 @@ export function WhiteboardStudio({ variant = "page" }: { variant?: "embedded" | 
     }
   }
 
-  const tools: Array<{ id: Tool; label: string; icon: typeof MousePointer2 }> = [
-    { id: "select", label: "Select", icon: MousePointer2 },
-    { id: "note", label: "Note", icon: StickyNote },
-    { id: "rect", label: "Box", icon: Square },
-    { id: "ellipse", label: "Circle", icon: Circle },
-    { id: "arrow", label: "Arrow", icon: ArrowUpRight },
-    { id: "text", label: "Text", icon: TypeIcon },
-  ];
+  const tools: Array<{ id: Tool; label: string; icon: typeof MousePointer2 }> =
+    [
+      { id: "select", label: "Select", icon: MousePointer2 },
+      { id: "note", label: "Note", icon: StickyNote },
+      { id: "rect", label: "Box", icon: Square },
+      { id: "ellipse", label: "Circle", icon: Circle },
+      { id: "arrow", label: "Arrow", icon: ArrowUpRight },
+      { id: "text", label: "Text", icon: TypeIcon },
+    ];
 
   async function exportWithOptions(selection: StudioExportSelection) {
     if (selection.format === "pdf") {
@@ -636,7 +640,9 @@ export function WhiteboardStudio({ variant = "page" }: { variant?: "embedded" | 
               Fill
               <input
                 type="color"
-                value={selected.fill === "transparent" ? "#ffffff" : selected.fill}
+                value={
+                  selected.fill === "transparent" ? "#ffffff" : selected.fill
+                }
                 onChange={(event) =>
                   updateElement(selected.id, { fill: event.target.value })
                 }

@@ -98,7 +98,8 @@ function makeId() {
 }
 
 function backgroundCss(backgroundId: string) {
-  const item = BACKGROUNDS.find((bg) => bg.id === backgroundId) ?? BACKGROUNDS[0];
+  const item =
+    BACKGROUNDS.find((bg) => bg.id === backgroundId) ?? BACKGROUNDS[0];
   return `linear-gradient(135deg, ${item.colors[0]}, ${item.colors[1]})`;
 }
 
@@ -193,7 +194,8 @@ function elementStyle(element: SlideElement): React.CSSProperties {
     height: element.h,
     color: element.color,
     background: element.type === "shape" ? element.fill : "transparent",
-    borderRadius: element.type === "shape" && element.shape === "ellipse" ? 9999 : 0,
+    borderRadius:
+      element.type === "shape" && element.shape === "ellipse" ? 9999 : 0,
     fontSize: element.fontSize,
     fontWeight: element.fontWeight,
     textAlign: element.align,
@@ -227,7 +229,9 @@ function SlidePreview({
       onClick={onClick}
       className={
         "group relative block overflow-hidden border text-left transition " +
-        (selected ? "border-ink ring-1 ring-ink" : "border-line hover:border-ink/40")
+        (selected
+          ? "border-ink ring-1 ring-ink"
+          : "border-line hover:border-ink/40")
       }
       style={{ width, height }}
       aria-label="Open slide"
@@ -243,17 +247,17 @@ function SlidePreview({
       >
         {slide.elements.map((element) => (
           <div key={element.id} style={elementStyle(element)}>
-            {element.type === "text"
-              ? element.text
-              : element.type === "image" && element.src
-                ? // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={element.src}
-                    alt=""
-                    className="h-full w-full object-cover"
-                    draggable={false}
-                  />
-                : null}
+            {element.type === "text" ? (
+              element.text
+            ) : element.type === "image" && element.src ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={element.src}
+                alt=""
+                className="h-full w-full object-cover"
+                draggable={false}
+              />
+            ) : null}
           </div>
         ))}
       </div>
@@ -261,7 +265,11 @@ function SlidePreview({
   );
 }
 
-export function PresentationStudio({ variant = "page" }: { variant?: "embedded" | "page" }) {
+export function PresentationStudio({
+  variant = "page",
+}: {
+  variant?: "embedded" | "page";
+}) {
   const [deck, setDeck] = useState<Deck>(() => starterDeck());
   const [activeSlideId, setActiveSlideId] = useState<string>("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -288,13 +296,12 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
 
   const activeSlide =
     deck.slides.find((slide) => slide.id === activeSlideId) ?? deck.slides[0];
-  const selected = activeSlide?.elements.find((item) => item.id === selectedId) ?? null;
-  const activeIndex = deck.slides.findIndex((slide) => slide.id === activeSlide?.id);
-  const scale = Math.min(
-    stageSize.w / SLIDE_W,
-    stageSize.h / SLIDE_H,
-    1,
+  const selected =
+    activeSlide?.elements.find((item) => item.id === selectedId) ?? null;
+  const activeIndex = deck.slides.findIndex(
+    (slide) => slide.id === activeSlide?.id,
   );
+  const scale = Math.min(stageSize.w / SLIDE_W, stageSize.h / SLIDE_H, 1);
 
   useEffect(() => {
     try {
@@ -358,7 +365,10 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
     window.addEventListener("keydown", onKey);
     const resize = () =>
       setPresentScale(
-        Math.min((window.innerWidth - 64) / SLIDE_W, (window.innerHeight - 64) / SLIDE_H),
+        Math.min(
+          (window.innerWidth - 64) / SLIDE_W,
+          (window.innerHeight - 64) / SLIDE_H,
+        ),
       );
     resize();
     window.addEventListener("resize", resize);
@@ -523,7 +533,9 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
       })),
     };
     setDeck((current) => {
-      const index = current.slides.findIndex((slide) => slide.id === activeSlide.id);
+      const index = current.slides.findIndex(
+        (slide) => slide.id === activeSlide.id,
+      );
       const slides = [...current.slides];
       slides.splice(index + 1, 0, copy);
       return { ...current, slides };
@@ -548,7 +560,8 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
     setDeck((current) => {
       const index = current.slides.findIndex((slide) => slide.id === slideId);
       const target = index + direction;
-      if (index < 0 || target < 0 || target >= current.slides.length) return current;
+      if (index < 0 || target < 0 || target >= current.slides.length)
+        return current;
       const slides = [...current.slides];
       [slides[index], slides[target]] = [slides[target], slides[index]];
       return { ...current, slides };
@@ -567,7 +580,9 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
   function moveLayer(direction: -1 | 1) {
     if (!activeSlide || !selected) return;
     updateSlide(activeSlide.id, (slide) => {
-      const index = slide.elements.findIndex((element) => element.id === selected.id);
+      const index = slide.elements.findIndex(
+        (element) => element.id === selected.id,
+      );
       const target = index + direction;
       if (target < 0 || target >= slide.elements.length) return slide;
       const elements = [...slide.elements];
@@ -585,13 +600,18 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
     });
   }
 
-  async function renderSlide(slide: Slide, renderScale = 1): Promise<HTMLCanvasElement> {
+  async function renderSlide(
+    slide: Slide,
+    renderScale = 1,
+  ): Promise<HTMLCanvasElement> {
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(SLIDE_W * renderScale);
     canvas.height = Math.round(SLIDE_H * renderScale);
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas unavailable.");
-    const background = BACKGROUNDS.find((item) => item.id === slide.background) ?? BACKGROUNDS[0];
+    const background =
+      BACKGROUNDS.find((item) => item.id === slide.background) ??
+      BACKGROUNDS[0];
     const gradient = ctx.createLinearGradient(
       0,
       0,
@@ -662,9 +682,11 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
             : element.align === "right"
               ? x + w - padding
               : x + padding;
-        lines.slice(0, Math.max(1, Math.floor(h / lineHeight))).forEach((line, index) => {
-          ctx.fillText(line, textX, y + padding + index * lineHeight);
-        });
+        lines
+          .slice(0, Math.max(1, Math.floor(h / lineHeight)))
+          .forEach((line, index) => {
+            ctx.fillText(line, textX, y + padding + index * lineHeight);
+          });
       }
       ctx.restore();
     }
@@ -685,11 +707,15 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
       const canvas = await renderSlide(activeSlide, resolved.scale);
       const blob = await new Promise<Blob>((resolve, reject) =>
         canvas.toBlob(
-          (value) => (value ? resolve(value) : reject(new Error("Export failed."))),
+          (value) =>
+            value ? resolve(value) : reject(new Error("Export failed.")),
           "image/png",
         ),
       );
-      downloadBlob(blob, `${deck.title.replace(/\s+/g, "-").toLowerCase()}-slide-${activeIndex + 1}.png`);
+      downloadBlob(
+        blob,
+        `${deck.title.replace(/\s+/g, "-").toLowerCase()}-slide-${activeIndex + 1}.png`,
+      );
       setNotice(
         `Slide exported at ${resolved.width}×${resolved.height}${
           resolved.reduced ? " (browser limit)" : ""
@@ -795,7 +821,9 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
                 Text
                 <textarea
                   value={selected.text ?? ""}
-                  onChange={(event) => updateElement(selected.id, { text: event.target.value })}
+                  onChange={(event) =>
+                    updateElement(selected.id, { text: event.target.value })
+                  }
                   rows={4}
                   className="mt-1 w-full resize-y rounded-lg border border-line bg-card px-2.5 py-2 text-[12px] outline-none focus:border-ink/40"
                 />
@@ -833,7 +861,9 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
                 </label>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-medium text-ink/70">Align</span>
+                <span className="text-[10px] font-medium text-ink/70">
+                  Align
+                </span>
                 <div className="flex gap-1">
                   {[
                     ["left", AlignLeft],
@@ -869,7 +899,9 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
                 <input
                   type="color"
                   value={selected.color}
-                  onChange={(event) => updateElement(selected.id, { color: event.target.value })}
+                  onChange={(event) =>
+                    updateElement(selected.id, { color: event.target.value })
+                  }
                   className="h-7 w-9 rounded border border-line bg-card"
                 />
               </label>
@@ -883,7 +915,9 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
                 <input
                   type="color"
                   value={selected.fill}
-                  onChange={(event) => updateElement(selected.id, { fill: event.target.value })}
+                  onChange={(event) =>
+                    updateElement(selected.id, { fill: event.target.value })
+                  }
                   className="h-7 w-9 rounded border border-line bg-card"
                 />
               </label>
@@ -912,7 +946,10 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
               ["Width", "w", selected.w],
               ["Height", "h", selected.h],
             ].map(([label, key, value]) => (
-              <label key={key as string} className="block text-[10px] font-medium text-ink/70">
+              <label
+                key={key as string}
+                className="block text-[10px] font-medium text-ink/70"
+              >
                 {label as string}
                 <input
                   type="number"
@@ -1053,7 +1090,11 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
           </button>
         </div>
         {(notice || error) && (
-          <p className={"mt-2 text-[10px] " + (error ? "text-coral" : "text-muted")}>
+          <p
+            className={
+              "mt-2 text-[10px] " + (error ? "text-coral" : "text-muted")
+            }
+          >
             {error || notice}
           </p>
         )}
@@ -1108,7 +1149,10 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
           </button>
         </div>
       </div>
-      <div ref={stageRef} className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-paper-2/30 p-4">
+      <div
+        ref={stageRef}
+        className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-paper-2/30 p-4"
+      >
         {activeSlide && (
           <div
             className="relative overflow-hidden shadow-[0_18px_42px_-24px_rgba(28,24,19,0.5)]"
@@ -1150,7 +1194,9 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
                   {selectedId === element.id && (
                     <button
                       type="button"
-                      onPointerDown={(event) => beginDrag(event, element, "resize")}
+                      onPointerDown={(event) =>
+                        beginDrag(event, element, "resize")
+                      }
                       className="absolute -bottom-1.5 -right-1.5 h-4 w-4 rounded-full border-2 border-white bg-ink"
                       aria-label="Resize element"
                     />
@@ -1242,7 +1288,10 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
         label="Presentation studio"
         hint="Build, edit and present a deck — locally."
         variant={variant}
-        asset={{ name: deck.title || "Untitled deck", detail: `${deck.slides.length} slides` }}
+        asset={{
+          name: deck.title || "Untitled deck",
+          detail: `${deck.slides.length} slides`,
+        }}
         exportConfig={{
           title: "Export slide",
           description: "Choose a file format, size and quality.",
@@ -1281,10 +1330,20 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
               <X className="h-3 w-3" /> Exit
             </button>
           </div>
-          <div className="flex flex-1 items-center justify-center overflow-hidden p-4" onClick={() => setPresentIndex((index) => Math.min(deck.slides.length - 1, index + 1))}>
+          <div
+            className="flex flex-1 items-center justify-center overflow-hidden p-4"
+            onClick={() =>
+              setPresentIndex((index) =>
+                Math.min(deck.slides.length - 1, index + 1),
+              )
+            }
+          >
             <div
               className="relative overflow-hidden"
-              style={{ width: SLIDE_W * presentScale, height: SLIDE_H * presentScale }}
+              style={{
+                width: SLIDE_W * presentScale,
+                height: SLIDE_H * presentScale,
+              }}
             >
               <div
                 className="absolute left-0 top-0 origin-top-left"
@@ -1292,7 +1351,9 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
                   width: SLIDE_W,
                   height: SLIDE_H,
                   transform: `scale(${presentScale})`,
-                  background: backgroundCss(deck.slides[presentIndex].background),
+                  background: backgroundCss(
+                    deck.slides[presentIndex].background,
+                  ),
                 }}
               >
                 {deck.slides[presentIndex].elements.map((element) => (
@@ -1301,7 +1362,11 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
                       <span className="h-full w-full">{element.text}</span>
                     ) : element.type === "image" && element.src ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={element.src} alt="" className="h-full w-full object-cover" />
+                      <img
+                        src={element.src}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
                     ) : null}
                   </div>
                 ))}
@@ -1321,7 +1386,9 @@ export function PresentationStudio({ variant = "page" }: { variant?: "embedded" 
             <button
               type="button"
               onClick={() =>
-                setPresentIndex((index) => Math.min(deck.slides.length - 1, index + 1))
+                setPresentIndex((index) =>
+                  Math.min(deck.slides.length - 1, index + 1),
+                )
               }
               disabled={presentIndex >= deck.slides.length - 1}
               className="rounded-full border border-white/20 p-2 text-paper disabled:opacity-30"
