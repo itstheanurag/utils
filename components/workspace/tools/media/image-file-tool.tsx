@@ -103,7 +103,11 @@ export function ImageFileTool({ tool }: { tool: Tool }) {
     <input
       ref={inputRef}
       type="file"
-      accept={tool.op === "image-to-pdf" ? "image/png,image/jpeg,image/webp" : "image/*"}
+      accept={
+        tool.op === "image-to-pdf"
+          ? "image/png,image/jpeg,image/webp"
+          : "image/*"
+      }
       multiple={multiple}
       className="sr-only"
       onChange={(event) => {

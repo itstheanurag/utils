@@ -10,7 +10,13 @@ import {
   type VideoOutput,
 } from "@/lib/ops/video-ops";
 import { defaultValues } from "@/lib/ops/forms";
-import { FileDrop, FieldInput, OutputPanel, RunButton, StatusLine } from "../../shared/ui";
+import {
+  FileDrop,
+  FieldInput,
+  OutputPanel,
+  RunButton,
+  StatusLine,
+} from "../../shared/ui";
 import { downloadBlob, formatBytes } from "@/lib/utils";
 
 export function VideoTool({ tool }: { tool: Tool }) {
@@ -44,10 +50,7 @@ export function VideoTool({ tool }: { tool: Tool }) {
     () => () => {
       stream?.getTracks().forEach((track) => track.stop());
       if (timerRef.current) clearInterval(timerRef.current);
-      if (
-        recorderRef.current &&
-        recorderRef.current.state !== "inactive"
-      ) {
+      if (recorderRef.current && recorderRef.current.state !== "inactive") {
         recorderRef.current.stop();
       }
     },

@@ -162,7 +162,11 @@ export function MockupFileTool({ tool }: { tool: Tool }) {
           <div className="checkerboard flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-ink/10">
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={preview} alt="" className="h-full w-full object-cover" />
+              <img
+                src={preview}
+                alt=""
+                className="h-full w-full object-cover"
+              />
             ) : (
               <ImageIcon className="h-4 w-4 text-muted/60" />
             )}

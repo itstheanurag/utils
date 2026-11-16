@@ -74,7 +74,12 @@ const HANDLES: Array<{ id: Handle; className: string; cursor: string }> = [
 function clampRect(rect: Rect, width: number, height: number): Rect {
   const w = clamp(rect.w, MIN, width);
   const h = clamp(rect.h, MIN, height);
-  return { x: clamp(rect.x, 0, width - w), y: clamp(rect.y, 0, height - h), w, h };
+  return {
+    x: clamp(rect.x, 0, width - w),
+    y: clamp(rect.y, 0, height - h),
+    w,
+    h,
+  };
 }
 
 function freeResize(
@@ -89,12 +94,10 @@ function freeResize(
   let top = start.y;
   let right = start.x + start.w;
   let bottom = start.y + start.h;
-  if (handle.includes("w"))
-    left = clamp(start.x + dx, 0, right - MIN);
+  if (handle.includes("w")) left = clamp(start.x + dx, 0, right - MIN);
   if (handle.includes("e"))
     right = clamp(start.x + start.w + dx, left + MIN, width);
-  if (handle.includes("n"))
-    top = clamp(start.y + dy, 0, bottom - MIN);
+  if (handle.includes("n")) top = clamp(start.y + dy, 0, bottom - MIN);
   if (handle.includes("s"))
     bottom = clamp(start.y + start.h + dy, top + MIN, height);
   return { x: left, y: top, w: right - left, h: bottom - top };
@@ -118,11 +121,7 @@ function aspectResize(
 
   if (handle === "e" || handle === "w") {
     const cy = start.y + start.h / 2;
-    let w = clamp(
-      west ? ax - px : px - ax,
-      MIN,
-      Math.max(MIN, maxW),
-    );
+    let w = clamp(west ? ax - px : px - ax, MIN, Math.max(MIN, maxW));
     let h = w / ratio;
     const availableH = Math.max(MIN, 2 * Math.min(cy, height - cy));
     if (h > availableH) {
@@ -139,11 +138,7 @@ function aspectResize(
 
   if (handle === "n" || handle === "s") {
     const cx = start.x + start.w / 2;
-    let h = clamp(
-      north ? ay - py : py - ay,
-      MIN,
-      Math.max(MIN, maxH),
-    );
+    let h = clamp(north ? ay - py : py - ay, MIN, Math.max(MIN, maxH));
     let w = h * ratio;
     const availableW = Math.max(MIN, 2 * Math.min(cx, width - cx));
     if (w > availableW) {
@@ -208,7 +203,12 @@ function newSelection(
   return clampRect({ x, y, w, h }, width, height);
 }
 
-function fitRatio(rect: Rect, ratio: number, width: number, height: number): Rect {
+function fitRatio(
+  rect: Rect,
+  ratio: number,
+  width: number,
+  height: number,
+): Rect {
   let w = rect.w;
   let h = w / ratio;
   if (h > rect.h) {
@@ -373,7 +373,10 @@ export function ImageCropTool({
     const drag = dragRef.current;
     if (!drag || !image) return;
     const p = point(event);
-    if (Math.abs(p.x - drag.anchor.x) > 0.5 || Math.abs(p.y - drag.anchor.y) > 0.5)
+    if (
+      Math.abs(p.x - drag.anchor.x) > 0.5 ||
+      Math.abs(p.y - drag.anchor.y) > 0.5
+    )
       drag.moved = true;
 
     if (drag.kind === "move") {
@@ -677,7 +680,9 @@ export function ImageCropTool({
                 <span className="serif text-4xl leading-none tracking-[-0.03em]">
                   {Math.round(crop.h)}
                 </span>
-                <span className="pb-1 font-mono text-[10px] text-muted">px</span>
+                <span className="pb-1 font-mono text-[10px] text-muted">
+                  px
+                </span>
               </div>
               <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line/60">
                 <div
