@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Camera,
+  Columns2,
+  Redo2,
+  SlidersHorizontal,
   Circle,
   Contrast,
   Crop,
@@ -32,23 +35,36 @@ import {
   Zap,
   ZoomIn,
 } from "lucide-react";
+import { ImageComparison } from "@/components/studio/image-comparison";
+import {
+  PolaroidPresets,
+  PolaroidPreview,
+} from "@/components/studio/polaroid-presets";
 import type { Tool } from "@/lib/registry";
 import { imageFields, processImage } from "@/lib/ops/image-ops";
+import { imageAdjustmentCss, imageFilterCss } from "@/lib/ops/image/filters";
 import { defaultValues } from "@/lib/ops/forms";
-import { FileDrop, FieldInput, RunButton, StatusLine } from "@/components/workspace/shared/ui";
-import { ActionRail, type StudioAction } from "@/components/studio/action-rail";
-import { StudioLanding } from "@/components/studio/studio-landing";
+import {
+  FileDrop,
+  FieldInput,
+  RunButton,
+  StatusLine,
+} from "@/components/workspace/shared/ui";
+import type { StudioAction } from "@/components/studio/action-rail";
+import {
+  ImageWorkspace,
+  ImageWelcome,
+  ImageFilterGallery,
+  ImageBorderPreview,
+  ImageBorderStyles,
+} from "@/components/studio/image-workspace";
 import {
   CropStage,
   CROP_RATIOS,
   fitRatio,
   type Rect,
 } from "@/components/studio/crop-stage";
-import {
-  StudioHint,
-  StudioPanel,
-  StudioShell,
-} from "@/components/studio/studio-shell";
+import { StudioPanel } from "@/components/studio/studio-shell";
 import { StudioOutputCard } from "@/components/studio/studio-output";
 import {
   canvasExtension,
@@ -68,68 +84,260 @@ import { clamp, cn, downloadBlob, formatBytes, loadImage } from "@/lib/utils";
 type Values = Record<string, string | number | boolean>;
 
 const ACTIONS: StudioAction[] = [
-  { id: "crop", label: "Crop", group: "Edit", icon: Crop, hint: "Choose an area" },
-  { id: "straighten", label: "Straighten", group: "Edit", icon: RotateCcw, hint: "Fix a tilted horizon" },
-  { id: "resize", label: "Resize", group: "Edit", icon: Expand, hint: "Width and height" },
-  { id: "rotate", label: "Rotate", group: "Edit", icon: RotateCw, hint: "90, 180 or 270°" },
-  { id: "flip", label: "Flip", group: "Edit", icon: FlipHorizontal, hint: "Mirror the image" },
-  { id: "border", label: "Border", group: "Edit", icon: Frame, hint: "Add a solid frame" },
-  { id: "rounded", label: "Rounded", group: "Edit", icon: Square, hint: "Round the corners" },
-  { id: "circle", label: "Circle", group: "Edit", icon: Circle, hint: "Circular avatar crop" },
-  { id: "upscale", label: "Upscale", group: "Edit", icon: ZoomIn, hint: "2×, 3× or 4×" },
-  { id: "filter", label: "Filter", group: "Enhance", icon: Palette, hint: "Warm, cool, noir…" },
-  { id: "filter-vintage", label: "Vintage", group: "Enhance", icon: Sun, hint: "Faded film look" },
-  { id: "grayscale", label: "B&W", group: "Enhance", icon: Contrast, hint: "Rich monochrome" },
-  { id: "sepia", label: "Sepia", group: "Enhance", icon: Sun, hint: "Classic warm tone" },
-  { id: "enhance", label: "Enhance", group: "Enhance", icon: Sparkles, hint: "Lift colour and contrast" },
-  { id: "sharpen", label: "Sharpen", group: "Enhance", icon: Wand2, hint: "Crisp up soft detail" },
-  { id: "blur", label: "Blur", group: "Enhance", icon: Droplets, hint: "Soften the image" },
-  { id: "pixelate", label: "Pixelate", group: "Enhance", icon: Grid2x2, hint: "Retro pixel look" },
-  { id: "vignette", label: "Vignette", group: "Enhance", icon: Circle, hint: "Darken the edges" },
-  { id: "sketch", label: "Sketch", group: "Enhance", icon: PenTool, hint: "Pencil-style edges" },
-  { id: "backdrop", label: "Backdrop", group: "Add", icon: Layers, hint: "Place the image on a colour" },
-  { id: "remove-bg", label: "Remove BG", group: "Add", icon: Eraser, hint: "Key out a flat background" },
-  { id: "watermark", label: "Watermark", group: "Add", icon: Stamp, hint: "Stamp text" },
-  { id: "text", label: "Text", group: "Add", icon: Type, hint: "Overlay a headline" },
-  { id: "watermark-image", label: "Logo", group: "Add", icon: ImagePlus, hint: "Place a logo" },
-  { id: "profile", label: "Profile", group: "Add", icon: UserRound, hint: "Avatar shapes" },
-  { id: "passport", label: "Passport", group: "Add", icon: IdCard, hint: "Print-ready photo" },
-  { id: "polaroid", label: "Polaroid", group: "Add", icon: Camera, hint: "Instant-film frame" },
-  { id: "convert", label: "Convert", group: "Export", icon: Repeat, hint: "PNG, JPEG or WebP" },
-  { id: "compress", label: "Compress", group: "Export", icon: Zap, hint: "Smaller file" },
+  {
+    id: "crop",
+    label: "Crop",
+    group: "Edit",
+    icon: Crop,
+    hint: "Choose an area",
+  },
+  {
+    id: "straighten",
+    label: "Straighten",
+    group: "Edit",
+    icon: RotateCcw,
+    hint: "Fix a tilted horizon",
+  },
+  {
+    id: "resize",
+    label: "Resize",
+    group: "Edit",
+    icon: Expand,
+    hint: "Width and height",
+  },
+  {
+    id: "rotate",
+    label: "Rotate",
+    group: "Edit",
+    icon: RotateCw,
+    hint: "90, 180 or 270°",
+  },
+  {
+    id: "flip",
+    label: "Flip",
+    group: "Edit",
+    icon: FlipHorizontal,
+    hint: "Mirror the image",
+  },
+  {
+    id: "border",
+    label: "Border",
+    group: "Edit",
+    icon: Frame,
+    hint: "Frame styles and rounded corners",
+  },
+  {
+    id: "rounded",
+    label: "Rounded",
+    group: "Edit",
+    icon: Square,
+    hint: "Round the corners",
+  },
+  {
+    id: "circle",
+    label: "Circle",
+    group: "Edit",
+    icon: Circle,
+    hint: "Circular avatar crop",
+  },
+  {
+    id: "upscale",
+    label: "Upscale",
+    group: "Edit",
+    icon: ZoomIn,
+    hint: "2×, 3× or 4×",
+  },
+  {
+    id: "adjust",
+    label: "Adjust",
+    group: "Enhance",
+    icon: SlidersHorizontal,
+    hint: "Light, contrast and colour",
+  },
+  {
+    id: "filter",
+    label: "Filter",
+    group: "Enhance",
+    icon: Palette,
+    hint: "Warm, cool, noir…",
+  },
+  {
+    id: "filter-vintage",
+    label: "Vintage",
+    group: "Enhance",
+    icon: Sun,
+    hint: "Faded film look",
+  },
+  {
+    id: "grayscale",
+    label: "B&W",
+    group: "Enhance",
+    icon: Contrast,
+    hint: "Rich monochrome",
+  },
+  {
+    id: "sepia",
+    label: "Sepia",
+    group: "Enhance",
+    icon: Sun,
+    hint: "Classic warm tone",
+  },
+  {
+    id: "enhance",
+    label: "Enhance",
+    group: "Enhance",
+    icon: Sparkles,
+    hint: "Lift colour and contrast",
+  },
+  {
+    id: "sharpen",
+    label: "Sharpen",
+    group: "Enhance",
+    icon: Wand2,
+    hint: "Crisp up soft detail",
+  },
+  {
+    id: "blur",
+    label: "Blur",
+    group: "Enhance",
+    icon: Droplets,
+    hint: "Soften the image",
+  },
+  {
+    id: "pixelate",
+    label: "Pixelate",
+    group: "Enhance",
+    icon: Grid2x2,
+    hint: "Retro pixel look",
+  },
+  {
+    id: "vignette",
+    label: "Vignette",
+    group: "Enhance",
+    icon: Circle,
+    hint: "Darken the edges",
+  },
+  {
+    id: "sketch",
+    label: "Sketch",
+    group: "Enhance",
+    icon: PenTool,
+    hint: "Pencil-style edges",
+  },
+  {
+    id: "backdrop",
+    label: "Backdrop",
+    group: "Add",
+    icon: Layers,
+    hint: "Place the image on a colour",
+  },
+  {
+    id: "remove-bg",
+    label: "Remove BG",
+    group: "Add",
+    icon: Eraser,
+    hint: "Isolate people, products and pets",
+  },
+  {
+    id: "watermark",
+    label: "Watermark",
+    group: "Add",
+    icon: Stamp,
+    hint: "Stamp text",
+  },
+  {
+    id: "text",
+    label: "Text",
+    group: "Add",
+    icon: Type,
+    hint: "Overlay a headline",
+  },
+  {
+    id: "watermark-image",
+    label: "Logo",
+    group: "Add",
+    icon: ImagePlus,
+    hint: "Place a logo",
+  },
+  {
+    id: "profile",
+    label: "Profile",
+    group: "Add",
+    icon: UserRound,
+    hint: "Avatar shapes",
+  },
+  {
+    id: "passport",
+    label: "Passport",
+    group: "Add",
+    icon: IdCard,
+    hint: "Print-ready photo",
+  },
+  {
+    id: "polaroid",
+    label: "Polaroid",
+    group: "Add",
+    icon: Camera,
+    hint: "Instant-film frame",
+  },
+  {
+    id: "convert",
+    label: "Convert",
+    group: "Export",
+    icon: Repeat,
+    hint: "PNG, JPEG or WebP",
+  },
+  {
+    id: "compress",
+    label: "Compress",
+    group: "Export",
+    icon: Zap,
+    hint: "Smaller file",
+  },
 ];
 
 const ACTION_DETAILS: Record<
   string,
   { title: string; description: string; run: string; tip: string }
 > = {
+  adjust: {
+    title: "Light & colour",
+    description: "Fine-tune brightness, contrast and saturation together.",
+    run: "Apply adjustments",
+    tip: "Your adjustments carry over when you switch tools.",
+  },
   crop: {
     title: "Crop the frame",
-    description: "Drag a free-style box or pick a ratio, then export the selected area at full resolution.",
+    description:
+      "Drag a free-style box or pick a ratio, then export the selected area at full resolution.",
     run: "Crop image",
     tip: "Choose Free for a custom box or a preset ratio. Export as PNG, JPEG or WebP from the header.",
   },
   straighten: {
     title: "Straighten the horizon",
-    description: "Nudge the image by a fraction of a degree to level tilted shots.",
+    description:
+      "Nudge the image by a fraction of a degree to level tilted shots.",
     run: "Straighten image",
     tip: "The canvas grows to fit the rotation, so keep angles small.",
   },
   backdrop: {
     title: "Place on a backdrop",
-    description: "Add breathing room around the image with a flat colour and rounded corners.",
+    description:
+      "Add breathing room around the image with a flat colour and rounded corners.",
     run: "Apply backdrop",
     tip: "Backdrops are useful for product shots and social posts that need margins.",
   },
   "remove-bg": {
-    title: "Remove a flat background",
-    description: "Keys out the colour around the edges. Best for logos, products and screenshots.",
+    title: "Remove the background",
+    description:
+      "Keep the subject and make the background transparent. Choose People for portraits, or Any subject for products, pets and more.",
     run: "Remove background",
-    tip: "Raise tolerance for busy edges, lower it if part of the subject disappears.",
+    tip: "The first use downloads a model: about 5 MB on CPU or a larger model with GPU acceleration. People uses about 25 MB. Your image stays on your device.",
   },
   resize: {
     title: "Set the output size",
-    description: "Choose exact pixels or a scale preset. The original ratio stays locked.",
+    description:
+      "Choose exact pixels or a scale preset. The original ratio stays locked.",
     run: "Resize image",
     tip: "Upscaling here uses smooth canvas resampling, not AI generation.",
   },
@@ -147,9 +355,10 @@ const ACTION_DETAILS: Record<
   },
   border: {
     title: "Add a border",
-    description: "Wrap the image in a solid colour frame with a custom width.",
+    description:
+      "Choose a frame style, adjust its width and soften the corners.",
     run: "Add border",
-    tip: "The border is added outside the image, so nothing is cropped.",
+    tip: "The frame sits outside your image. Rounded corners and gaps export with transparency.",
   },
   rounded: {
     title: "Round the corners",
@@ -243,13 +452,15 @@ const ACTION_DETAILS: Record<
   },
   "watermark-image": {
     title: "Place a logo",
-    description: "Overlay a second image with opacity, scale and corner controls.",
+    description:
+      "Overlay a second image with opacity, scale and corner controls.",
     run: "Place logo",
     tip: "A transparent PNG logo gives the cleanest result.",
   },
   profile: {
     title: "Build a profile picture",
-    description: "Square, circle or ringed avatar with a transparent background.",
+    description:
+      "Square, circle or ringed avatar with a transparent background.",
     run: "Make profile picture",
     tip: "The output is a square 800 px PNG centred on the source.",
   },
@@ -261,9 +472,9 @@ const ACTION_DETAILS: Record<
   },
   polaroid: {
     title: "Drop into a Polaroid frame",
-    description: "A classic instant-film border with an optional caption.",
+    description: "Pick a finished look, then add your own caption.",
     run: "Make Polaroid",
-    tip: "The frame colour and caption are editable before export.",
+    tip: "Each preview uses your photo. Choose a style to preview it on the canvas.",
   },
   compress: {
     title: "Shrink the file",
@@ -344,6 +555,7 @@ function Chip({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       className={cn(
         "rounded-full border px-2.5 py-1 text-[10px] font-medium transition",
         active
@@ -411,7 +623,13 @@ export function ImageStudio({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [previewLive, setPreviewLive] = useState(true);
+  const [comparing, setComparing] = useState(false);
+  const [previewLive, setPreviewLive] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [controlsChanged, setControlsChanged] = useState(false);
+  const [redoEdits, setRedoEdits] = useState<
+    { id: string; label: string; file: File }[]
+  >([]);
   const [stageDragging, setStageDragging] = useState(false);
   const [applied, setApplied] = useState<
     { id: string; label: string; file: File }[]
@@ -425,6 +643,7 @@ export function ImageStudio({
     setRatio(null);
     setExtras([]);
     setValues({});
+    setControlsChanged(false);
     setResult(null);
     setError("");
     if (!file) {
@@ -489,6 +708,7 @@ export function ImageStudio({
 
   function setValue(key: string, value: string | number | boolean) {
     setPreviewLive(true);
+    setControlsChanged(true);
     setValues((current) => ({
       ...current,
       [action]: { ...(current[action] ?? {}), [key]: value },
@@ -532,18 +752,10 @@ export function ImageStudio({
 
   function previewFilter(): string {
     if (!previewLive) return "none";
-    const preset = String(activeValues.preset ?? "warm");
-    const presets: Record<string, string> = {
-      warm: "saturate(1.08) sepia(0.16) contrast(1.03)",
-      cool: "saturate(1.05) hue-rotate(8deg) brightness(1.03)",
-      cinematic: "contrast(1.12) saturate(0.88) sepia(0.12)",
-      fade: "contrast(0.9) brightness(1.1) saturate(0.82) sepia(0.12)",
-      noir: "grayscale(1) contrast(1.25) brightness(0.95)",
-      vivid: "saturate(1.35) contrast(1.08)",
-    };
-    if (action === "filter") return presets[preset] ?? "none";
-    if (action === "filter-vintage")
-      return "sepia(0.45) contrast(0.92) brightness(1.08) saturate(0.85)";
+    if (action === "adjust") return imageAdjustmentCss(activeValues);
+    if (action === "filter")
+      return imageFilterCss(String(activeValues.preset ?? "original"));
+    if (action === "filter-vintage") return imageFilterCss("vintage");
     if (action === "grayscale") return "grayscale(1)";
     if (action === "sepia") return "sepia(1)";
     if (action === "enhance")
@@ -575,19 +787,47 @@ export function ImageStudio({
     return undefined;
   }
 
-  function previewShadow(): string | undefined {
-    if (!previewLive) return undefined;
-    if (action === "border") {
-      const width = Math.max(0, Number(activeValues.borderWidth ?? 24));
-      return `0 0 0 ${width}px ${String(activeValues.color ?? "#ffffff")}`;
-    }
-    return undefined;
-  }
+  const hasPendingEdit = Boolean(
+    file &&
+    image &&
+    previewLive &&
+    ((controlsChanged && canRun) ||
+      (action === "crop"
+        ? crop &&
+          (crop.x !== 0 ||
+            crop.y !== 0 ||
+            Math.round(crop.w) !== naturalW ||
+            Math.round(crop.h) !== naturalH)
+        : action === "resize"
+          ? resizeW !== naturalW || resizeH !== naturalH
+          : action === "filter"
+            ? activeValues.preset !== "original"
+            : action === "adjust"
+              ? ["brightness", "contrast", "saturation"].some(
+                  (key) => Number(activeValues[key] ?? 100) !== 100,
+                )
+              : [
+                  "filter",
+                  "filter-vintage",
+                  "grayscale",
+                  "sepia",
+                  "enhance",
+                  "blur",
+                  "rounded",
+                  "circle",
+                  "rotate",
+                  "flip",
+                  "straighten",
+                  "border",
+                  "polaroid",
+                ].includes(action))),
+  );
 
-  async function run() {
-    if (!file) return;
+  async function run(): Promise<boolean> {
+    if (!file || !canRun || loading) return false;
     setError("");
     setLoading(true);
+    setProgress("");
     try {
       const options: Record<string, string | number | boolean | undefined> = {
         ...activeValues,
@@ -606,14 +846,33 @@ export function ImageStudio({
         options.percent = 0;
       }
       const files = supportsExtras ? [file, ...extras] : [file];
-      const output = await processImage(action, files, options);
+      const output = await processImage(
+        action,
+        files,
+        options,
+        "",
+        setProgress,
+      );
       if (!applyOutput(output)) setResult(output);
+      return true;
     } catch (err) {
       setResult(null);
       setError((err as Error).message);
+      return false;
     } finally {
       setLoading(false);
+      setProgress("");
     }
+  }
+
+  async function selectAction(id: string) {
+    if (loading || id === action) return;
+    if (hasPendingEdit && !(await run())) return;
+    setAction(id);
+    setControlsChanged(false);
+    setError("");
+    setNotice("");
+    setPreviewLive(true);
   }
 
   async function exportWithOptions(selection: StudioExportSelection) {
@@ -635,17 +894,21 @@ export function ImageStudio({
       options.percent = 0;
     }
     const files = supportsExtras ? [file, ...extras] : [file];
-    const output = await processImage(action, files, options);
-    const source = output.blob ?? output.files?.[0]?.blob;
+    // Export the committed canvas unless there is a new visual preview to include.
+    const output = hasPendingEdit
+      ? await processImage(action, files, options)
+      : null;
+    const source = output ? (output.blob ?? output.files?.[0]?.blob) : file;
+    if (output?.previewUrl) URL.revokeObjectURL(output.previewUrl);
     if (!source) {
       throw new Error(
-        output.text
+        output?.text
           ? "This action returns text, not a file. Use the output panel to copy it."
           : "This action did not produce an exportable file.",
       );
     }
     if (source.type === "application/pdf") {
-      downloadBlob(source, output.filename ?? "image.pdf");
+      downloadBlob(source, output?.filename ?? "image.pdf");
       setNotice("PDF exported.");
       setError("");
       return;
@@ -667,7 +930,7 @@ export function ImageStudio({
       Number(selection.quality) || 0.92,
       targetWidth,
     );
-    const base = (output.filename ?? file.name).replace(/\.[^.]+$/, "");
+    const base = (output?.filename ?? file.name).replace(/\.[^.]+$/, "");
     downloadBlob(blob, `${base}.${canvasExtension(format)}`);
     setNotice(`Exported as ${format.toUpperCase()}.`);
     setError("");
@@ -680,23 +943,46 @@ export function ImageStudio({
     });
     originalFileRef.current = next;
     setApplied([]);
-    setPreviewLive(true);
+    setRedoEdits([]);
+    setPreviewLive(false);
     setFile(next);
   }
 
-  function chooseFile(next: File | undefined) {
+  const chooseFile = useCallback((next: File | undefined) => {
     if (!next) return;
     if (!next.type.startsWith("image/")) {
       setError("Choose an image file (PNG, JPEG, WebP or GIF).");
       return;
     }
+    setComparing(false);
     setError("");
     setNotice("");
-    setPreviewLive(true);
+    setPreviewLive(false);
     originalFileRef.current = next;
     setApplied([]);
+    setRedoEdits([]);
     setFile(next);
-  }
+  }, []);
+
+  useEffect(() => {
+    function handlePaste(event: ClipboardEvent) {
+      if (loading) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || target.closest("input, textarea, select"))
+      )
+        return;
+      const pasted = Array.from(event.clipboardData?.files ?? []).find((item) =>
+        item.type.startsWith("image/"),
+      );
+      if (!pasted) return;
+      event.preventDefault();
+      chooseFile(pasted);
+    }
+    window.addEventListener("paste", handlePaste);
+    return () => window.removeEventListener("paste", handlePaste);
+  }, [chooseFile, loading]);
 
   function labelFor(id: string) {
     return ACTIONS.find((item) => item.id === id)?.label ?? id;
@@ -705,13 +991,24 @@ export function ImageStudio({
   function applyOutput(output: StudioOutput) {
     const blob = output.blob;
     if (!blob || !blob.type.startsWith("image/")) return false;
-    const next = new File([blob], output.filename ?? file?.name ?? "image.png", {
-      type: blob.type,
-      lastModified: Date.now(),
-    });
+    const next = new File(
+      [blob],
+      output.filename ?? file?.name ?? "image.png",
+      {
+        type: blob.type,
+        lastModified: Date.now(),
+      },
+    );
+    setRedoEdits([]);
+    setControlsChanged(false);
+    if (output.previewUrl) URL.revokeObjectURL(output.previewUrl);
     setApplied((current) => [
       ...current,
-      { id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, label: labelFor(action), file: next },
+      {
+        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        label: labelFor(action),
+        file: next,
+      },
     ]);
     setFile(next);
     setPreviewLive(false);
@@ -726,6 +1023,7 @@ export function ImageStudio({
         ? applied[index].file
         : originalFileRef.current;
     if (!target) return;
+    setRedoEdits((current) => [...applied.slice(index + 1), ...current]);
     setApplied((current) => current.slice(0, index + 1));
     setFile(target);
     setPreviewLive(false);
@@ -742,45 +1040,66 @@ export function ImageStudio({
     revertTo(applied.length - 2);
   }
 
-  function resetEdits() {
-    if (!originalFileRef.current) return;
-    setApplied([]);
-    setFile(originalFileRef.current);
+  function redoEdit() {
+    const next = redoEdits[0];
+    if (!next) return;
+    setApplied((current) => [...current, next]);
+    setRedoEdits((current) => current.slice(1));
+    setFile(next.file);
     setPreviewLive(false);
     setError("");
-    setNotice("Reset to the original image.");
+    setNotice(`${next.label} restored.`);
+  }
+
+  function resetEdits() {
+    revertTo(-1);
   }
 
   const detail = file
     ? `${naturalW ? `${naturalW}×${naturalH} · ` : ""}${formatBytes(file.size)}`
     : undefined;
 
+  const comparisonFile = hasPendingEdit
+    ? ["crop", "resize"].includes(action)
+      ? null
+      : file
+    : applied.length > 0
+      ? applied.length > 1
+        ? applied[applied.length - 2].file
+        : originalFileRef.current
+      : null;
+
+  const editedPreview =
+    action === "border" && image && previewLive ? (
+      <ImageBorderPreview image={image} values={activeValues} />
+    ) : action === "polaroid" && image && previewLive ? (
+      <PolaroidPreview
+        image={image}
+        preset={String(activeValues.preset ?? "classic")}
+        caption={String(activeValues.caption ?? "")}
+      />
+    ) : (
+      // Local image URLs preserve the full-resolution source.
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={src}
+        alt="Image being edited"
+        draggable={false}
+        className="max-h-[440px] max-w-full select-none object-contain motion-safe:transition-[filter,transform,border-radius] motion-safe:duration-200"
+        style={{
+          filter: previewFilter(),
+          transform: previewTransform(),
+          borderRadius: previewRadius(),
+        }}
+      />
+    );
+
   const stage = !file ? (
-    <StudioLanding
-      eyebrow="Image studio"
-      title="Start with an image"
-      description="PNG, JPEG, WebP or GIF. Nothing is uploaded — every edit happens in this tab."
-      accept="an image"
-      features={[
-        { icon: Crop, title: "Edit", copy: "Crop, resize, rotate or flip on the stage." },
-        { icon: Palette, title: "Enhance", copy: "Filters, blur, sharpen, sketch and more." },
-        { icon: Repeat, title: "Export", copy: "Convert, compress, favicon, PDF, Base64." },
-      ]}
-      icon={ImageIcon}
-      iconBadge={ImagePlus}
-      chooseLabel="Choose image"
+    <ImageWelcome
       onChoose={() => inputRef.current?.click()}
-      onDrop={(files) => chooseFile(files?.[0])}
+      onDrop={(files) => chooseFile(files[0])}
       dragging={stageDragging}
       onDraggingChange={setStageDragging}
-      secondary={
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1.5 text-[10px] text-muted">
-          or paste
-          <kbd className="rounded border border-line bg-paper px-1.5 py-0.5 font-mono text-[9px] text-ink/70">
-            ⌘V
-          </kbd>
-        </span>
-      }
     />
   ) : (
     <div
@@ -793,6 +1112,23 @@ export function ImageStudio({
         <span className="mono-label text-muted">
           {action === "crop" ? "Crop canvas" : "Preview"}
         </span>
+        <button
+          type="button"
+          aria-pressed={comparing && Boolean(comparisonFile)}
+          disabled={!comparisonFile}
+          onClick={() => setComparing((value) => !value)}
+          title={
+            comparisonFile
+              ? "Compare this edit with its source"
+              : "Make an edit to compare the result"
+          }
+          className="inline-flex items-center gap-1.5 rounded-md border border-line bg-card px-2.5 py-1.5 text-[11px] font-medium text-muted hover:text-ink aria-pressed:border-brand/30 aria-pressed:bg-brand-soft aria-pressed:text-brand disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Columns2 className="size-3.5" />
+          {comparing && comparisonFile
+            ? "Back to editor"
+            : "Compare before / after"}
+        </button>
         <span className="font-mono text-[10px] text-muted">
           {naturalW > 0 ? `${naturalW} × ${naturalH}` : "Reading image…"}
           {action === "resize" && naturalW > 0
@@ -805,31 +1141,24 @@ export function ImageStudio({
       </div>
 
       {src &&
-        (action === "crop" ? (
+        (comparing && comparisonFile ? (
+          <ImageComparison before={comparisonFile} after={editedPreview} />
+        ) : action === "crop" ? (
           <div className="flex flex-1 flex-col">
             <CropStage
               src={src}
               image={image}
               crop={crop}
               ratio={ratio}
-              onChange={setCrop}
+              onChange={(next) => {
+                setPreviewLive(true);
+                setCrop(next);
+              }}
             />
           </div>
         ) : (
           <div className="checkerboard relative flex min-h-[340px] flex-1 items-center justify-center overflow-hidden p-4 sm:p-6">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={src}
-              alt="Image being edited"
-              draggable={false}
-              className="max-h-[440px] max-w-full select-none object-contain transition-[filter,transform,border-radius] duration-200"
-              style={{
-                filter: previewFilter(),
-                transform: previewTransform(),
-                borderRadius: previewRadius(),
-                boxShadow: previewShadow(),
-              }}
-            />
+            {editedPreview}
           </div>
         ))}
 
@@ -910,8 +1239,16 @@ export function ImageStudio({
     action === "resize" && image ? (
       <div className="space-y-3">
         <div className="grid grid-cols-2 gap-2">
-          <NumberBox label="Width" value={resizeW} onChange={(v) => setResize("width", v)} />
-          <NumberBox label="Height" value={resizeH} onChange={(v) => setResize("height", v)} />
+          <NumberBox
+            label="Width"
+            value={resizeW}
+            onChange={(v) => setResize("width", v)}
+          />
+          <NumberBox
+            label="Height"
+            value={resizeH}
+            onChange={(v) => setResize("height", v)}
+          />
         </div>
         <div className="flex flex-wrap gap-1.5">
           {[25, 50, 75, 100, 150, 200].map((percent) => (
@@ -927,7 +1264,7 @@ export function ImageStudio({
           ))}
           <Chip
             active={!resizeFree}
-            onClick={() => setValue("resizeFree", resizeFree)}
+            onClick={() => setValue("resizeFree", !resizeFree)}
           >
             {resizeFree ? "Free ratio" : "Ratio locked"}
           </Chip>
@@ -940,13 +1277,29 @@ export function ImageStudio({
       <div className="grid grid-cols-2 gap-2 font-mono text-[10px] text-muted">
         {[
           ["Dimensions", `${naturalW} × ${naturalH}`],
-          ["Aspect", `${naturalW / gcd(naturalW, naturalH)}:${naturalH / gcd(naturalW, naturalH)}`],
+          [
+            "Aspect",
+            `${naturalW / gcd(naturalW, naturalH)}:${naturalH / gcd(naturalW, naturalH)}`,
+          ],
           ["Format", file.type || "unknown"],
           ["File size", formatBytes(file.size)],
-          ["Megapixels", `${((naturalW * naturalH) / 1_000_000).toFixed(2)} MP`],
-          ["Orientation", naturalW > naturalH ? "Landscape" : naturalW < naturalH ? "Portrait" : "Square"],
+          [
+            "Megapixels",
+            `${((naturalW * naturalH) / 1_000_000).toFixed(2)} MP`,
+          ],
+          [
+            "Orientation",
+            naturalW > naturalH
+              ? "Landscape"
+              : naturalW < naturalH
+                ? "Portrait"
+                : "Square",
+          ],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-lg border border-line bg-paper/50 p-2.5">
+          <div
+            key={label}
+            className="rounded-lg border border-line bg-paper/50 p-2.5"
+          >
             <p className="text-[9px] uppercase tracking-[0.12em]">{label}</p>
             <p className="mt-1 truncate text-xs text-ink">{value}</p>
           </div>
@@ -974,7 +1327,11 @@ export function ImageStudio({
 
   const inspector = (
     <StudioPanel
-      eyebrow={!file ? "Get started" : ACTIONS.find((item) => item.id === action)?.group ?? "Edit"}
+      eyebrow={
+        !file
+          ? "Get started"
+          : (ACTIONS.find((item) => item.id === action)?.group ?? "Edit")
+      }
       title={!file ? "One canvas, every tool" : details.title}
       description={
         !file
@@ -986,9 +1343,18 @@ export function ImageStudio({
         <div className="space-y-3">
           <ol className="space-y-3">
             {[
-              { title: "Load once", copy: "Drop, browse or paste an image onto the canvas." },
-              { title: "Edit in place", copy: "Every tool works on the same image. Applied effects stick until you revert them." },
-              { title: "Export when ready", copy: "Pick a format, size and quality from the header." },
+              {
+                title: "Load once",
+                copy: "Drop, browse or paste an image onto the canvas.",
+              },
+              {
+                title: "Edit in place",
+                copy: "Every tool works on the same image. Applied effects stick until you revert them.",
+              },
+              {
+                title: "Export when ready",
+                copy: "Pick a format, size and quality from the header.",
+              },
             ].map((step, index) => (
               <li key={step.title} className="flex gap-3">
                 <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line bg-paper/70 font-mono text-[9px] text-muted">
@@ -1013,7 +1379,7 @@ export function ImageStudio({
         </div>
       ) : (
         <>
-          {applied.length > 0 && (
+          {(applied.length > 0 || redoEdits.length > 0) && (
             <div className="mb-3 rounded-xl border border-line bg-paper/50 p-2.5">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[10px] font-medium text-ink/70">
@@ -1023,12 +1389,22 @@ export function ImageStudio({
                   <button
                     type="button"
                     onClick={undoEdit}
+                    disabled={loading || !applied.length}
                     className="inline-flex items-center gap-1 rounded-md border border-line bg-card px-1.5 py-1 text-[9px] font-medium text-muted transition hover:border-ink/30 hover:text-ink"
                   >
                     <Undo2 className="h-2.5 w-2.5" /> Undo
                   </button>
                   <button
                     type="button"
+                    onClick={redoEdit}
+                    disabled={loading || !redoEdits.length}
+                    className="inline-flex items-center gap-1 rounded-md border border-line bg-card px-1.5 py-1 text-[9px] font-medium text-muted disabled:opacity-40"
+                  >
+                    <Redo2 className="h-2.5 w-2.5" /> Redo
+                  </button>
+                  <button
+                    type="button"
+                    disabled={loading || !applied.length}
                     onClick={resetEdits}
                     className="inline-flex items-center gap-1 rounded-md border border-line bg-card px-1.5 py-1 text-[9px] font-medium text-muted transition hover:border-ink/30 hover:text-ink"
                   >
@@ -1041,6 +1417,7 @@ export function ImageStudio({
                   <button
                     key={edit.id}
                     type="button"
+                    disabled={loading}
                     onClick={() => revertTo(index)}
                     title={`Revert to after ${edit.label}`}
                     className={cn(
@@ -1056,30 +1433,91 @@ export function ImageStudio({
               </div>
             </div>
           )}
-          {cropSummary}
-          {resizeControls}
-          {metadataInfo}
+          <fieldset disabled={loading} className="min-w-0 disabled:opacity-60">
+            {action === "filter" && src ? (
+              <ImageFilterGallery
+                src={src}
+                active={String(activeValues.preset ?? "original")}
+                onSelect={(preset) => setValue("preset", preset)}
+              />
+            ) : null}
+            {action === "border" ? (
+              <ImageBorderStyles
+                active={String(activeValues.borderStyle ?? "solid")}
+                onSelect={(style) => setValue("borderStyle", style)}
+              />
+            ) : null}
+            {action === "polaroid" && image ? (
+              <PolaroidPresets
+                image={image}
+                active={String(activeValues.preset ?? "classic")}
+                caption={String(activeValues.caption ?? "")}
+                onSelect={(preset) => setValue("preset", preset)}
+              />
+            ) : null}
+            {cropSummary}
+            {resizeControls}
+            {metadataInfo}
 
-          {fields.length > 0 && (
-            <div className="mt-3 grid gap-3">
-              {fields.map((field) => (
-                <FieldInput
-                  key={field.key}
-                  field={field}
-                  value={activeValues[field.key]}
-                  onChange={(value) => setValue(field.key, value)}
-                />
-              ))}
-            </div>
-          )}
+            {fields.length > 0 && (
+              <div className="mt-3 grid gap-3">
+                {fields
+                  .filter(
+                    (field) =>
+                      !(
+                        action === "border" &&
+                        (field.key === "borderStyle" ||
+                          (field.key === "color2" &&
+                            activeValues.borderStyle !== "gradient"))
+                      ) &&
+                      !(action === "filter" && field.key === "preset") &&
+                      !(
+                        action === "polaroid" &&
+                        ["preset", "color"].includes(field.key)
+                      ) &&
+                      !(
+                        action === "remove-bg" &&
+                        activeValues.mode !== "flat" &&
+                        ["tolerance", "softness"].includes(field.key)
+                      ),
+                  )
+                  .map((field) => (
+                    <FieldInput
+                      key={field.key}
+                      field={
+                        field.type === "number" &&
+                        field.min !== undefined &&
+                        field.max !== undefined
+                          ? { ...field, type: "range" }
+                          : field
+                      }
+                      value={activeValues[field.key]}
+                      onChange={(value) => setValue(field.key, value)}
+                    />
+                  ))}
+              </div>
+            )}
 
-          {extrasPicker}
+            {extrasPicker}
+          </fieldset>
 
           <div className="mt-4">
-            <RunButton onClick={() => void run()} loading={loading} disabled={!canRun}>
+            <RunButton
+              onClick={() => void run()}
+              loading={loading}
+              disabled={!canRun}
+            >
               {details.run}
             </RunButton>
           </div>
+          {progress ? (
+            <p
+              role="status"
+              className="mt-3 text-xs leading-relaxed text-muted"
+            >
+              {progress}
+            </p>
+          ) : null}
           <div className="mt-2">
             <StatusLine
               loading={loading}
@@ -1109,7 +1547,7 @@ export function ImageStudio({
           event.target.value = "";
         }}
       />
-      <StudioShell
+      <ImageWorkspace
         label="Image studio"
         actionLabel={ACTIONS.find((item) => item.id === action)?.label}
         hint="Load an image once — every action works on the same source."
@@ -1131,22 +1569,16 @@ export function ImageStudio({
           setFile(null);
           setResult(null);
           setApplied([]);
+          setRedoEdits([]);
           setNotice("");
           setPreviewLive(true);
           originalFileRef.current = null;
         }}
-        rail={
-          <ActionRail
-            actions={ACTIONS}
-            active={action}
-            onSelect={(id) => {
-              setAction(id);
-              setError("");
-              setNotice("");
-              setPreviewLive(true);
-            }}
-          />
-        }
+        actions={ACTIONS}
+        active={action}
+        busy={loading}
+        onChoose={() => inputRef.current?.click()}
+        onSelect={(id) => void selectAction(id)}
         stage={stage}
         inspector={inspector}
         output={
