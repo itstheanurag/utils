@@ -97,7 +97,8 @@ function makeId() {
 }
 
 function backgroundCss(id: string) {
-  const item = BACKGROUNDS.find((background) => background.id === id) ?? BACKGROUNDS[0];
+  const item =
+    BACKGROUNDS.find((background) => background.id === id) ?? BACKGROUNDS[0];
   return `linear-gradient(135deg, ${item.colors[0]}, ${item.colors[1]})`;
 }
 
@@ -127,7 +128,10 @@ function drawCover(
   width: number,
   height: number,
 ) {
-  const ratio = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+  const ratio = Math.max(
+    width / image.naturalWidth,
+    height / image.naturalHeight,
+  );
   const sourceW = width / ratio;
   const sourceH = height / ratio;
   ctx.drawImage(
@@ -151,7 +155,10 @@ function drawContained(
   width: number,
   height: number,
 ) {
-  const ratio = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+  const ratio = Math.min(
+    width / image.naturalWidth,
+    height / image.naturalHeight,
+  );
   const w = image.naturalWidth * ratio;
   const h = image.naturalHeight * ratio;
   ctx.drawImage(image, x + (width - w) / 2, y + (height - h) / 2, w, h);
@@ -172,7 +179,8 @@ function renderMockup(
   if (!ctx) throw new Error("Canvas unavailable.");
   ctx.scale(renderScale, renderScale);
 
-  const background = BACKGROUNDS.find((item) => item.id === config.background) ?? BACKGROUNDS[0];
+  const background =
+    BACKGROUNDS.find((item) => item.id === config.background) ?? BACKGROUNDS[0];
   const gradient = ctx.createLinearGradient(0, 0, W, H);
   gradient.addColorStop(0, background.colors[0]);
   gradient.addColorStop(1, background.colors[1]);
@@ -199,11 +207,9 @@ function renderMockup(
 
   if (config.scene === "browser" || config.scene === "laptop") {
     const frameW = W - pad * 2;
-    const screenH =
-      config.scene === "laptop" ? frameW * 0.58 : H - pad * 2;
+    const screenH = config.scene === "laptop" ? frameW * 0.58 : H - pad * 2;
     const screenX = pad;
-    const screenY =
-      config.scene === "laptop" ? (H - screenH) / 2 - 20 : pad;
+    const screenY = config.scene === "laptop" ? (H - screenH) / 2 - 20 : pad;
     const headerH = config.scene === "laptop" ? 0 : 54;
     frame(screenX, screenY, frameW, screenH + headerH, radius);
     ctx.save();
@@ -217,7 +223,13 @@ function renderMockup(
       ["#ff5f57", "#febc2e", "#28c840"].forEach((color, index) => {
         ctx.beginPath();
         ctx.fillStyle = color;
-        ctx.arc(screenX + 30 + index * 22, screenY + headerH / 2, 6, 0, Math.PI * 2);
+        ctx.arc(
+          screenX + 30 + index * 22,
+          screenY + headerH / 2,
+          6,
+          0,
+          Math.PI * 2,
+        );
         ctx.fill();
       });
       const pillX = screenX + 112;
@@ -231,21 +243,18 @@ function renderMockup(
       ctx.fillText(config.url || "utils.sbs", pillX + pillW / 2, screenY + 27);
     }
     if (image) {
-      drawCover(
-        ctx,
-        image,
-        screenX,
-        screenY + headerH,
-        frameW,
-        screenH,
-      );
+      drawCover(ctx, image, screenX, screenY + headerH, frameW, screenH);
     } else {
       ctx.fillStyle = "#22262f";
       ctx.fillRect(screenX, screenY + headerH, frameW, screenH);
       ctx.fillStyle = "rgba(255,255,255,0.25)";
       ctx.font = '500 22px "Instrument Sans", sans-serif';
       ctx.textAlign = "center";
-      ctx.fillText("Drop a screenshot", screenX + frameW / 2, screenY + headerH + screenH / 2);
+      ctx.fillText(
+        "Drop a screenshot",
+        screenX + frameW / 2,
+        screenY + headerH + screenH / 2,
+      );
     }
     ctx.restore();
 
@@ -301,12 +310,23 @@ function renderMockup(
       ctx.fillStyle = "rgba(255,255,255,0.25)";
       ctx.font = `500 ${isPhone ? 18 : 24}px "Instrument Sans", sans-serif`;
       ctx.textAlign = "center";
-      ctx.fillText("Drop a screenshot", screenX + screenW / 2, screenY + screenH / 2);
+      ctx.fillText(
+        "Drop a screenshot",
+        screenX + screenW / 2,
+        screenY + screenH / 2,
+      );
     }
     ctx.restore();
     if (isPhone) {
       ctx.fillStyle = "#050608";
-      roundedRect(ctx, x + bodyW * 0.35, y + bodyW * 0.03, bodyW * 0.3, bodyW * 0.05, bodyW * 0.025);
+      roundedRect(
+        ctx,
+        x + bodyW * 0.35,
+        y + bodyW * 0.03,
+        bodyW * 0.3,
+        bodyW * 0.05,
+        bodyW * 0.025,
+      );
       ctx.fill();
     }
   }
@@ -337,7 +357,11 @@ function renderMockup(
     ctx.fillStyle = "#1c1813";
     ctx.textAlign = "left";
     ctx.font = '500 46px "Instrument Serif", Georgia, serif';
-    ctx.fillText(config.title || "Poster title", x + inset, y + inset + imageH + 64);
+    ctx.fillText(
+      config.title || "Poster title",
+      x + inset,
+      y + inset + imageH + 64,
+    );
     ctx.fillStyle = "#746c61";
     ctx.font = '400 22px "Instrument Sans", sans-serif';
     ctx.fillText(config.subtitle || "", x + inset, y + inset + imageH + 112);
@@ -383,7 +407,11 @@ function renderMockup(
   return { canvas, width: W, height: H };
 }
 
-export function MockupStudio({ variant = "page" }: { variant?: "embedded" | "page" }) {
+export function MockupStudio({
+  variant = "page",
+}: {
+  variant?: "embedded" | "page";
+}) {
   const [config, setConfig] = useState<MockupConfig>(STARTER);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [imageName, setImageName] = useState("");
@@ -396,7 +424,8 @@ export function MockupStudio({ variant = "page" }: { variant?: "embedded" | "pag
 
   const scene = SCENES.find((item) => item.id === config.scene) ?? SCENES[0];
   const resolution = useMemo(
-    () => resolutionSizeLabel(config.exportResolution, scene.width, scene.height),
+    () =>
+      resolutionSizeLabel(config.exportResolution, scene.width, scene.height),
     [config.exportResolution, scene.width, scene.height],
   );
 
@@ -471,7 +500,10 @@ export function MockupStudio({ variant = "page" }: { variant?: "embedded" | "pag
           "image/png",
         ),
       );
-      downloadBlob(blob, `${slugify(config.title || "mockup")}-${config.scene}.png`);
+      downloadBlob(
+        blob,
+        `${slugify(config.title || "mockup")}-${config.scene}.png`,
+      );
       setNotice(
         `PNG exported at ${resolved.width}×${resolved.height}${
           resolved.reduced ? " (browser limit)" : ""
@@ -593,7 +625,9 @@ export function MockupStudio({ variant = "page" }: { variant?: "embedded" | "pag
               max={180}
               value={config.padding}
               onChange={(event) =>
-                update({ padding: Math.max(0, Number(event.target.value) || 0) })
+                update({
+                  padding: Math.max(0, Number(event.target.value) || 0),
+                })
               }
               className="mt-1 h-8 w-full rounded-lg border border-line bg-card px-2 text-[11px] outline-none"
             />

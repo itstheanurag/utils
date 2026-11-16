@@ -34,7 +34,11 @@ function makeId() {
     : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-export function CaptureStudio({ variant = "page" }: { variant?: "embedded" | "page" }) {
+export function CaptureStudio({
+  variant = "page",
+}: {
+  variant?: "embedded" | "page";
+}) {
   const [mode, setMode] = useState<CaptureMode>("screen");
   const [includeMic, setIncludeMic] = useState(true);
   const [includeSystemAudio, setIncludeSystemAudio] = useState(true);
@@ -234,7 +238,10 @@ export function CaptureStudio({ variant = "page" }: { variant?: "embedded" | "pa
         const tracks = active?.getVideoTracks().length
           ? active.getVideoTracks()
           : (active?.getAudioTracks() ?? []);
-        if (tracks.length && tracks.every((track) => track.readyState === "ended")) {
+        if (
+          tracks.length &&
+          tracks.every((track) => track.readyState === "ended")
+        ) {
           stopRecording();
         }
       }, 1000);
@@ -259,7 +266,10 @@ export function CaptureStudio({ variant = "page" }: { variant?: "embedded" | "pa
         const tracks = active?.getVideoTracks().length
           ? active.getVideoTracks()
           : (active?.getAudioTracks() ?? []);
-        if (tracks.length && tracks.every((track) => track.readyState === "ended")) {
+        if (
+          tracks.length &&
+          tracks.every((track) => track.readyState === "ended")
+        ) {
           stopRecording();
         }
       }, 1000);

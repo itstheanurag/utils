@@ -23,7 +23,11 @@ import {
   Zap,
 } from "lucide-react";
 import type { Tool } from "@/lib/registry";
-import { audioFields, processAudio, type AudioOutput } from "@/lib/ops/audio-ops";
+import {
+  audioFields,
+  processAudio,
+  type AudioOutput,
+} from "@/lib/ops/audio-ops";
 import { defaultValues } from "@/lib/ops/forms";
 import {
   FileDrop,
@@ -45,23 +49,125 @@ import { cn, downloadBlob, formatBytes } from "@/lib/utils";
 type Values = Record<string, string | number | boolean>;
 
 const ACTIONS: StudioAction[] = [
-  { id: "trim", label: "Trim", group: "Edit", icon: Scissors, hint: "Keep a selection" },
-  { id: "fade", label: "Fade", group: "Edit", icon: Waves, hint: "Fade in and out" },
-  { id: "normalize", label: "Normalize", group: "Edit", icon: Gauge, hint: "Raise the peak level" },
-  { id: "volume", label: "Volume", group: "Edit", icon: Volume2, hint: "Change gain" },
-  { id: "speed", label: "Speed", group: "Edit", icon: Gauge, hint: "Change playback speed" },
-  { id: "pitch", label: "Pitch", group: "Edit", icon: AudioLines, hint: "Shift pitch" },
-  { id: "noise-reduction", label: "Noise reduction", group: "Clean", icon: Eraser, hint: "Suppress background noise" },
-  { id: "hum-removal", label: "Hum removal", group: "Clean", icon: Radio, hint: "Notch out 50/60 Hz" },
-  { id: "compressor", label: "Compressor", group: "Clean", icon: SlidersHorizontal, hint: "Even out dynamics" },
-  { id: "equalizer", label: "Equalizer", group: "Clean", icon: AudioLines, hint: "Shape the tone" },
-  { id: "mono", label: "Mono", group: "Convert", icon: Combine, hint: "Mix to one channel" },
-  { id: "reverse", label: "Reverse", group: "Convert", icon: RotateCcw, hint: "Play backwards" },
-  { id: "trim-silence", label: "Trim silence", group: "Convert", icon: Zap, hint: "Remove quiet edges" },
-  { id: "join", label: "Join clips", group: "Convert", icon: Combine, hint: "Combine audio files" },
-  { id: "metadata", label: "Inspect", group: "Export", icon: ListChecks, hint: "Read audio details" },
-  { id: "base64", label: "Base64", group: "Export", icon: Code2, hint: "Encode as data URI" },
-  { id: "wav", label: "Export WAV", group: "Export", icon: FileText, hint: "Re-encode the audio" },
+  {
+    id: "trim",
+    label: "Trim",
+    group: "Edit",
+    icon: Scissors,
+    hint: "Keep a selection",
+  },
+  {
+    id: "fade",
+    label: "Fade",
+    group: "Edit",
+    icon: Waves,
+    hint: "Fade in and out",
+  },
+  {
+    id: "normalize",
+    label: "Normalize",
+    group: "Edit",
+    icon: Gauge,
+    hint: "Raise the peak level",
+  },
+  {
+    id: "volume",
+    label: "Volume",
+    group: "Edit",
+    icon: Volume2,
+    hint: "Change gain",
+  },
+  {
+    id: "speed",
+    label: "Speed",
+    group: "Edit",
+    icon: Gauge,
+    hint: "Change playback speed",
+  },
+  {
+    id: "pitch",
+    label: "Pitch",
+    group: "Edit",
+    icon: AudioLines,
+    hint: "Shift pitch",
+  },
+  {
+    id: "noise-reduction",
+    label: "Noise reduction",
+    group: "Clean",
+    icon: Eraser,
+    hint: "Suppress background noise",
+  },
+  {
+    id: "hum-removal",
+    label: "Hum removal",
+    group: "Clean",
+    icon: Radio,
+    hint: "Notch out 50/60 Hz",
+  },
+  {
+    id: "compressor",
+    label: "Compressor",
+    group: "Clean",
+    icon: SlidersHorizontal,
+    hint: "Even out dynamics",
+  },
+  {
+    id: "equalizer",
+    label: "Equalizer",
+    group: "Clean",
+    icon: AudioLines,
+    hint: "Shape the tone",
+  },
+  {
+    id: "mono",
+    label: "Mono",
+    group: "Convert",
+    icon: Combine,
+    hint: "Mix to one channel",
+  },
+  {
+    id: "reverse",
+    label: "Reverse",
+    group: "Convert",
+    icon: RotateCcw,
+    hint: "Play backwards",
+  },
+  {
+    id: "trim-silence",
+    label: "Trim silence",
+    group: "Convert",
+    icon: Zap,
+    hint: "Remove quiet edges",
+  },
+  {
+    id: "join",
+    label: "Join clips",
+    group: "Convert",
+    icon: Combine,
+    hint: "Combine audio files",
+  },
+  {
+    id: "metadata",
+    label: "Inspect",
+    group: "Export",
+    icon: ListChecks,
+    hint: "Read audio details",
+  },
+  {
+    id: "base64",
+    label: "Base64",
+    group: "Export",
+    icon: Code2,
+    hint: "Encode as data URI",
+  },
+  {
+    id: "wav",
+    label: "Export WAV",
+    group: "Export",
+    icon: FileText,
+    hint: "Re-encode the audio",
+  },
 ];
 
 const ACTION_DETAILS: Record<
@@ -70,19 +176,22 @@ const ACTION_DETAILS: Record<
 > = {
   trim: {
     title: "Trim the clip",
-    description: "Drag across the waveform to choose the part to keep, then export it.",
+    description:
+      "Drag across the waveform to choose the part to keep, then export it.",
     run: "Trim audio",
     tip: "The selection is shown in seconds above the waveform.",
   },
   fade: {
     title: "Fade the edges",
-    description: "Add a linear fade-in and fade-out to avoid hard starts and stops.",
+    description:
+      "Add a linear fade-in and fade-out to avoid hard starts and stops.",
     run: "Apply fade",
     tip: "Fade lengths are measured in seconds from each edge.",
   },
   normalize: {
     title: "Normalize the level",
-    description: "Raise the whole clip so its loudest peak reaches the target level.",
+    description:
+      "Raise the whole clip so its loudest peak reaches the target level.",
     run: "Normalize",
     tip: "Normalizing changes gain only; it does not compress dynamics.",
   },
@@ -106,25 +215,29 @@ const ACTION_DETAILS: Record<
   },
   "noise-reduction": {
     title: "Reduce background noise",
-    description: "A gate and high-pass filter suppress quiet hiss, rumble and room tone.",
+    description:
+      "A gate and high-pass filter suppress quiet hiss, rumble and room tone.",
     run: "Reduce noise",
     tip: "Lower the threshold if quiet speech is being cut. This is a local gate, not an AI source separator.",
   },
   "hum-removal": {
     title: "Remove electrical hum",
-    description: "Notch out the fundamental and first two harmonics of 50 Hz or 60 Hz mains hum.",
+    description:
+      "Notch out the fundamental and first two harmonics of 50 Hz or 60 Hz mains hum.",
     run: "Remove hum",
     tip: "Choose the frequency used in your region; 50 Hz is common in Europe and Asia.",
   },
   compressor: {
     title: "Even out dynamics",
-    description: "Reduce the gap between quiet and loud parts with a gentle compressor.",
+    description:
+      "Reduce the gap between quiet and loud parts with a gentle compressor.",
     run: "Compress",
     tip: "Lower thresholds compress more. Add gain afterwards if the result is quiet.",
   },
   equalizer: {
     title: "Shape the tone",
-    description: "Adjust low, mid and high bands with shelf and peaking filters.",
+    description:
+      "Adjust low, mid and high bands with shelf and peaking filters.",
     run: "Apply EQ",
     tip: "Small moves are usually better. Use hum removal for narrow mains noise.",
   },
@@ -142,7 +255,8 @@ const ACTION_DETAILS: Record<
   },
   "trim-silence": {
     title: "Trim quiet edges",
-    description: "Detect leading and trailing silence and keep a little padding.",
+    description:
+      "Detect leading and trailing silence and keep a little padding.",
     run: "Trim silence",
     tip: "Scanned audio with a noisy floor may need a higher threshold.",
   },
@@ -284,7 +398,10 @@ export function AudioStudio({
   );
 
   async function decodeFile(next: File) {
-    if (!next.type.startsWith("audio/") && !/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(next.name)) {
+    if (
+      !next.type.startsWith("audio/") &&
+      !/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(next.name)
+    ) {
       setError("Choose an audio file.");
       return;
     }
@@ -330,8 +447,13 @@ export function AudioStudio({
     const context = audioContextRef.current ?? new AudioContext();
     audioContextRef.current = context;
     void context.resume();
-    const start = fromSelection ? selection.start : playhead >= duration ? 0 : playhead;
-    const end = fromSelection && selectedDuration > 0 ? selection.end : duration;
+    const start = fromSelection
+      ? selection.start
+      : playhead >= duration
+        ? 0
+        : playhead;
+    const end =
+      fromSelection && selectedDuration > 0 ? selection.end : duration;
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.connect(context.destination);
@@ -342,7 +464,8 @@ export function AudioStudio({
     setPlaying(true);
 
     const tick = () => {
-      const now = startOffsetRef.current + (context.currentTime - startedAtRef.current);
+      const now =
+        startOffsetRef.current + (context.currentTime - startedAtRef.current);
       if (now >= end) {
         setPlayhead(end);
         stopPlayback();
@@ -442,9 +565,21 @@ export function AudioStudio({
       description="MP3, WAV, OGG, M4A or FLAC. Trimming, cleanup and levels all run in this tab."
       accept="an audio file"
       features={[
-        { icon: Scissors, title: "Edit", copy: "Trim, fade, normalize, change speed or pitch." },
-        { icon: Eraser, title: "Clean", copy: "Noise gate, hum removal, compressor and EQ." },
-        { icon: FileText, title: "Export", copy: "Clean WAV output, plus metadata and Base64." },
+        {
+          icon: Scissors,
+          title: "Edit",
+          copy: "Trim, fade, normalize, change speed or pitch.",
+        },
+        {
+          icon: Eraser,
+          title: "Clean",
+          copy: "Noise gate, hum removal, compressor and EQ.",
+        },
+        {
+          icon: FileText,
+          title: "Export",
+          copy: "Clean WAV output, plus metadata and Base64.",
+        },
       ]}
       icon={AudioLines}
       iconBadge={Waves}
@@ -469,7 +604,11 @@ export function AudioStudio({
             className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-paper hover:bg-ink-soft"
             aria-label={playing ? "Pause" : "Play"}
           >
-            {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+            {playing ? (
+              <Pause className="h-3.5 w-3.5" />
+            ) : (
+              <Play className="h-3.5 w-3.5" />
+            )}
           </button>
           <button
             type="button"
@@ -499,7 +638,10 @@ export function AudioStudio({
           <span>{selectedDuration.toFixed(2)}s selected</span>
         </div>
       </div>
-      <div ref={viewerRef} className="min-h-0 flex-1 overflow-hidden bg-paper-2/30 p-3">
+      <div
+        ref={viewerRef}
+        className="min-h-0 flex-1 overflow-hidden bg-paper-2/30 p-3"
+      >
         <canvas
           ref={canvasRef}
           onPointerDown={startSelection}
@@ -527,7 +669,9 @@ export function AudioStudio({
         {action === "trim" && (
           <div className="rounded-xl border border-line bg-paper/50 p-3">
             <p className="mono-label text-[9px] text-muted">Selection</p>
-            <p className="mt-1 font-mono text-[13px] text-ink">{selectionLabel}</p>
+            <p className="mt-1 font-mono text-[13px] text-ink">
+              {selectionLabel}
+            </p>
             <p className="mt-1 text-[10px] leading-relaxed text-muted">
               Drag the waveform to mark the part to keep.
             </p>
@@ -562,7 +706,11 @@ export function AudioStudio({
         )}
 
         <div className="mt-4">
-          <RunButton onClick={() => void run()} loading={loading} disabled={!canRun}>
+          <RunButton
+            onClick={() => void run()}
+            loading={loading}
+            disabled={!canRun}
+          >
             {details.run}
           </RunButton>
         </div>
