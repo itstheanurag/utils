@@ -145,3 +145,12 @@ project documentation, or `bun run format:check` to check without changing files
 The shared configuration uses two spaces, double quotes, semicolons, and an
 80-character print width. Build output, vendored assets, and local agent files
 are excluded in `.prettierignore`.
+
+### Local background removal
+
+Subject detection runs in a Web Worker. CPU-only browsers use
+[U²-Netp](https://huggingface.co/BritishWerewolf/U-2-Netp) (Apache-2.0), GPU-enabled
+browsers use [BiRefNet Lite 512](https://huggingface.co/shozebDev/birefnet-lite-512-onnx)
+(MIT) with CPU fallback, and portrait mode uses
+[MODNet](https://huggingface.co/Xenova/modnet) (Apache-2.0). Models download on first
+use and are cached by the browser; image pixels are processed locally.
