@@ -554,7 +554,11 @@ export async function processData(
         } catch {
           throw new Error(`Line ${index + 1} is not valid JSON.`);
         }
-        if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed))
+        if (
+          parsed === null ||
+          typeof parsed !== "object" ||
+          Array.isArray(parsed)
+        )
           throw new Error(`Line ${index + 1} must be a JSON object.`);
         return parsed as Record<string, unknown>;
       });
@@ -758,13 +762,14 @@ export async function processData(
     );
     if (options.removeEmptyColumns === true) {
       const width = Math.max(...out.map((row) => row.length));
-      const keepIndexes = Array.from({ length: width }, (_, index) => index)
-        .filter((index) =>
-          out.some(
-            (row, rowIndex) =>
-              rowIndex > 0 && (row[index] ?? "").trim() !== "",
-          ),
-        );
+      const keepIndexes = Array.from(
+        { length: width },
+        (_, index) => index,
+      ).filter((index) =>
+        out.some(
+          (row, rowIndex) => rowIndex > 0 && (row[index] ?? "").trim() !== "",
+        ),
+      );
       out = out.map((row) => keepIndexes.map((index) => row[index] ?? ""));
     }
     return {

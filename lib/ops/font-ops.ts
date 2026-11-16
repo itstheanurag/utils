@@ -76,14 +76,12 @@ function mapMath(
       const code = char.codePointAt(0) ?? 0;
       if (char >= "A" && char <= "Z") {
         return (
-          upperExceptions[char] ??
-          String.fromCodePoint(upperBase + code - 65)
+          upperExceptions[char] ?? String.fromCodePoint(upperBase + code - 65)
         );
       }
       if (char >= "a" && char <= "z") {
         return (
-          lowerExceptions[char] ??
-          String.fromCodePoint(lowerBase + code - 97)
+          lowerExceptions[char] ?? String.fromCodePoint(lowerBase + code - 97)
         );
       }
       if (digitBase && char >= "0" && char <= "9") {
@@ -215,13 +213,7 @@ export const fontStyles: FontStyle[] = [
     id: "double-struck",
     label: "Double-struck",
     transform: (text) =>
-      mapMath(
-        text,
-        0x1d538,
-        0x1d552,
-        0x1d7d8,
-        DOUBLE_STRUCK_UPPER,
-      ),
+      mapMath(text, 0x1d538, 0x1d552, 0x1d7d8, DOUBLE_STRUCK_UPPER),
   },
   {
     id: "fraktur",

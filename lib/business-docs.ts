@@ -1,8 +1,5 @@
 export type BusinessDocKind =
-  | "invoice"
-  | "quote"
-  | "receipt"
-  | "purchase-order";
+  "invoice" | "quote" | "receipt" | "purchase-order";
 
 export type BusinessDocConfig = {
   title: string;

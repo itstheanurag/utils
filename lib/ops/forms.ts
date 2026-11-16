@@ -902,7 +902,12 @@ export const formSchemas: Record<string, FormSchema> = {
   },
   "business-quote": {
     fields: [
-      { key: "from", label: "From", type: "text", defaultValue: "Studio North" },
+      {
+        key: "from",
+        label: "From",
+        type: "text",
+        defaultValue: "Studio North",
+      },
       {
         key: "to",
         label: "Prepared for",
@@ -946,8 +951,18 @@ export const formSchemas: Record<string, FormSchema> = {
   },
   receipt: {
     fields: [
-      { key: "from", label: "From", type: "text", defaultValue: "Studio North" },
-      { key: "to", label: "Received from", type: "text", defaultValue: "Acme Inc." },
+      {
+        key: "from",
+        label: "From",
+        type: "text",
+        defaultValue: "Studio North",
+      },
+      {
+        key: "to",
+        label: "Received from",
+        type: "text",
+        defaultValue: "Acme Inc.",
+      },
       {
         key: "number",
         label: "Receipt number",
@@ -1033,15 +1048,26 @@ export const formSchemas: Record<string, FormSchema> = {
       },
     ],
     contentLabel: "Items and notes",
-    contentPlaceholder: "500 × recycled A4 notebooks, delivered within 10 days.",
+    contentPlaceholder:
+      "500 × recycled A4 notebooks, delivered within 10 days.",
     contentRows: 4,
     submitLabel: "Generate purchase order",
     preview: "html",
   },
   "payment-reminder": {
     fields: [
-      { key: "from", label: "Your name or company", type: "text", defaultValue: "Studio North" },
-      { key: "client", label: "Client", type: "text", defaultValue: "Acme Inc." },
+      {
+        key: "from",
+        label: "Your name or company",
+        type: "text",
+        defaultValue: "Studio North",
+      },
+      {
+        key: "client",
+        label: "Client",
+        type: "text",
+        defaultValue: "Acme Inc.",
+      },
       {
         key: "invoice",
         label: "Invoice number",
@@ -1086,7 +1112,12 @@ export const formSchemas: Record<string, FormSchema> = {
         type: "text",
         defaultValue: "Studio North",
       },
-      { key: "client", label: "Client", type: "text", defaultValue: "Acme Inc." },
+      {
+        key: "client",
+        label: "Client",
+        type: "text",
+        defaultValue: "Acme Inc.",
+      },
       {
         key: "project",
         label: "Project",
@@ -1534,7 +1565,7 @@ export const formSchemas: Record<string, FormSchema> = {
       },
     ],
     contentLabel: "SVG markup",
-    contentPlaceholder: "<svg xmlns=\"http://www.w3.org/2000/svg\" …>",
+    contentPlaceholder: '<svg xmlns="http://www.w3.org/2000/svg" …>',
     contentRows: 12,
     submitLabel: "Optimize SVG",
   },
