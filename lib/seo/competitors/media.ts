@@ -65,7 +65,8 @@ export const mediaCompetitors: Competitor[] = [
     url: "https://www.veed.io/",
     categorySlugs: ["video", "social", "subtitle"],
     pricing: "freemium",
-    freeTier: "Free plan with limited exports and watermark; paid plans available",
+    freeTier:
+      "Free plan with limited exports and watermark; paid plans available",
     accountRequired: true,
     uploadsFiles: true,
     batch: false,

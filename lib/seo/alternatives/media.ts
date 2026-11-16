@@ -80,8 +80,7 @@ export const mediaAlternatives: AlternativePage[] = [
       {
         name: "FreeConvert",
         href: "https://www.freeconvert.com/video-trimmer",
-        bestFor:
-          "A cloud trim or conversion with a free daily allowance.",
+        bestFor: "A cloud trim or conversion with a free daily allowance.",
         pricing: "Free tier; paid plans",
         pros: [
           "20 free conversion minutes per day.",
@@ -113,8 +112,7 @@ export const mediaAlternatives: AlternativePage[] = [
       {
         name: "FFmpeg",
         href: "https://ffmpeg.org/",
-        bestFor:
-          "Scripted trims, conversions and batch video processing.",
+        bestFor: "Scripted trims, conversions and batch video processing.",
         pricing: "Free, open source",
         pros: [
           "Extremely broad codec and format support.",
@@ -130,7 +128,14 @@ export const mediaAlternatives: AlternativePage[] = [
     matrix: [
       {
         feature: "Free tier",
-        values: ["Unlimited", "Limited", "Limited", "20 min/day", "Unlimited", "Unlimited"],
+        values: [
+          "Unlimited",
+          "Limited",
+          "Limited",
+          "20 min/day",
+          "Unlimited",
+          "Unlimited",
+        ],
       },
       {
         feature: "Processes locally",
@@ -231,8 +236,7 @@ export const mediaAlternatives: AlternativePage[] = [
       {
         name: "Kapwing",
         href: "https://www.kapwing.com/",
-        bestFor:
-          "A browser editor with templates, captions and AI features.",
+        bestFor: "A browser editor with templates, captions and AI features.",
         pricing: "Free tier; paid plans",
         pros: [
           "Templates and social formatting.",
@@ -265,8 +269,7 @@ export const mediaAlternatives: AlternativePage[] = [
       {
         name: "FreeConvert",
         href: "https://www.freeconvert.com/video-trimmer",
-        bestFor:
-          "A cloud trim or conversion with a free daily allowance.",
+        bestFor: "A cloud trim or conversion with a free daily allowance.",
         pricing: "Free tier; paid plans",
         pros: [
           "20 free conversion minutes per day.",
@@ -298,8 +301,7 @@ export const mediaAlternatives: AlternativePage[] = [
       {
         name: "FFmpeg",
         href: "https://ffmpeg.org/",
-        bestFor:
-          "Scripted trims, conversions and batch processing.",
+        bestFor: "Scripted trims, conversions and batch processing.",
         pricing: "Free, open source",
         pros: [
           "Extremely broad codec and format support.",
@@ -315,7 +317,14 @@ export const mediaAlternatives: AlternativePage[] = [
     matrix: [
       {
         feature: "Free tier",
-        values: ["Unlimited", "Limited", "Limited", "20 min/day", "Unlimited", "Unlimited"],
+        values: [
+          "Unlimited",
+          "Limited",
+          "Limited",
+          "20 min/day",
+          "Unlimited",
+          "Unlimited",
+        ],
       },
       {
         feature: "Processes locally",
@@ -416,8 +425,7 @@ export const mediaAlternatives: AlternativePage[] = [
       {
         name: "Kapwing",
         href: "https://www.kapwing.com/",
-        bestFor:
-          "A browser editor with templates, captions and AI features.",
+        bestFor: "A browser editor with templates, captions and AI features.",
         pricing: "Free tier; paid plans",
         pros: [
           "Templates and social formatting.",
@@ -433,8 +441,7 @@ export const mediaAlternatives: AlternativePage[] = [
       {
         name: "Clideo",
         href: "https://clideo.com/",
-        bestFor:
-          "A lighter browser toolbox for trimming and subtitles.",
+        bestFor: "A lighter browser toolbox for trimming and subtitles.",
         pricing: "Free plan; paid plans",
         pros: [
           "Simple, focused video tools.",
@@ -467,8 +474,7 @@ export const mediaAlternatives: AlternativePage[] = [
       {
         name: "HandBrake",
         href: "https://handbrake.fr/",
-        bestFor:
-          "Local transcoding without watermarks or export limits.",
+        bestFor: "Local transcoding without watermarks or export limits.",
         pricing: "Free, open source",
         pros: [
           "Runs entirely on your computer.",
@@ -483,8 +489,7 @@ export const mediaAlternatives: AlternativePage[] = [
       {
         name: "FFmpeg",
         href: "https://ffmpeg.org/",
-        bestFor:
-          "Scripted editing, subtitle muxing and batch conversion.",
+        bestFor: "Scripted editing, subtitle muxing and batch conversion.",
         pricing: "Free, open source",
         pros: [
           "Extremely broad codec and subtitle support.",
@@ -500,7 +505,14 @@ export const mediaAlternatives: AlternativePage[] = [
     matrix: [
       {
         feature: "Free tier",
-        values: ["Unlimited", "Limited", "Limited", "20 min/day", "Unlimited", "Unlimited"],
+        values: [
+          "Unlimited",
+          "Limited",
+          "Limited",
+          "20 min/day",
+          "Unlimited",
+          "Unlimited",
+        ],
       },
       {
         feature: "Processes locally",

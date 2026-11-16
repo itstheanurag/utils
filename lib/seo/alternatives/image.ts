@@ -1,7 +1,7 @@
 import type { AlternativePage } from "../types";
 import { requireCompetitor } from "../competitors";
 export const imageAlternatives: AlternativePage[] = [
-{
+  {
     slug: "tinypng",
     competitor: requireCompetitor("tinypng"),
     intro:
@@ -190,7 +190,7 @@ export const imageAlternatives: AlternativePage[] = [
     related: ["squoosh"],
     reviewed: "2026-11-12",
   },
-{
+  {
     slug: "squoosh",
     competitor: requireCompetitor("squoosh"),
     intro:
@@ -389,7 +389,7 @@ export const imageAlternatives: AlternativePage[] = [
     related: ["tinypng"],
     reviewed: "2026-11-12",
   },
-{
+  {
     slug: "photopea",
     competitor: requireCompetitor("photopea"),
     intro:

@@ -1,6 +1,6 @@
 import type { FormatComparison } from "../types";
 export const mediaComparisons: FormatComparison[] = [
-{
+  {
     slug: "srt-vs-vtt",
     a: {
       name: "SRT",
@@ -138,7 +138,7 @@ export const mediaComparisons: FormatComparison[] = [
     related: ["mp4-vs-webm", "mp3-vs-wav"],
     reviewed: "2026-11-12",
   },
-{
+  {
     slug: "mp3-vs-wav",
     a: {
       name: "MP3",
@@ -276,7 +276,7 @@ export const mediaComparisons: FormatComparison[] = [
     related: ["mp4-vs-webm", "srt-vs-vtt"],
     reviewed: "2026-11-12",
   },
-{
+  {
     slug: "mp4-vs-webm",
     a: {
       name: "MP4",

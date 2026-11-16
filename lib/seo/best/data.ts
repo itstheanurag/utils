@@ -1,6 +1,6 @@
 import type { BestPage } from "../types";
 export const dataBest: BestPage[] = [
-{
+  {
     slug: "free-json-formatters",
     title: "Best free JSON formatters and validators in 2026",
     intro:
@@ -53,8 +53,7 @@ export const dataBest: BestPage[] = [
       {
         name: "JSONLint",
         href: "https://jsonlint.com/",
-        bestFor:
-          "A focused validator that points to syntax errors quickly.",
+        bestFor: "A focused validator that points to syntax errors quickly.",
         pricing: "Free",
         pros: [
           "Clear validation errors and line references.",
@@ -71,8 +70,7 @@ export const dataBest: BestPage[] = [
       {
         name: "Chrome DevTools",
         href: "https://developer.chrome.com/docs/devtools/",
-        bestFor:
-          "Inspecting JSON responses without leaving the browser.",
+        bestFor: "Inspecting JSON responses without leaving the browser.",
         pricing: "Free",
         pros: [
           "Built into Chrome with no install.",
@@ -89,8 +87,7 @@ export const dataBest: BestPage[] = [
       {
         name: "Visual Studio Code",
         href: "https://code.visualstudio.com/",
-        bestFor:
-          "Editing and formatting JSON as part of a real project.",
+        bestFor: "Editing and formatting JSON as part of a real project.",
         pricing: "Free",
         pros: [
           "Built-in JSON formatting and validation.",
@@ -137,7 +134,8 @@ export const dataBest: BestPage[] = [
           "Local-first tools such as utils.sbs, VS Code and jq avoid uploading your JSON. Browser tools should state their processing model; verify before pasting secrets or customer data.",
       },
       {
-        question: "What is the difference between formatting and validating JSON?",
+        question:
+          "What is the difference between formatting and validating JSON?",
         answer:
           "Formatting adds indentation to make the structure readable. Validating checks that the syntax is correct and reports where it is not. A good tool can do both.",
       },

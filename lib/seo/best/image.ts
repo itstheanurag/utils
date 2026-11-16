@@ -1,6 +1,6 @@
 import type { BestPage } from "../types";
 export const imageBest: BestPage[] = [
-{
+  {
     slug: "free-image-compressors",
     title: "Best free image compressors in 2026",
     intro:
@@ -194,8 +194,7 @@ export const imageBest: BestPage[] = [
       {
         name: "CloudConvert",
         href: "https://cloudconvert.com/",
-        bestFor:
-          "A broad cloud converter with a free daily credit allowance.",
+        bestFor: "A broad cloud converter with a free daily credit allowance.",
         pricing: "Free tier; paid credits and subscriptions",
         pros: [
           "Very broad format coverage.",
@@ -213,8 +212,7 @@ export const imageBest: BestPage[] = [
       {
         name: "Convertio",
         href: "https://convertio.co/",
-        bestFor:
-          "A familiar cloud converter with many image format pairs.",
+        bestFor: "A familiar cloud converter with many image format pairs.",
         pricing: "Free tier; paid plans from $6.99/month billed yearly",
         pros: [
           "Large conversion catalogue.",

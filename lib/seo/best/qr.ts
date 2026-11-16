@@ -18,8 +18,7 @@ export const qrBest: BestPage[] = [
         name: "utils.sbs QR tools",
         href: "/tools/qr-code-generator",
         ours: true,
-        bestFor:
-          "A quick, private QR code with no account or expiry.",
+        bestFor: "A quick, private QR code with no account or expiry.",
         pricing: "Free",
         pros: [
           "Generates QR codes locally in the browser.",
@@ -36,8 +35,7 @@ export const qrBest: BestPage[] = [
       {
         name: "QR Code Monkey",
         href: "https://www.qrcode-monkey.com/",
-        bestFor:
-          "Free customisation with colours, logos and vector export.",
+        bestFor: "Free customisation with colours, logos and vector export.",
         pricing: "Free",
         pros: [
           "Free without an account for standard codes.",
@@ -54,8 +52,7 @@ export const qrBest: BestPage[] = [
       {
         name: "QRCode Generator",
         href: "https://www.qr-code-generator.com/",
-        bestFor:
-          "Dynamic QR codes and scan tracking through a hosted service.",
+        bestFor: "Dynamic QR codes and scan tracking through a hosted service.",
         pricing: "Free tier; paid plans",
         pros: [
           "Dynamic codes that can be edited after printing.",
@@ -73,8 +70,7 @@ export const qrBest: BestPage[] = [
       {
         name: "Canva",
         href: "https://www.canva.com/qr-code-generator/",
-        bestFor:
-          "Adding a QR code to a design inside Canva.",
+        bestFor: "Adding a QR code to a design inside Canva.",
         pricing: "Free tier; paid Pro plan",
         pros: [
           "Integrated with Canva designs and templates.",
@@ -92,8 +88,7 @@ export const qrBest: BestPage[] = [
       {
         name: "Adobe Express",
         href: "https://www.adobe.com/express/feature/qr-code-generator",
-        bestFor:
-          "Creating a QR code alongside Adobe Express designs.",
+        bestFor: "Creating a QR code alongside Adobe Express designs.",
         pricing: "Free tier; paid plans",
         pros: [
           "Simple browser generator.",
@@ -111,8 +106,7 @@ export const qrBest: BestPage[] = [
       {
         name: "Bitly",
         href: "https://bitly.com/pages/products/qr-codes",
-        bestFor:
-          "QR codes tied to short links and click analytics.",
+        bestFor: "QR codes tied to short links and click analytics.",
         pricing: "Free tier; paid plans",
         pros: [
           "QR codes connected to Bitly link management.",

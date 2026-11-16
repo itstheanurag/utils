@@ -1,6 +1,6 @@
 import type { BestPage } from "../types";
 export const securityBest: BestPage[] = [
-{
+  {
     slug: "free-password-generators",
     title: "Best free password generators in 2026",
     intro:
@@ -90,8 +90,7 @@ export const securityBest: BestPage[] = [
         name: "utils.sbs Passphrase Generator",
         href: "/tools/passphrase-generator",
         ours: true,
-        bestFor:
-          "Creating a memorable multi-word passphrase locally.",
+        bestFor: "Creating a memorable multi-word passphrase locally.",
         pricing: "Free",
         pros: [
           "Runs locally in the browser.",
@@ -108,8 +107,7 @@ export const securityBest: BestPage[] = [
       {
         name: "OpenSSL rand",
         href: "https://www.openssl.org/",
-        bestFor:
-          "Generating random values in a script or terminal.",
+        bestFor: "Generating random values in a script or terminal.",
         pricing: "Free, open source",
         pros: [
           "Uses the operating system's cryptographic random source.",
