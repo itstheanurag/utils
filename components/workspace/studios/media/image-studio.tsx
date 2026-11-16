@@ -519,10 +519,11 @@ const ACTION_DETAILS: Record<
     tip: "Base64 is about a third larger than the binary file.",
   },
   split: {
-    title: "Slice into tiles",
-    description: "Cut the image into a rows × columns grid and download a ZIP.",
+    title: "Slice into strips",
+    description:
+      "Cut the image into 2–20 equal vertical or horizontal pieces and download a ZIP.",
     run: "Split image",
-    tip: "Useful for social grids, puzzles and sprite sheets.",
+    tip: "Useful for social grids, puzzles, sprite sheets and carousels.",
   },
   favicon: {
     title: "Generate a favicon kit",

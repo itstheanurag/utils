@@ -117,36 +117,49 @@ export const exportOperations = {
     };
   },
   split: async ({ options, image, name }) => {
-    const rows = clamp(toNumber(options.rows, 2), 1, 12);
-    const cols = clamp(toNumber(options.cols, 2), 1, 12);
-    const tileW = Math.floor(image.naturalWidth / cols);
-    const tileH = Math.floor(image.naturalHeight / rows);
+    const count = clamp(Math.round(toNumber(options.count, 4)), 2, 20);
+    const direction = String(options.direction ?? "columns");
+    const format = formatFromOption(options.format, "png");
+    const width = image.naturalWidth;
+    const height = image.naturalHeight;
+    const cuts = Array.from(
+      { length: count + 1 },
+      (_, index) => (index / count) * (direction === "rows" ? height : width),
+    ).map(Math.round);
+    const shortest = Math.min(
+      ...cuts.slice(1).map((cut, index) => cut - cuts[index]),
+    );
+    if (shortest < 1) {
+      throw new Error(
+        `This image is too small to split into ${count} pieces. Use fewer pieces or a larger image.`,
+      );
+    }
+
     const zip = new JSZip();
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < cols; col++) {
-        const c = canvas(tileW, tileH);
-        ctxOf(c).drawImage(
-          image,
-          col * tileW,
-          row * tileH,
-          tileW,
-          tileH,
-          0,
-          0,
-          tileW,
-          tileH,
-        );
-        zip.file(
-          `${name}-r${row + 1}-c${col + 1}.png`,
-          await canvasToBlob(c, "image/png"),
-        );
-      }
+    const digits = String(count).length;
+    for (let index = 0; index < count; index++) {
+      const x = direction === "rows" ? 0 : cuts[index];
+      const y = direction === "rows" ? cuts[index] : 0;
+      const tileW =
+        direction === "rows" ? width : cuts[index + 1] - cuts[index];
+      const tileH =
+        direction === "rows" ? cuts[index + 1] - cuts[index] : height;
+      const c = canvas(tileW, tileH);
+      ctxOf(c).drawImage(image, x, y, tileW, tileH, 0, 0, tileW, tileH);
+      zip.file(
+        `${name}-${String(index + 1).padStart(digits, "0")}.${format.ext}`,
+        await canvasToBlob(
+          c,
+          format.mime,
+          format.ext === "png" ? undefined : 0.92,
+        ),
+      );
     }
     const blob = await zip.generateAsync({ type: "blob" });
     return {
       blob,
-      filename: `${name}-tiles.zip`,
-      meta: `${rows * cols} tiles`,
+      filename: `${name}-split.zip`,
+      meta: `${count} ${direction === "rows" ? "horizontal" : "vertical"} slices`,
     };
   },
   "strip-metadata": async ({ options, image, name, file }) => {

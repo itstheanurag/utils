@@ -77,7 +77,7 @@ export const image: Row[] = [
   [
     "image-splitter",
     "Image Splitter",
-    "Slice an image into a grid of tiles and download them as a ZIP.",
+    "Split an image into up to 20 equal strips and download them as a ZIP.",
     "image",
     "split",
   ],
