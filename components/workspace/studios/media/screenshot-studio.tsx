@@ -1,4 +1,11 @@
 "use client";
+import { fitScreenshotFrame } from "@/lib/studio/screenshot-frame";
+import { BackgroundPicker } from "@/components/studio/background-picker";
+import {
+  BACKGROUND_PRESETS,
+  backgroundPresetCss,
+  paintBackgroundPreset,
+} from "@/lib/studio/background-presets";
 
 import { useEffect, useRef, useState } from "react";
 import {
@@ -81,6 +88,7 @@ type Annotation = {
 };
 
 type Background = {
+  preset?: string;
   id: string;
   name: string;
   colors: string[];
@@ -407,7 +415,18 @@ const FORMATS = [
   ["webp", "WebP"],
 ] as const;
 
+BACKGROUNDS.push(
+  ...BACKGROUND_PRESETS.map((p) => ({
+    id: `preset:${p.id}`,
+    preset: p.id,
+    name: p.name,
+    colors: [...p.colors],
+    group: "Wallpapers",
+  })),
+);
+
 function backgroundCss(background: Background): string {
+  if (background.preset) return backgroundPresetCss(background.preset);
   const stops = background.colors.join(", ");
   if (background.kind === "solid") return background.colors[0];
   if (background.kind === "radial")
@@ -478,6 +497,82 @@ function annotationCenter(annotation: Annotation) {
   };
 }
 
+function ScreenshotThumbnail({
+  src,
+  backdrop,
+  frame = "light",
+  shadow = "soft",
+  radius = 16,
+  inset = 16,
+  barHeight = 46,
+}: {
+  src?: string;
+  backdrop: string;
+  frame?: "none" | "light" | "dark";
+  shadow?: "none" | "soft" | "strong";
+  radius?: number;
+  inset?: number;
+  barHeight?: number;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden"
+      style={{ background: backdrop, padding: `${inset}%` }}
+    >
+      <span
+        className="block w-full overflow-hidden bg-white"
+        style={{
+          borderRadius: radius / 4,
+          boxShadow:
+            shadow === "none"
+              ? "none"
+              : shadow === "strong"
+                ? "0 8px 16px rgba(0,0,0,.45)"
+                : "0 4px 8px rgba(0,0,0,.22)",
+        }}
+      >
+        {frame !== "none" && (
+          <span
+            className="flex h-3 items-center gap-0.5 px-1.5"
+            style={{
+              background: frame === "dark" ? "#292929" : "#f0f0f0",
+              height: Math.max(6, Math.min(40, barHeight / 4)),
+            }}
+          >
+            {["#fb7185", "#fbbf24", "#4ade80"].map((color) => (
+              <span
+                key={color}
+                className="h-1 w-1 rounded-full"
+                style={{ background: color }}
+              />
+            ))}
+            <span className="ml-1 h-1 w-1/2 rounded bg-black/10" />
+          </span>
+        )}
+        {src ? (
+          <span
+            className="block aspect-[16/10] bg-cover bg-top"
+            style={{ backgroundImage: `url(${JSON.stringify(src)})` }}
+          />
+        ) : (
+          <span className="flex aspect-[16/10] gap-2 bg-[#faf9f6] p-2">
+            <span className="w-1/5 rounded-sm bg-[#e7e5e0]" />
+            <span className="flex-1 space-y-1.5">
+              <span className="block h-1.5 w-2/3 rounded bg-[#b9b5ad]" />
+              <span className="block h-1 w-full rounded bg-[#e7e5e0]" />
+              <span className="grid grid-cols-2 gap-1 pt-1">
+                <span className="h-5 rounded bg-[#ddd5f2]" />
+                <span className="h-5 rounded bg-[#d5e7df]" />
+              </span>
+            </span>
+          </span>
+        )}
+      </span>
+    </span>
+  );
+}
+
 export function ScreenshotStudio({
   variant = "page",
 }: {
@@ -485,7 +580,7 @@ export function ScreenshotStudio({
 }) {
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [imageName, setImageName] = useState<string | null>(null);
-  const [tool, setTool] = useState<Tool>("move");
+  const [tool, setTool] = useState<Tool>("frame");
   const [annotations, setAnnotations] = useState<Annotation[]>([]);
   const [draft, setDraft] = useState<Annotation | null>(null);
   const [text, setText] = useState("Add your note");
@@ -496,8 +591,10 @@ export function ScreenshotStudio({
   const [backgroundId, setBackgroundId] = useState("paper");
   const [padding, setPadding] = useState(64);
   const [frameRadius, setFrameRadius] = useState(16);
+  const [frameHeight, setFrameHeight] = useState(46);
   const [imageRadius, setImageRadius] = useState(10);
   const [imageScale, setImageScale] = useState(1);
+  const [previewZoom, setPreviewZoom] = useState(0);
   const [shadow, setShadow] = useState<"none" | "soft" | "strong">("soft");
   const [frame, setFrame] = useState<"none" | "light" | "dark">("light");
   const [url, setUrl] = useState("utils.sbs");
@@ -532,7 +629,10 @@ export function ScreenshotStudio({
     return image ? image.naturalWidth / image.naturalHeight : 16 / 9;
   })();
 
-  const frameBarBase = frame === "none" ? 0 : 46;
+  const frameBarBase =
+    frame === "none"
+      ? 0
+      : frameHeight * (image ? image.naturalWidth / 1000 : 1);
 
   // Size the composition so the screenshot can be drawn at its native
   // resolution. This keeps exports sharp instead of upscaling a fixed
@@ -551,8 +651,9 @@ export function ScreenshotStudio({
 
   const baseHeight = Math.max(1, Math.round(baseWidth / aspectRatio));
 
-  const background =
-    BACKGROUNDS.find((item) => item.id === backgroundId) ?? BACKGROUNDS[0];
+  const background: Background = backgroundId.startsWith("color:")
+    ? { ...BACKGROUNDS[0], kind: "solid", colors: [backgroundId.slice(6)] }
+    : (BACKGROUNDS.find((item) => item.id === backgroundId) ?? BACKGROUNDS[0]);
 
   function resetAnnotations() {
     setAnnotations([]);
@@ -733,7 +834,9 @@ export function ScreenshotStudio({
     scale: number,
   ) {
     const kind = background.kind ?? "linear";
-    if (kind === "solid") {
+    if (background.preset) {
+      paintBackgroundPreset(ctx, background.preset, width, height);
+    } else if (kind === "solid") {
       ctx.fillStyle = background.colors[0];
       ctx.fillRect(0, 0, width, height);
     } else if (kind === "radial") {
@@ -802,21 +905,26 @@ export function ScreenshotStudio({
     const pad = padding * scale;
     const contentW = width - pad * 2;
     const contentH = height - pad * 2;
-    const frameBar = frame === "none" ? 0 : 46 * scale;
-    const fitW = Math.max(40, contentW);
-    const fitH = Math.max(40, contentH - frameBar);
-    const ratio =
-      Math.min(fitW / image.naturalWidth, fitH / image.naturalHeight) *
-      imageScale;
-    const drawW = image.naturalWidth * ratio;
-    const drawH = image.naturalHeight * ratio;
+    const fitted = fitScreenshotFrame(
+      image.naturalWidth,
+      image.naturalHeight,
+      Math.max(40, contentW),
+      Math.max(40, contentH),
+      imageScale,
+      frame === "none" ? 0 : frameHeight,
+    );
+    const drawW = fitted.width,
+      drawH = fitted.height,
+      frameBar = fitted.barHeight;
+    const chromeScale = fitted.chromeScale;
     const x = pad + (contentW - drawW) / 2;
     const y = pad + (contentH - frameBar - drawH) / 2;
     const cardX = x;
     const cardY = y;
     const cardW = drawW;
     const cardH = drawH + frameBar;
-    const cardRadius = (frame === "none" ? imageRadius : frameRadius) * scale;
+    const cardRadius =
+      frame === "none" ? imageRadius * scale : frameRadius * chromeScale;
 
     if (frame !== "none" || shadow !== "none") {
       ctx.save();
@@ -836,62 +944,100 @@ export function ScreenshotStudio({
       ctx.save();
       roundRect(ctx, cardX, cardY, cardW, cardH, cardRadius);
       ctx.clip();
-      ctx.fillStyle = frame === "dark" ? "#2b241d" : "#f4ede4";
+      ctx.fillStyle = frame === "dark" ? "#292b30" : "#f4f5f7";
       ctx.fillRect(cardX, cardY, cardW, chromeHeight);
 
       const dotY = cardY + chromeHeight / 2;
-      const dotR = 3.6 * scale;
+      const dotR = 3.6 * chromeScale;
       ["#f87171", "#fbbf24", "#4ade80"].forEach((dot, index) => {
         ctx.beginPath();
-        ctx.arc(cardX + (16 + index * 13) * scale, dotY, dotR, 0, Math.PI * 2);
+        ctx.arc(
+          cardX + (16 + index * 13) * chromeScale,
+          dotY,
+          dotR,
+          0,
+          Math.PI * 2,
+        );
         ctx.fillStyle = dot;
         ctx.fill();
       });
 
-      const pillX = cardX + 58 * scale;
-      const pillW = Math.max(24 * scale, cardW - (pillX - cardX) - 16 * scale);
-      const pillH = Math.min(26 * scale, chromeHeight - 14 * scale);
+      const pillX = cardX + 76 * chromeScale;
+      const pillW = Math.max(
+        24 * chromeScale,
+        cardW - (pillX - cardX) - 44 * chromeScale,
+      );
+      const pillH = Math.min(30 * chromeScale, chromeHeight - 14 * chromeScale);
       ctx.fillStyle = frame === "dark" ? "#17130f" : "#ffffff";
-      roundRect(ctx, pillX, dotY - pillH / 2, pillW, pillH, pillH / 2);
+      roundRect(ctx, pillX, dotY - pillH / 2, pillW, pillH, 7 * chromeScale);
       ctx.fill();
       if (frame === "light") {
         ctx.strokeStyle = "rgba(28,24,19,0.08)";
-        ctx.lineWidth = Math.max(1, scale);
+        ctx.lineWidth = Math.max(1, chromeScale);
         ctx.stroke();
       }
 
       const mutedText = frame === "dark" ? "#b7ab9c" : "#8b8175";
-      const lockX = pillX + 12 * scale;
-      const lockW = 7 * scale;
-      const lockH = 5.5 * scale;
+      const lockX = pillX + 10 * chromeScale;
+      const lockW = 7 * chromeScale;
+      const lockH = 5.5 * chromeScale;
       ctx.strokeStyle = mutedText;
-      ctx.lineWidth = Math.max(1, 1.1 * scale);
+      ctx.lineWidth = Math.max(1, 1.1 * chromeScale);
       ctx.beginPath();
       ctx.arc(lockX + lockW / 2, dotY - lockH / 2, lockW * 0.36, Math.PI, 0);
       ctx.stroke();
       ctx.fillStyle = mutedText;
-      roundRect(ctx, lockX, dotY - 1 * scale, lockW, lockH, 1.2 * scale);
+      roundRect(
+        ctx,
+        lockX,
+        dotY - 1 * chromeScale,
+        lockW,
+        lockH,
+        1.2 * chromeScale,
+      );
       ctx.fill();
 
-      ctx.fillStyle = frame === "dark" ? "#e5ddd2" : "#5f574d";
-      ctx.font = `500 ${10.5 * scale}px "Instrument Sans", sans-serif`;
+      ctx.fillStyle = frame === "dark" ? "#f5f1eb" : "#332d26";
+      ctx.font = `500 ${Math.min(13 * chromeScale, pillH * 0.65)}px "Instrument Sans", sans-serif`;
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      const textX = lockX + lockW + 7 * scale;
+      const textX = lockX + lockW + 7 * chromeScale;
       ctx.save();
-      roundRect(ctx, pillX, dotY - pillH / 2, pillW, pillH, pillH / 2);
+      roundRect(ctx, pillX, dotY - pillH / 2, pillW, pillH, 7 * chromeScale);
       ctx.clip();
       ctx.fillText(
         url.trim() || "utils.sbs",
         textX,
         dotY,
-        Math.max(10, pillX + pillW - textX - 10 * scale),
+        Math.max(10, pillX + pillW - textX - 10 * chromeScale),
       );
       ctx.restore();
+      ctx.fillStyle = mutedText;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.arc(
+          cardX + cardW - (25 - i * 5) * chromeScale,
+          dotY,
+          1.3 * chromeScale,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fill();
+      }
+      ctx.strokeStyle = frame === "dark" ? "#ffffff14" : "#0000000d";
+      ctx.lineWidth = chromeScale;
+      ctx.beginPath();
+      ctx.moveTo(cardX, cardY + chromeHeight - 0.5 * chromeScale);
+      ctx.lineTo(cardX + cardW, cardY + chromeHeight - 0.5 * chromeScale);
+      ctx.stroke();
       ctx.restore();
     }
 
     ctx.save();
+    if (frame !== "none") {
+      roundRect(ctx, cardX, cardY, cardW, cardH, cardRadius);
+      ctx.clip();
+    }
     if (frame === "none") {
       roundedRectCorners(ctx, x, y, drawW, drawH, [
         imageRadius * scale,
@@ -1043,6 +1189,7 @@ export function ScreenshotStudio({
     backgroundId,
     padding,
     frameRadius,
+    frameHeight,
     imageRadius,
     imageScale,
     shadow,
@@ -1452,58 +1599,76 @@ export function ScreenshotStudio({
     <StudioPanel
       eyebrow="Backdrop"
       title="Choose a background"
-      description="Grouped by mood. Gradients, glows and solids are baked into the export."
+      description="Abstract wallpapers and gradients, shared across the studios."
     >
       <div className="space-y-4">
-        {backgroundGroups.map((group) => (
-          <div key={group}>
-            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted/70">
-              {group}
-            </p>
-            <div className="mt-1.5 grid grid-cols-2 gap-2">
-              {BACKGROUNDS.filter((item) => item.group === group).map(
-                (item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setBackgroundId(item.id)}
-                    aria-label={item.name}
-                    className={cn(
-                      "group relative overflow-hidden rounded-xl border text-left transition duration-150",
-                      backgroundId === item.id
-                        ? "border-ink ring-2 ring-ink"
-                        : "border-line hover:border-ink/40",
-                    )}
-                  >
-                    <span
-                      className="block h-16 w-full"
-                      style={{ background: backgroundCss(item) }}
-                    />
-                    <span className="flex items-center justify-between gap-2 border-t border-line/70 bg-card px-2 py-1.5">
-                      <span className="truncate text-[10px] font-medium">
-                        {item.name}
-                      </span>
-                      <span className="flex shrink-0 -space-x-0.5">
-                        {item.colors.slice(0, 3).map((color, index) => (
-                          <span
-                            key={`${color}-${index}`}
-                            className="h-2.5 w-2.5 rounded-full border border-white/70"
-                            style={{ background: color }}
-                          />
-                        ))}
-                      </span>
-                    </span>
-                    {backgroundId === item.id && (
-                      <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-ink text-paper">
-                        <Check className="h-2.5 w-2.5" />
-                      </span>
-                    )}
-                  </button>
-                ),
-              )}
-            </div>
-          </div>
-        ))}
+        <BackgroundPicker
+          value={background.preset}
+          color={background.colors[0]}
+          onColor={(color) => setBackgroundId(`color:${color}`)}
+          onChange={(id) => setBackgroundId(id ? `preset:${id}` : "paper")}
+        />
+        <details>
+          <summary className="cursor-pointer text-xs text-muted">
+            More backgrounds
+          </summary>
+          {backgroundGroups
+            .filter((g) => g !== "Wallpapers")
+            .map((group) => (
+              <div key={group}>
+                <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted/70">
+                  {group}
+                </p>
+                <div className="mt-1.5 grid grid-cols-2 gap-2">
+                  {BACKGROUNDS.filter((item) => item.group === group).map(
+                    (item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setBackgroundId(item.id)}
+                        aria-pressed={backgroundId === item.id}
+                        aria-label={item.name}
+                        className={cn(
+                          "group relative overflow-hidden rounded-xl border text-left transition duration-150",
+                          backgroundId === item.id
+                            ? "border-ink ring-2 ring-ink"
+                            : "border-line hover:border-ink/40",
+                        )}
+                      >
+                        <ScreenshotThumbnail
+                          src={image?.src}
+                          backdrop={backgroundCss(item)}
+                          frame={frame}
+                          shadow={shadow}
+                          radius={frameRadius}
+                          barHeight={frameHeight}
+                        />
+                        <span className="flex items-center justify-between gap-2 border-t border-line/70 bg-card px-2 py-1.5">
+                          <span className="truncate text-[10px] font-medium">
+                            {item.name}
+                          </span>
+                          <span className="flex shrink-0 -space-x-0.5">
+                            {item.colors.slice(0, 3).map((color, index) => (
+                              <span
+                                key={`${color}-${index}`}
+                                className="h-2.5 w-2.5 rounded-full border border-white/70"
+                                style={{ background: color }}
+                              />
+                            ))}
+                          </span>
+                        </span>
+                        {backgroundId === item.id && (
+                          <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-ink text-paper">
+                            <Check className="h-2.5 w-2.5" />
+                          </span>
+                        )}
+                      </button>
+                    ),
+                  )}
+                </div>
+              </div>
+            ))}
+        </details>
       </div>
     </StudioPanel>
   );
@@ -1524,6 +1689,7 @@ export function ScreenshotStudio({
             <button
               key={preset.id}
               type="button"
+              aria-pressed={selected}
               onClick={() => applyPreset(preset)}
               className={cn(
                 "group relative overflow-hidden rounded-xl border text-left transition duration-150",
@@ -1532,29 +1698,13 @@ export function ScreenshotStudio({
                   : "border-line hover:border-ink/40",
               )}
             >
-              <span className="flex h-16 items-center justify-center bg-paper-2/60 p-2.5">
-                <span
-                  className={cn(
-                    "block h-11 w-full border border-line bg-card/95",
-                    preset.frame === "dark" && "border-white/10 bg-ink/85",
-                    preset.frame === "none" && "border-transparent bg-card/80",
-                    preset.shadow === "soft" &&
-                      "shadow-[0_3px_8px_-2px_rgba(20,21,15,0.35)]",
-                    preset.shadow === "strong" &&
-                      "shadow-[0_6px_14px_-2px_rgba(20,21,15,0.5)]",
-                  )}
-                  style={{ borderRadius: preset.radius / 2 }}
-                >
-                  {preset.frame !== "none" && (
-                    <span className="flex h-3 items-center gap-0.5 rounded-t-md border-b border-line/60 bg-paper/80 px-1.5">
-                      <span className="h-1 w-1 rounded-full bg-[#f87171]" />
-                      <span className="h-1 w-1 rounded-full bg-[#fbbf24]" />
-                      <span className="h-1 w-1 rounded-full bg-[#4ade80]" />
-                      <span className="ml-1 h-1 w-8 rounded-full bg-line" />
-                    </span>
-                  )}
-                </span>
-              </span>
+              <ScreenshotThumbnail
+                src={image?.src}
+                backdrop={backgroundCss(background)}
+                frame={preset.frame}
+                shadow={preset.shadow}
+                radius={preset.radius}
+              />
               <span className="flex items-center justify-between gap-2 bg-card px-2.5 py-2">
                 <span className="text-[10px] font-medium">{preset.name}</span>
                 <span className="font-mono text-[8px] uppercase tracking-[0.1em] text-muted/60">
@@ -1587,6 +1737,7 @@ export function ScreenshotStudio({
             <button
               key={option.id}
               type="button"
+              aria-pressed={selected}
               onClick={() => setFrame(option.id)}
               className={cn(
                 "relative rounded-xl border p-2 text-left transition duration-150",
@@ -1630,6 +1781,28 @@ export function ScreenshotStudio({
         })}
       </div>
 
+      {frame !== "none" && (
+        <label className="mt-4 block text-xs text-muted">
+          Frame height{" "}
+          <span className="float-right font-mono text-[10px]">
+            {frameHeight}px
+          </span>
+          <input
+            aria-label="Frame height"
+            type="range"
+            min={24}
+            max={240}
+            step={2}
+            value={frameHeight}
+            onChange={(e) => setFrameHeight(Number(e.target.value))}
+            className="mt-3 h-5 w-full cursor-pointer accent-brand"
+          />
+          <span className="mt-1 block text-[10px] leading-relaxed text-muted">
+            Scale the title bar and address text together. Your screenshot stays
+            sharp.
+          </span>
+        </label>
+      )}
       {frame !== "none" && (
         <label className="mt-4 block text-[10px] font-medium text-ink/70">
           Address bar
@@ -1820,6 +1993,7 @@ export function ScreenshotStudio({
             <button
               key={option.id}
               type="button"
+              aria-pressed={selected}
               onClick={() => setShadow(option.id)}
               className={cn(
                 "relative rounded-xl border p-2 text-center transition duration-150",
@@ -1828,11 +2002,14 @@ export function ScreenshotStudio({
                   : "border-line hover:border-ink/40",
               )}
             >
-              <span className="flex h-14 items-center justify-center rounded-md bg-paper/60">
-                <span
-                  className={cn("h-7 w-10 rounded-sm bg-card", option.depth)}
-                />
-              </span>
+              <ScreenshotThumbnail
+                src={image?.src}
+                backdrop={backgroundCss(background)}
+                frame={frame}
+                shadow={option.id}
+                radius={frameRadius}
+                barHeight={frameHeight}
+              />
               <span className="mt-1.5 flex items-center justify-between">
                 <span className="text-[9px] font-medium">{option.label}</span>
                 {selected && (
@@ -2076,6 +2253,7 @@ export function ScreenshotStudio({
         }}
       />
       <StudioShell
+        visualRail
         label="Screenshot studio"
         hint="Capture, annotate and frame a screenshot — locally."
         variant={variant}
@@ -2101,11 +2279,54 @@ export function ScreenshotStudio({
         onExport={exportWithOptions}
         onClear={clearAll}
         rail={
-          <ActionRail
-            actions={TOOLS}
-            active={tool}
-            onSelect={(id) => setTool(id as Tool)}
-          />
+          <div className="bg-card">
+            <div
+              className="sticky top-0 z-10 grid grid-cols-4 gap-1 border-b border-line bg-card p-2"
+              role="group"
+              aria-label="Screenshot controls"
+            >
+              {(
+                [
+                  ["frame", "Style"],
+                  ["backdrop", "Backdrop"],
+                  ["shadow", "Layout"],
+                  ["extras", "Layers"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={tool === id}
+                  onClick={() => setTool(id)}
+                  className={cn(
+                    "rounded-md px-1 py-2 text-[10px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2",
+                    tool === id
+                      ? "bg-ink text-paper"
+                      : "text-muted hover:bg-paper-2",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {tool === "frame" && framePanel}
+            {tool === "backdrop" && backdropPanel}
+            {tool === "shadow" && layoutPanel}
+            {tool === "extras" && extrasPanel}
+            <details open className="border-b border-line">
+              <summary className="cursor-pointer px-4 py-3 text-[11px] font-medium">
+                Draw & mark up
+              </summary>
+              <ActionRail
+                actions={TOOLS.filter(
+                  (action) => !isDesignTool(action.id as Tool),
+                )}
+                active={tool}
+                onSelect={(id) => setTool(id as Tool)}
+              />
+            </details>
+            {!isDesignTool(tool) && toolPanel}
+          </div>
         }
         stage={
           empty ? (
@@ -2255,24 +2476,13 @@ export function ScreenshotStudio({
                     Backdrop
                   </span>
                   <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5">
-                    {BACKGROUNDS.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setBackgroundId(item.id)}
-                        aria-label={item.name}
-                        title={item.name}
-                        className={cn(
-                          "h-6 w-9 shrink-0 rounded-md border transition",
-                          backgroundId === item.id
-                            ? "border-ink ring-1 ring-ink"
-                            : "border-line hover:border-ink/40",
-                        )}
-                        style={{
-                          background: backgroundCss(item),
-                        }}
-                      />
-                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setTool("backdrop")}
+                      className="rounded-md border border-line bg-card px-3 py-1.5 text-xs text-muted hover:text-ink"
+                    >
+                      Choose background
+                    </button>
                   </div>
                   <span className="hidden shrink-0 font-mono text-[9px] uppercase tracking-[0.12em] text-muted/60 sm:inline">
                     {background.name}
@@ -2324,7 +2534,32 @@ export function ScreenshotStudio({
             <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-ink/10 bg-card">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper/60 px-3 py-2">
                 <span className="mono-label text-muted">Canvas</span>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="flex items-center gap-1.5 text-[10px] text-muted">
+                    Preview zoom
+                    <select
+                      aria-label="Preview zoom"
+                      value={previewZoom}
+                      onChange={(e) => setPreviewZoom(Number(e.target.value))}
+                      className="rounded-md border border-line bg-card px-2 py-1.5 text-xs text-ink"
+                    >
+                      <option value={0}>Fit</option>
+                      <option value={50}>50%</option>
+                      <option value={100}>100%</option>
+                      <option value={150}>150%</option>
+                      <option value={200}>200%</option>
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setImageScale(1);
+                      setPadding(16);
+                    }}
+                    className="rounded-md border border-line bg-card px-2 py-1.5 text-[10px] text-ink hover:bg-paper-2"
+                  >
+                    Fill frame
+                  </button>
                   <button
                     type="button"
                     onClick={() => setTool("move")}
@@ -2365,8 +2600,23 @@ export function ScreenshotStudio({
                   </button>
                 </div>
               </div>
-              <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-paper-2/30 p-4">
+              <div
+                className={cn(
+                  "min-h-0 flex-1 overflow-auto bg-paper-2/30 p-4",
+                  previewZoom === 0 && "flex items-center justify-center",
+                )}
+              >
                 <canvas
+                  style={
+                    previewZoom
+                      ? {
+                          width: (baseWidth * previewZoom) / 100,
+                          height: (baseHeight * previewZoom) / 100,
+                          maxWidth: "none",
+                          maxHeight: "none",
+                        }
+                      : undefined
+                  }
                   ref={canvasRef}
                   onPointerDown={startAnnotation}
                   onPointerMove={moveAnnotation}
@@ -2383,69 +2633,109 @@ export function ScreenshotStudio({
           )
         }
         inspector={
-          <div className="flex min-h-0 flex-col gap-3">
-            {!isDesignTool(tool) && empty && (
-              <StudioPanel
-                eyebrow="Get started"
-                title="One canvas, every annotation"
-                description="Capture or load a screenshot, mark it up, then frame it for sharing. Nothing is uploaded."
-                className="flex-1"
-              >
-                <div className="space-y-3">
-                  <ol className="space-y-3">
-                    {[
-                      {
-                        title: "Capture or load",
-                        copy: "Grab your screen, upload a file or paste with ⌘V.",
-                      },
-                      {
-                        title: "Annotate",
-                        copy: "Arrows, text, highlights, blur and pixelate stay on the canvas.",
-                      },
-                      {
-                        title: "Frame & export",
-                        copy: "Add browser chrome, a gradient and padding, then download.",
-                      },
-                    ].map((step, index) => (
-                      <li key={step.title} className="flex gap-3">
-                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line bg-paper/70 font-mono text-[9px] text-muted">
-                          0{index + 1}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-[11px] font-medium">
-                            {step.title}
-                          </p>
-                          <p className="mt-0.5 text-[10px] leading-relaxed text-muted">
-                            {step.copy}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                  <button
-                    type="button"
-                    onClick={() => void captureScreen()}
-                    disabled={capturing}
-                    className="depth-ink inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-ink text-[11px] font-medium text-paper hover:bg-ink-soft disabled:opacity-50"
-                  >
-                    <Camera className="h-3.5 w-3.5 text-lime" /> Capture screen
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => inputRef.current?.click()}
-                    className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-line bg-card text-[11px] font-medium text-muted hover:text-ink"
-                  >
-                    <ImageIcon className="h-3.5 w-3.5" /> Upload image
-                  </button>
-                </div>
-              </StudioPanel>
-            )}
-            {!isDesignTool(tool) && !empty && toolPanel}
-            {!isDesignTool(tool) && !empty && exportPanel}
-            {isDesignTool(tool) && tool === "frame" && framePanel}
-            {isDesignTool(tool) && tool === "backdrop" && backdropPanel}
-            {isDesignTool(tool) && tool === "shadow" && layoutPanel}
-            {isDesignTool(tool) && tool === "extras" && extrasPanel}
+          <div className="bg-card">
+            <StudioPanel
+              eyebrow="Compositions"
+              title="Find your finish"
+              description="A starting point. Make it yours."
+            >
+              <div className="grid grid-cols-2 gap-3 @7xl:grid-cols-1">
+                {[
+                  {
+                    name: "Studio",
+                    bg: "lilac",
+                    pad: 64,
+                    depth: "soft" as const,
+                    chrome: "light" as const,
+                    scale: 1,
+                  },
+                  {
+                    name: "Midnight",
+                    bg: "midnight",
+                    pad: 96,
+                    depth: "strong" as const,
+                    chrome: "dark" as const,
+                    scale: 0.9,
+                  },
+                  {
+                    name: "Clean slate",
+                    bg: "white",
+                    pad: 64,
+                    depth: "none" as const,
+                    chrome: "none" as const,
+                    scale: 1,
+                  },
+                  {
+                    name: "Soft mint",
+                    bg: "mint",
+                    pad: 96,
+                    depth: "soft" as const,
+                    chrome: "light" as const,
+                    scale: 0.9,
+                  },
+                  {
+                    name: "Spotlight",
+                    bg: "dusk",
+                    pad: 128,
+                    depth: "strong" as const,
+                    chrome: "dark" as const,
+                    scale: 0.8,
+                  },
+                  {
+                    name: "Paper",
+                    bg: "paper",
+                    pad: 32,
+                    depth: "soft" as const,
+                    chrome: "light" as const,
+                    scale: 1,
+                  },
+                ].map((scene) => {
+                  const selected =
+                    backgroundId === scene.bg &&
+                    padding === scene.pad &&
+                    shadow === scene.depth &&
+                    frame === scene.chrome &&
+                    imageScale === scene.scale;
+                  return (
+                    <button
+                      key={scene.name}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setBackgroundId(scene.bg);
+                        setPadding(scene.pad);
+                        setShadow(scene.depth);
+                        setFrame(scene.chrome);
+                        setImageScale(scene.scale);
+                      }}
+                      className={cn(
+                        "overflow-hidden rounded-lg border text-left transition focus-visible:outline-2 focus-visible:outline-offset-2",
+                        selected
+                          ? "border-ink ring-1 ring-ink"
+                          : "border-line hover:border-ink/40",
+                      )}
+                    >
+                      <ScreenshotThumbnail
+                        src={image?.src}
+                        backdrop={backgroundCss(
+                          BACKGROUNDS.find((bg) => bg.id === scene.bg)!,
+                        )}
+                        frame={scene.chrome}
+                        shadow={scene.depth}
+                        radius={frameRadius}
+                        barHeight={frameHeight}
+                        inset={scene.pad / 12 + (1 - scene.scale) * 25}
+                      />
+                      <span className="flex items-center justify-between px-2.5 py-2 text-[10px] font-medium">
+                        {scene.name}
+                        {selected && <Check className="h-3 w-3" />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </StudioPanel>
+            {!empty && exportPanel}
           </div>
         }
       />
