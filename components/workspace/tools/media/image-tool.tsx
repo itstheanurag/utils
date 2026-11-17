@@ -8,7 +8,11 @@ import {
   MousePointer2,
 } from "lucide-react";
 import type { Tool } from "@/lib/registry";
-import { imageFields, processImage, type ImageOutput } from "@/lib/ops/image-ops";
+import {
+  imageFields,
+  processImage,
+  type ImageOutput,
+} from "@/lib/ops/image-ops";
 import { defaultValues } from "@/lib/ops/forms";
 import {
   FileDrop,
@@ -256,9 +260,7 @@ export function ImageTool({
                     : "Original image — not yet processed"}
                 </span>
                 <span className="font-mono">
-                  {showResult && result
-                    ? result.meta ?? "Result"
-                    : "Source"}
+                  {showResult && result ? (result.meta ?? "Result") : "Source"}
                 </span>
               </div>
             </div>

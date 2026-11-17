@@ -87,7 +87,11 @@ function shiftCues(cues: CaptionCue[], seconds: number): CaptionCue[] {
   }));
 }
 
-export function SubtitleStudio({ variant = "page" }: { variant?: "embedded" | "page" }) {
+export function SubtitleStudio({
+  variant = "page",
+}: {
+  variant?: "embedded" | "page";
+}) {
   const [cues, setCues] = useState<CaptionCue[]>(() => toCues(SAMPLE_SRT));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mediaName, setMediaName] = useState("");
@@ -97,7 +101,9 @@ export function SubtitleStudio({ variant = "page" }: { variant?: "embedded" | "p
   const [currentTime, setCurrentTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [shiftValue, setShiftValue] = useState(0.5);
-  const [exportFormat, setExportFormat] = useState<"srt" | "vtt" | "txt">("srt");
+  const [exportFormat, setExportFormat] = useState<"srt" | "vtt" | "txt">(
+    "srt",
+  );
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [hydrated, setHydrated] = useState(false);
@@ -110,11 +116,7 @@ export function SubtitleStudio({ variant = "page" }: { variant?: "embedded" | "p
   const activeCue = cues.find(
     (cue) => currentTime >= cue.start && currentTime <= cue.end,
   );
-  const timelineEnd = Math.max(
-    duration,
-    ...cues.map((cue) => cue.end),
-    1,
-  );
+  const timelineEnd = Math.max(duration, ...cues.map((cue) => cue.end), 1);
   const sortedCues = useMemo(
     () => [...cues].sort((a, b) => a.start - b.start),
     [cues],
@@ -187,15 +189,17 @@ export function SubtitleStudio({ variant = "page" }: { variant?: "embedded" | "p
       text: words.slice(half).join(" ") || cue.text,
     };
     setCues((current) =>
-      current.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              end: midpoint,
-              text: words.slice(0, half).join(" ") || cue.text,
-            }
-          : item,
-      ).concat(second),
+      current
+        .map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                end: midpoint,
+                text: words.slice(0, half).join(" ") || cue.text,
+              }
+            : item,
+        )
+        .concat(second),
     );
     setSelectedId(second.id);
   }
@@ -419,7 +423,9 @@ export function SubtitleStudio({ variant = "page" }: { variant?: "embedded" | "p
           </button>
           <button
             type="button"
-            onClick={() => setCues((current) => shiftCues(current, -shiftValue))}
+            onClick={() =>
+              setCues((current) => shiftCues(current, -shiftValue))
+            }
             className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-line bg-card text-[10px] text-muted hover:text-ink"
           >
             <ChevronLeft className="h-3 w-3" /> Earlier
@@ -471,7 +477,11 @@ export function SubtitleStudio({ variant = "page" }: { variant?: "embedded" | "p
             onClick={() => void copyCaptions()}
             className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-line bg-card text-[10px] text-muted hover:text-ink"
           >
-            {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+            {copied ? (
+              <Check className="h-3 w-3" />
+            ) : (
+              <Copy className="h-3 w-3" />
+            )}
             Copy
           </button>
         </div>
@@ -593,10 +603,8 @@ export function SubtitleStudio({ variant = "page" }: { variant?: "embedded" | "p
               seek(
                 Math.max(
                   0,
-                  Math.min(
-                    1,
-                    (event.clientX - rect.left) / rect.width,
-                  ) * timelineEnd,
+                  Math.min(1, (event.clientX - rect.left) / rect.width) *
+                    timelineEnd,
                 ),
               );
             }}

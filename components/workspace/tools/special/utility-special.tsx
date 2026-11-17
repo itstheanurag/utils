@@ -70,7 +70,10 @@ export function TextToSpeech() {
             <ThemedSelect
               value={voiceName}
               onChange={setVoiceName}
-              options={voices.map((voice) => ({ value: voice.name, label: voice.name }))}
+              options={voices.map((voice) => ({
+                value: voice.name,
+                label: voice.name,
+              }))}
               ariaLabel="Speech voice"
               placeholder="System voice"
             />

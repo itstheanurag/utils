@@ -1,6 +1,6 @@
 import type { FormatComparison } from "../types";
 export const dataComparisons: FormatComparison[] = [
-{
+  {
     slug: "json-vs-yaml",
     a: {
       name: "JSON",
@@ -138,7 +138,7 @@ export const dataComparisons: FormatComparison[] = [
     related: ["csv-vs-json"],
     reviewed: "2026-11-12",
   },
-{
+  {
     slug: "csv-vs-json",
     a: {
       name: "CSV",
@@ -276,7 +276,7 @@ export const dataComparisons: FormatComparison[] = [
     related: ["json-vs-yaml"],
     reviewed: "2026-11-12",
   },
-{
+  {
     slug: "json-vs-xml",
     a: {
       name: "JSON",
@@ -521,7 +521,12 @@ export const dataComparisons: FormatComparison[] = [
       "Copy the encoded value and check whether the consumer expects padding or URL-safe characters.",
       "Decode a sample back to verify the round trip before shipping it.",
     ],
-    toolSlugs: ["base64-encoder", "base64-decoder", "hex-encoder", "hex-decoder"],
+    toolSlugs: [
+      "base64-encoder",
+      "base64-decoder",
+      "hex-encoder",
+      "hex-decoder",
+    ],
     faqs: [
       {
         question: "Is Base64 more secure than hex?",

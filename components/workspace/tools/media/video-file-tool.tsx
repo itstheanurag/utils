@@ -56,7 +56,8 @@ const OP_META: Record<string, OpMeta> = {
   },
   crop: {
     title: "Crop",
-    description: "Drag the frame to crop freely, or lock a preset aspect ratio.",
+    description:
+      "Drag the frame to crop freely, or lock a preset aspect ratio.",
     upload: "crop it",
     run: "Crop & export",
     tip: "Keeps the crop at native resolution and encodes at up to 4× the source bitrate. 4K exports may run near real time to preserve quality.",
@@ -303,8 +304,7 @@ export function VideoFileTool({ tool }: { tool: Tool }) {
     ? (Number(values.size ?? 36) / meta.width) * 100
     : 1.9;
   const videoAspect = meta ? meta.width / meta.height : 16 / 9;
-  const stageAspect =
-    stageSize.width / Math.max(1, stageSize.height);
+  const stageAspect = stageSize.width / Math.max(1, stageSize.height);
   const videoContent =
     stageSize.width > 0 && stageSize.height > 0
       ? stageAspect > videoAspect
@@ -324,7 +324,8 @@ export function VideoFileTool({ tool }: { tool: Tool }) {
   const exportPreset =
     EXPORT_SIZES.find((item) => item.id === exportSize) ?? EXPORT_SIZES[0];
   const rotateAngle = Number(values.angle ?? 90);
-  const rotateSwap = tool.op === "rotate" && (rotateAngle === 90 || rotateAngle === 270);
+  const rotateSwap =
+    tool.op === "rotate" && (rotateAngle === 90 || rotateAngle === 270);
   const nativeOutputWidth = meta
     ? tool.op === "crop"
       ? cropPixelWidth
@@ -569,11 +570,7 @@ export function VideoFileTool({ tool }: { tool: Tool }) {
     if (tool.op !== "crop" || showResult) return;
     const target = event.target as HTMLElement;
     const handle = target.dataset.cropHandle as
-      | "nw"
-      | "ne"
-      | "sw"
-      | "se"
-      | undefined;
+      "nw" | "ne" | "sw" | "se" | undefined;
     const mode = handle ?? (target.closest("[data-crop-box]") ? "move" : null);
     if (!mode) return;
     event.preventDefault();
@@ -700,9 +697,7 @@ export function VideoFileTool({ tool }: { tool: Tool }) {
       setProgress(1);
       setResult(output);
       setShowResult(
-        Boolean(
-          output.previewUrl && output.blob?.type.startsWith("video/"),
-        ),
+        Boolean(output.previewUrl && output.blob?.type.startsWith("video/")),
       );
     } catch (err) {
       if (
@@ -1161,7 +1156,8 @@ export function VideoFileTool({ tool }: { tool: Tool }) {
                               disabled={!meta || loading}
                               className="mt-2 inline-flex w-full items-center justify-center gap-1 rounded-md px-2 py-1 text-[10px] text-muted transition hover:text-ink disabled:opacity-40"
                             >
-                              <RotateCcw className="h-3 w-3" /> Reset to full clip
+                              <RotateCcw className="h-3 w-3" /> Reset to full
+                              clip
                             </button>
                           </div>
                         )}
@@ -1261,7 +1257,9 @@ export function VideoFileTool({ tool }: { tool: Tool }) {
                                 {GIF_WIDTH_OPTIONS.map((option) => (
                                   <Chip
                                     key={option}
-                                    active={Number(values.width ?? 480) === option}
+                                    active={
+                                      Number(values.width ?? 480) === option
+                                    }
                                     onClick={() => setValue("width", option)}
                                   >
                                     {option}px
@@ -1356,9 +1354,7 @@ export function VideoFileTool({ tool }: { tool: Tool }) {
                                 key={field.key}
                                 field={field}
                                 value={values[field.key]}
-                                onChange={(value) =>
-                                  setValue(field.key, value)
-                                }
+                                onChange={(value) => setValue(field.key, value)}
                               />
                             ))}
                           </div>

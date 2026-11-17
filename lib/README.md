@@ -13,11 +13,13 @@ The `lib` folder is grouped by responsibility:
 
 Tool engines and their input schemas. These files run the actual browser work:
 
-- media: `image-ops`, `video-ops`, `audio-ops`, `subtitle-ops`, `mockup-ops`
+- media: `image-ops` (public facade for `image/`), `video-ops`, `audio-ops`, `subtitle-ops`, `mockup-ops` (public facade for `mockup/`)
 - documents: `pdf-ops`, `pdf-redact`
-- data and text: `text-ops`, `data-ops`, `color-ops`, `qr-ops`, `generator-ops`
+- data and text: `text-ops` (public facade for `text/`), `data-ops`, `color-ops`, `qr-ops`, `generator-ops`
 - calculators: `calc*`, `calc-fields*`
 - shared: `forms`, `export-*`, `font-ops`, `studio`, `fast-video-export`
+
+See [ops/README.md](ops/README.md) for the operation module layout and extension conventions.
 
 ## `seo/`
 

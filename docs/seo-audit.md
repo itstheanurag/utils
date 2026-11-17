@@ -4,12 +4,12 @@ Generated 2026-11-12.
 
 ## Coverage
 
-| Family | Pages | Sitemap |
-| --- | ---: | --- |
-| Comparisons | 24 | https://utils.sbs/compare/sitemap.xml |
-| Alternatives | 12 | https://utils.sbs/alternatives/sitemap.xml |
-| Roundups | 11 | https://utils.sbs/best/sitemap.xml |
-| **Total** | **47** | https://utils.sbs/sitemap.xml |
+| Family       |  Pages | Sitemap                                    |
+| ------------ | -----: | ------------------------------------------ |
+| Comparisons  |     24 | https://utils.sbs/compare/sitemap.xml      |
+| Alternatives |     12 | https://utils.sbs/alternatives/sitemap.xml |
+| Roundups     |     11 | https://utils.sbs/best/sitemap.xml         |
+| **Total**    | **47** | https://utils.sbs/sitemap.xml              |
 
 - Tools: 609
 - Categories: 30

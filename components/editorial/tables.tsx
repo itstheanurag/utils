@@ -79,7 +79,10 @@ export function FeatureMatrix({
         </thead>
         <tbody>
           {features.map((row) => (
-            <tr key={row.feature} className="border-b border-line last:border-b-0">
+            <tr
+              key={row.feature}
+              className="border-b border-line last:border-b-0"
+            >
               <th
                 scope="row"
                 className="py-2.5 pl-4 pr-4 align-top font-medium text-ink/70"

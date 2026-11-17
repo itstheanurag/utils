@@ -10,7 +10,13 @@ import {
   type AudioOutput,
 } from "@/lib/ops/audio-ops";
 import { defaultValues } from "@/lib/ops/forms";
-import { FileDrop, FieldInput, OutputPanel, RunButton, StatusLine } from "../../shared/ui";
+import {
+  FileDrop,
+  FieldInput,
+  OutputPanel,
+  RunButton,
+  StatusLine,
+} from "../../shared/ui";
 import { downloadBlob, formatBytes } from "@/lib/utils";
 
 export function AudioTool({ tool }: { tool: Tool }) {

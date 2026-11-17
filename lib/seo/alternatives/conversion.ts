@@ -1,7 +1,7 @@
 import type { AlternativePage } from "../types";
 import { requireCompetitor } from "../competitors";
 export const conversionAlternatives: AlternativePage[] = [
-{
+  {
     slug: "cloudconvert",
     competitor: requireCompetitor("cloudconvert"),
     intro:
@@ -237,8 +237,7 @@ export const conversionAlternatives: AlternativePage[] = [
       {
         name: "CloudConvert",
         href: "https://cloudconvert.com/",
-        bestFor:
-          "A broad cloud converter with a mature API and automation.",
+        bestFor: "A broad cloud converter with a mature API and automation.",
         pricing: "Free tier; paid credits and subscriptions",
         pros: [
           "Very broad format coverage.",
@@ -271,8 +270,7 @@ export const conversionAlternatives: AlternativePage[] = [
       {
         name: "iLovePDF",
         href: "https://www.ilovepdf.com/",
-        bestFor:
-          "Document and PDF conversions with mobile and desktop apps.",
+        bestFor: "Document and PDF conversions with mobile and desktop apps.",
         pricing: "Free tier; Premium subscription",
         pros: [
           "Strong PDF and office document conversion.",
@@ -304,8 +302,7 @@ export const conversionAlternatives: AlternativePage[] = [
       {
         name: "FFmpeg",
         href: "https://ffmpeg.org/",
-        bestFor:
-          "Scripted or high-volume conversions from the command line.",
+        bestFor: "Scripted or high-volume conversions from the command line.",
         pricing: "Free, open source",
         pros: [
           "Extremely broad codec and format support.",
@@ -321,7 +318,14 @@ export const conversionAlternatives: AlternativePage[] = [
     matrix: [
       {
         feature: "Free tier",
-        values: ["Unlimited", "10 credits/day", "Limited", "Limited", "Unlimited", "Unlimited"],
+        values: [
+          "Unlimited",
+          "10 credits/day",
+          "Limited",
+          "Limited",
+          "Unlimited",
+          "Unlimited",
+        ],
       },
       {
         feature: "Processes locally",

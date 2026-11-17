@@ -3,8 +3,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Download, Eraser, Play, RotateCcw } from "lucide-react";
 import type { Tool } from "@/lib/registry";
-import { FieldInput, OutputPanel, RunButton, StatusLine } from "../../shared/ui";
-import { defaultValues, fieldsForForm, fieldsForOptions } from "@/lib/ops/forms";
+import {
+  FieldInput,
+  OutputPanel,
+  RunButton,
+  StatusLine,
+} from "../../shared/ui";
+import {
+  defaultValues,
+  fieldsForForm,
+  fieldsForOptions,
+} from "@/lib/ops/forms";
 import { runTextOp, type TextOptions } from "@/lib/ops/text-ops";
 import { downloadBlob, downloadText } from "@/lib/utils";
 
@@ -236,14 +245,17 @@ export function TextTool({ tool }: { tool: Tool }) {
       setLoading(true);
       try {
         const { textToPdf } = await import("@/lib/ops/pdf-ops");
-        const plain = tool.op === "markdown-to-pdf"
-          ? input
-              .replace(/```[\s\S]*?```/g, (block) => block.replace(/```[a-z]*\n?/gi, ""))
-              .replace(/^#{1,6}\s+/gm, "")
-              .replace(/^[-*+]\s+/gm, "• ")
-              .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-              .replace(/[*_`>]/g, "")
-          : input;
+        const plain =
+          tool.op === "markdown-to-pdf"
+            ? input
+                .replace(/```[\s\S]*?```/g, (block) =>
+                  block.replace(/```[a-z]*\n?/gi, ""),
+                )
+                .replace(/^#{1,6}\s+/gm, "")
+                .replace(/^[-*+]\s+/gm, "• ")
+                .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+                .replace(/[*_`>]/g, "")
+            : input;
         const blob = await textToPdf(plain);
         setPdfBlob(blob);
         setOutput(input);
@@ -304,8 +316,15 @@ export function TextTool({ tool }: { tool: Tool }) {
   }, [input, second, third, values, execute, isDiff, isForm, isMerge, tool.op]);
 
   useEffect(() => {
-    const needsContent = new Set(["sitemap", "faq-schema", "px-rem", "rem-px", "viewport-convert"]);
-    if ((isForm && !needsContent.has(tool.op)) || tool.op === "notepad") void execute();
+    const needsContent = new Set([
+      "sitemap",
+      "faq-schema",
+      "px-rem",
+      "rem-px",
+      "viewport-convert",
+    ]);
+    if ((isForm && !needsContent.has(tool.op)) || tool.op === "notepad")
+      void execute();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { CategoryIcon } from "@/components/icon";
-import { CategoryWheel, type WheelShelf } from "@/components/landing/category-wheel";
+import {
+  CategoryWheel,
+  type WheelShelf,
+} from "@/components/landing/category-wheel";
 import { PartnerShelf } from "@/components/partner-shelf";
 import { GridFillers } from "@/components/grid-fillers";
 import { partners } from "@/lib/site/partners";
@@ -46,8 +49,8 @@ export default function HomePage() {
   return (
     <>
       <h1 className="sr-only">
-        Free local-first online tools for images, PDFs, video, audio, text,
-        code and everyday small jobs
+        Free local-first online tools for images, PDFs, video, audio, text, code
+        and everyday small jobs
       </h1>
 
       <CategoryWheel shelves={shelves} />
@@ -106,7 +109,6 @@ export default function HomePage() {
       </section>
 
       <PartnerShelf partners={partners} />
-
     </>
   );
 }

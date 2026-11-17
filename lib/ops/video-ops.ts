@@ -1,7 +1,13 @@
 import JSZip from "jszip";
 import { GIFEncoder, applyPalette, quantize } from "gifenc";
 import type { Field } from "./forms";
-import { canvasToBlob, clamp, formatBytes, loadImage, toNumber } from "../utils";
+import {
+  canvasToBlob,
+  clamp,
+  formatBytes,
+  loadImage,
+  toNumber,
+} from "../utils";
 import { audioBufferToWav } from "./audio-ops";
 import { fastCropExport } from "./fast-video-export";
 
@@ -38,7 +44,12 @@ export const videoFields: Record<string, Field[]> = {
         { value: "center", label: "Centre" },
       ],
     },
-    { key: "color", label: "Text colour", type: "color", defaultValue: "#ffffff" },
+    {
+      key: "color",
+      label: "Text colour",
+      type: "color",
+      defaultValue: "#ffffff",
+    },
     {
       key: "size",
       label: "Font size",
@@ -495,8 +506,7 @@ export async function recordCanvasVideo(
       if (zoomAmount > 0) {
         const scale =
           1 +
-          zoomAmount *
-            (options.zoom?.mode === "out" ? 1 - progress : progress);
+          zoomAmount * (options.zoom?.mode === "out" ? 1 - progress : progress);
         context.translate(canvas.width / 2, canvas.height / 2);
         context.scale(scale, scale);
         context.translate(-canvas.width / 2, -canvas.height / 2);
@@ -551,10 +561,7 @@ export async function recordCanvasVideo(
         context.textBaseline = "middle";
         context.textAlign = "center";
         const maxWidth = canvas.width * 0.86;
-        const textWidth = Math.min(
-          maxWidth,
-          context.measureText(text).width,
-        );
+        const textWidth = Math.min(maxWidth, context.measureText(text).width);
         const padX = fontSize * 0.55;
         const padY = fontSize * 0.34;
         const boxWidth = textWidth + padX * 2;
@@ -625,7 +632,8 @@ export async function processVideo(
   if (op === "slideshow") {
     if (files.length < 2)
       throw new Error("Choose at least two images for a slideshow.");
-    if (signal?.aborted) throw new DOMException("Export cancelled.", "AbortError");
+    if (signal?.aborted)
+      throw new DOMException("Export cancelled.", "AbortError");
 
     const width = clamp(toNumber(options.width, 1920), 160, 3840);
     const height = clamp(toNumber(options.height, 1080), 90, 2160);
@@ -676,8 +684,12 @@ export async function processVideo(
         if (signal?.aborted)
           throw new DOMException("Export cancelled.", "AbortError");
         drawImage(images[index]);
-        const data = context.getImageData(0, 0, canvas.width, canvas.height)
-          .data;
+        const data = context.getImageData(
+          0,
+          0,
+          canvas.width,
+          canvas.height,
+        ).data;
         const palette = quantize(data, 256);
         const indexed = applyPalette(data, palette);
         for (let frame = 0; frame < framesPerImage; frame++) {
@@ -687,10 +699,7 @@ export async function processVideo(
           });
           written += 1;
         }
-        onProgress?.(
-          ((index + 1) / images.length) * 0.95,
-          "Rendering GIF",
-        );
+        onProgress?.(((index + 1) / images.length) * 0.95, "Rendering GIF");
       }
       gif.finish();
       const blob = new Blob([gif.bytes() as BlobPart], {
@@ -934,16 +943,8 @@ export async function processVideo(
   if (op === "crop") {
     const cropX = clamp(toNumber(options.cropX, 0), 0, 0.98);
     const cropY = clamp(toNumber(options.cropY, 0), 0, 0.98);
-    const cropWidth = clamp(
-      toNumber(options.cropWidth, 1),
-      0.02,
-      1 - cropX,
-    );
-    const cropHeight = clamp(
-      toNumber(options.cropHeight, 1),
-      0.02,
-      1 - cropY,
-    );
+    const cropWidth = clamp(toNumber(options.cropWidth, 1), 0.02, 1 - cropX);
+    const cropHeight = clamp(toNumber(options.cropHeight, 1), 0.02, 1 - cropY);
     const start = range.start ?? 0;
     const end = range.end ?? video.duration;
     const fps = toNumber(options.fps, 30);
@@ -1040,7 +1041,9 @@ export async function processVideo(
       video.duration,
     );
     const end = clamp(
-      options.end === undefined ? video.duration : toNumber(options.end, video.duration),
+      options.end === undefined
+        ? video.duration
+        : toNumber(options.end, video.duration),
       start + 0.1,
       video.duration,
     );
@@ -1129,8 +1132,16 @@ export async function processVideo(
   }
 
   if (op === "resize") {
-    const width = clamp(exportWidth ?? toNumber(options.width, 1280), 120, 7680);
-    const height = clamp(exportHeight ?? toNumber(options.height, 720), 120, 4320);
+    const width = clamp(
+      exportWidth ?? toNumber(options.width, 1280),
+      120,
+      7680,
+    );
+    const height = clamp(
+      exportHeight ?? toNumber(options.height, 720),
+      120,
+      4320,
+    );
     const { blob, meta } = await recordCanvasVideo(video, {
       width,
       height,
@@ -1148,7 +1159,14 @@ export async function processVideo(
 
   if (op === "rotate") {
     const angle = toNumber(options.angle, 90);
-    const { blob, meta } = await recordCanvasVideo(video, { angle, width: exportWidth, height: exportHeight, ...range, onProgress, signal });
+    const { blob, meta } = await recordCanvasVideo(video, {
+      angle,
+      width: exportWidth,
+      height: exportHeight,
+      ...range,
+      onProgress,
+      signal,
+    });
     return {
       blob,
       filename: `${file.name.replace(/\.[^.]+$/, "")}-rotated.webm`,
@@ -1176,7 +1194,14 @@ export async function processVideo(
 
   if (op === "speed") {
     const rate = clamp(toNumber(options.rate, 1.5), 0.25, 4);
-    const { blob, meta } = await recordCanvasVideo(video, { rate, width: exportWidth, height: exportHeight, ...range, onProgress, signal });
+    const { blob, meta } = await recordCanvasVideo(video, {
+      rate,
+      width: exportWidth,
+      height: exportHeight,
+      ...range,
+      onProgress,
+      signal,
+    });
     return {
       blob,
       filename: `${file.name.replace(/\.[^.]+$/, "")}-${rate}x.webm`,

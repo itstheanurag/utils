@@ -64,8 +64,7 @@ function hexToRgb(hex: string) {
 const muted = rgb(0.47, 0.44, 0.4);
 const hairline = rgb(0.85, 0.82, 0.78);
 
-const safe = (value: string) =>
-  (value ?? "").replace(/[^\u0000-\u00ff]/g, "?");
+const safe = (value: string) => (value ?? "").replace(/[^\u0000-\u00ff]/g, "?");
 
 const currencySymbol = (currency: string) => {
   try {
@@ -423,13 +422,17 @@ export async function buildInvoicePdf(
       color: muted,
     });
     y -= 14;
-    text(cursor, party.name || (label === "From" ? "Your business" : "Client"), {
-      x,
-      y,
-      size: 10.5,
-      font: sansBold,
-      color: cursor.text,
-    });
+    text(
+      cursor,
+      party.name || (label === "From" ? "Your business" : "Client"),
+      {
+        x,
+        y,
+        size: 10.5,
+        font: sansBold,
+        color: cursor.text,
+      },
+    );
     y -= 13;
     const lines = [party.address, party.email, party.phone, party.website]
       .filter(Boolean)
@@ -567,11 +570,7 @@ export async function buildInvoicePdf(
   cursor.y -= 18;
   ensureSpace(cursor, 92);
   const totalsX = PAGE_WIDTH - MARGIN - 190;
-  const drawTotalRow = (
-    label: string,
-    value: string,
-    strong = false,
-  ) => {
+  const drawTotalRow = (label: string, value: string, strong = false) => {
     text(cursor, label, {
       x: totalsX,
       y: cursor.y,

@@ -39,7 +39,8 @@ function even(value: number): number {
 }
 
 function throwIfAborted(signal?: AbortSignal) {
-  if (signal?.aborted) throw new DOMException("Export cancelled.", "AbortError");
+  if (signal?.aborted)
+    throw new DOMException("Export cancelled.", "AbortError");
 }
 
 /**
@@ -64,12 +65,10 @@ export async function fastCropExport(
   const { Muxer, ArrayBufferTarget } = await import("webm-muxer");
 
   const outWidth = even(
-    options.width ??
-      video.videoWidth * clamp(options.crop.width, 0.01, 1),
+    options.width ?? video.videoWidth * clamp(options.crop.width, 0.01, 1),
   );
   const outHeight = even(
-    options.height ??
-      video.videoHeight * clamp(options.crop.height, 0.01, 1),
+    options.height ?? video.videoHeight * clamp(options.crop.height, 0.01, 1),
   );
   const fps = clamp(options.fps, 8, 60);
   const bitrate = options.bitrate ?? 2_500_000;
@@ -248,7 +247,10 @@ export async function fastCropExport(
 
   const cropX = video.videoWidth * clamp(options.crop.x, 0, 1);
   const cropY = video.videoHeight * clamp(options.crop.y, 0, 1);
-  const cropW = Math.max(1, video.videoWidth * clamp(options.crop.width, 0.01, 1));
+  const cropW = Math.max(
+    1,
+    video.videoWidth * clamp(options.crop.width, 0.01, 1),
+  );
   const cropH = Math.max(
     1,
     video.videoHeight * clamp(options.crop.height, 0.01, 1),
@@ -425,7 +427,10 @@ export async function fastCropExport(
     } catch {
       // Ignore cleanup errors.
     }
-    if ((error as DOMException)?.name === "AbortError" || options.signal?.aborted) {
+    if (
+      (error as DOMException)?.name === "AbortError" ||
+      options.signal?.aborted
+    ) {
       throw error;
     }
     return null;

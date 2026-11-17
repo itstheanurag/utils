@@ -2,12 +2,7 @@ import { escapeHtml } from "../utils";
 import { parseCsv } from "./data-ops";
 
 export type ChartType =
-  | "bar"
-  | "line"
-  | "area"
-  | "pie"
-  | "scatter"
-  | "histogram";
+  "bar" | "line" | "area" | "pie" | "scatter" | "histogram";
 
 export type ChartAggregate = "sum" | "avg" | "count";
 
@@ -127,9 +122,11 @@ export function parseChartData(text: string): ChartDataset {
   });
   return {
     headers,
-    rows: rows.slice(1).map((row) =>
-      Array.from({ length: width }, (_, index) => row[index] ?? ""),
-    ),
+    rows: rows
+      .slice(1)
+      .map((row) =>
+        Array.from({ length: width }, (_, index) => row[index] ?? ""),
+      ),
   };
 }
 
@@ -307,7 +304,11 @@ function openSvg(title: string) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}" role="img" aria-label="${esc(title)}" font-family="${FONT}"><rect width="${WIDTH}" height="${HEIGHT}" fill="#ffffff"/><text x="${LEFT}" y="28" font-size="15" font-weight="600" fill="#1c1813">${esc(title)}</text>`;
 }
 
-function renderScatter(model: Extract<ChartModel, { kind: "scatter" }>, config: ChartConfig, title: string) {
+function renderScatter(
+  model: Extract<ChartModel, { kind: "scatter" }>,
+  config: ChartConfig,
+  title: string,
+) {
   const xSpan = model.xMax - model.xMin || 1;
   const ySpan = model.yMax - model.yMin || 1;
   const xScale = (value: number) =>
@@ -338,7 +339,10 @@ function renderScatter(model: Extract<ChartModel, { kind: "scatter" }>, config: 
   return `${openSvg(title)}${grid}${xLabels}${dots}<line x1="${LEFT}" x2="${LEFT + PLOT_WIDTH}" y1="${TOP + PLOT_HEIGHT}" y2="${TOP + PLOT_HEIGHT}" stroke="#c9c1b5"/><text x="${LEFT + PLOT_WIDTH}" y="${HEIGHT - 8}" text-anchor="end" font-size="10" fill="#746c61">${esc(config.x)}</text><text x="${LEFT}" y="${TOP - 12}" font-size="10" fill="#746c61">${esc(config.y)}</text></svg>`;
 }
 
-function renderPie(model: Extract<ChartModel, { kind: "category" }>, title: string) {
+function renderPie(
+  model: Extract<ChartModel, { kind: "category" }>,
+  title: string,
+) {
   const total = model.total || 1;
   const cx = 270;
   const cy = 245;
@@ -360,9 +364,7 @@ function renderPie(model: Extract<ChartModel, { kind: "category" }>, title: stri
       const percent = (point.value / total) * 100;
       const y = 96 + index * 25;
       const label =
-        point.label.length > 22
-          ? `${point.label.slice(0, 22)}…`
-          : point.label;
+        point.label.length > 22 ? `${point.label.slice(0, 22)}…` : point.label;
       return `<rect x="470" y="${y - 10}" width="12" height="12" rx="3" fill="${COLORS[index % COLORS.length]}"/><text x="490" y="${y}" font-size="11" fill="#1c1813">${esc(label)}</text><text x="710" y="${y}" text-anchor="end" font-size="10" fill="#746c61">${percent.toFixed(1)}%</text>`;
     })
     .join("");
@@ -469,6 +471,8 @@ export function chartToCsv(model: ChartModel, config: ChartConfig): string {
     ].join("\n");
   return [
     model.kind === "histogram" ? `bin,count` : `${config.x},value`,
-    ...model.points.map((point) => `"${point.label.replace(/"/g, '""')}",${point.value}`),
+    ...model.points.map(
+      (point) => `"${point.label.replace(/"/g, '""')}",${point.value}`,
+    ),
   ].join("\n");
 }

@@ -334,9 +334,7 @@ export function AesTool({ mode }: { mode: "encrypt" | "decrypt" }) {
       } else {
         const parsed = JSON.parse(text);
         if (!parsed.salt || !parsed.iv || !parsed.data)
-          throw new Error(
-            "That does not look like a utils encrypted payload.",
-          );
+          throw new Error("That does not look like a utils encrypted payload.");
         const key = await deriveKey(password, base64ToBytes(parsed.salt));
         const plain = await crypto.subtle.decrypt(
           { name: "AES-GCM", iv: base64ToBytes(parsed.iv) as BufferSource },
@@ -500,7 +498,8 @@ const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
 function decodeBase32(input: string): Uint8Array<ArrayBuffer> {
   const clean = input.toUpperCase().replace(/[^A-Z2-7]/g, "");
-  if (!clean) throw new Error("Enter the Base32 secret from your authenticator.");
+  if (!clean)
+    throw new Error("Enter the Base32 secret from your authenticator.");
   let bits = 0;
   let value = 0;
   const bytes: number[] = [];
@@ -590,7 +589,10 @@ export function TotpTool() {
 
   const otpauth = `otpauth://totp/utils.sbs?secret=${secret
     .toUpperCase()
-    .replace(/[^A-Z2-7]/g, "")}&issuer=utils.sbs&digits=${digits}&period=${period}&algorithm=${algorithm.replace("-", "")}`;
+    .replace(
+      /[^A-Z2-7]/g,
+      "",
+    )}&issuer=utils.sbs&digits=${digits}&period=${period}&algorithm=${algorithm.replace("-", "")}`;
 
   async function copy(value: string) {
     try {

@@ -145,7 +145,9 @@ export function ImagesToVideoTool({ tool }: { tool: Tool }) {
   }
 
   function removeFile(index: number) {
-    setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index));
+    setFiles((current) =>
+      current.filter((_, itemIndex) => itemIndex !== index),
+    );
   }
 
   function moveFile(from: number, to: number) {
@@ -393,7 +395,10 @@ export function ImagesToVideoTool({ tool }: { tool: Tool }) {
               Format
             </p>
             <div className="mt-2 flex gap-1.5">
-              <Chip active={format === "webm"} onClick={() => setFormat("webm")}>
+              <Chip
+                active={format === "webm"}
+                onClick={() => setFormat("webm")}
+              >
                 WebM video
               </Chip>
               <Chip active={format === "gif"} onClick={() => setFormat("gif")}>
@@ -449,7 +454,10 @@ export function ImagesToVideoTool({ tool }: { tool: Tool }) {
               <Chip active={fit === "cover"} onClick={() => setFit("cover")}>
                 Cover
               </Chip>
-              <Chip active={fit === "contain"} onClick={() => setFit("contain")}>
+              <Chip
+                active={fit === "contain"}
+                onClick={() => setFit("contain")}
+              >
                 Contain
               </Chip>
             </div>

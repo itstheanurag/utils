@@ -12,8 +12,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     title: "FAQ · utils.sbs",
-    description:
-      "Pricing, privacy, browser support and how the tools work.",
+    description: "Pricing, privacy, browser support and how the tools work.",
     url: `${BASE}/faq`,
   },
 };
@@ -104,7 +103,10 @@ export default function FaqPage() {
         {TOOL_COUNT} tools across {CATEGORY_COUNT} categories work.
       </p>
 
-      <div id="faq" className="mt-12 space-y-8 text-sm leading-relaxed text-muted">
+      <div
+        id="faq"
+        className="mt-12 space-y-8 text-sm leading-relaxed text-muted"
+      >
         {faqs.map((faq) => (
           <section key={faq.question}>
             <h2 className="text-lg font-medium text-ink">{faq.question}</h2>

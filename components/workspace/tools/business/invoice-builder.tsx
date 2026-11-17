@@ -488,7 +488,9 @@ export function InvoiceBuilder() {
                           } as React.CSSProperties
                         }
                       >
-                        <div className={`inv-brand inv-brand--${state.logoPosition}`}>
+                        <div
+                          className={`inv-brand inv-brand--${state.logoPosition}`}
+                        >
                           {state.logo ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
@@ -645,7 +647,9 @@ export function InvoiceBuilder() {
                           {state.logo && (
                             <button
                               type="button"
-                              onClick={() => update({ logo: null, logoName: "" })}
+                              onClick={() =>
+                                update({ logo: null, logoName: "" })
+                              }
                               className="inline-flex h-9 items-center rounded-lg border border-line px-2.5 text-[11px] text-muted transition hover:border-coral/40 hover:text-ink"
                             >
                               Remove
@@ -668,7 +672,9 @@ export function InvoiceBuilder() {
                           </p>
                         )}
                         {logoError && (
-                          <p className="text-[10.5px] text-coral">{logoError}</p>
+                          <p className="text-[10.5px] text-coral">
+                            {logoError}
+                          </p>
                         )}
 
                         <div className="grid gap-3 sm:grid-cols-2">
@@ -923,7 +929,8 @@ export function InvoiceBuilder() {
                                     value={item.quantity}
                                     onChange={(event) =>
                                       updateItem(item.id, {
-                                        quantity: Number(event.target.value) || 0,
+                                        quantity:
+                                          Number(event.target.value) || 0,
                                       })
                                     }
                                     className={controlClass}

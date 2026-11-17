@@ -55,8 +55,7 @@ export const mediaBest: BestPage[] = [
       {
         name: "Kapwing Video Trimmer",
         href: "https://www.kapwing.com/tools/trim-video",
-        bestFor:
-          "Trimming plus captions, templates and social-ready editing.",
+        bestFor: "Trimming plus captions, templates and social-ready editing.",
         pricing: "Free tier; paid plans",
         pros: [
           "Browser editor with captions and templates.",
@@ -74,8 +73,7 @@ export const mediaBest: BestPage[] = [
       {
         name: "Clideo Video Trimmer",
         href: "https://clideo.com/cut-video",
-        bestFor:
-          "A simple browser trim with a familiar upload-and-cut flow.",
+        bestFor: "A simple browser trim with a familiar upload-and-cut flow.",
         pricing: "Free tier; paid plans",
         pros: [
           "Simple interface for quick cuts.",
@@ -216,8 +214,7 @@ export const mediaBest: BestPage[] = [
       {
         name: "Aegisub",
         href: "https://aegisub.org/",
-        bestFor:
-          "Advanced subtitle timing and styling for video projects.",
+        bestFor: "Advanced subtitle timing and styling for video projects.",
         pricing: "Free, open source",
         pros: [
           "Precise timing and karaoke-style styling tools.",
@@ -234,8 +231,7 @@ export const mediaBest: BestPage[] = [
       {
         name: "Kapwing Subtitler",
         href: "https://www.kapwing.com/subtitles",
-        bestFor:
-          "Auto-subtitling and caption editing alongside video editing.",
+        bestFor: "Auto-subtitling and caption editing alongside video editing.",
         pricing: "Free tier; paid plans",
         pros: [
           "Auto-subtitling and a browser editor in one place.",
@@ -272,8 +268,7 @@ export const mediaBest: BestPage[] = [
       {
         name: "FFmpeg",
         href: "https://ffmpeg.org/",
-        bestFor:
-          "Scripted subtitle conversion, muxing and batch processing.",
+        bestFor: "Scripted subtitle conversion, muxing and batch processing.",
         pricing: "Free, open source",
         pros: [
           "Converts and muxes subtitle formats reliably.",
@@ -339,8 +334,7 @@ export const mediaBest: BestPage[] = [
         name: "utils.sbs Audio Converter",
         href: "/tools/audio-converter",
         ours: true,
-        bestFor:
-          "Local conversion and trimming with no upload or account.",
+        bestFor: "Local conversion and trimming with no upload or account.",
         pricing: "Free",
         pros: [
           "Decodes common audio formats in the browser.",
@@ -358,8 +352,7 @@ export const mediaBest: BestPage[] = [
       {
         name: "Audacity",
         href: "https://www.audacityteam.org/",
-        bestFor:
-          "Free desktop editing and export to common audio formats.",
+        bestFor: "Free desktop editing and export to common audio formats.",
         pricing: "Free, open source",
         pros: [
           "Runs locally with a full editing toolkit.",
@@ -376,8 +369,7 @@ export const mediaBest: BestPage[] = [
       {
         name: "FFmpeg",
         href: "https://ffmpeg.org/",
-        bestFor:
-          "Scripted conversion, resampling and batch processing.",
+        bestFor: "Scripted conversion, resampling and batch processing.",
         pricing: "Free, open source",
         pros: [
           "Extremely broad codec support.",
@@ -394,8 +386,7 @@ export const mediaBest: BestPage[] = [
       {
         name: "VLC media player",
         href: "https://www.videolan.org/vlc/",
-        bestFor:
-          "A free desktop converter for common audio and video formats.",
+        bestFor: "A free desktop converter for common audio and video formats.",
         pricing: "Free, open source",
         pros: [
           "Runs locally and plays almost anything.",
@@ -412,8 +403,7 @@ export const mediaBest: BestPage[] = [
       {
         name: "CloudConvert",
         href: "https://cloudconvert.com/",
-        bestFor:
-          "Broad cloud conversion with a free daily credit allowance.",
+        bestFor: "Broad cloud conversion with a free daily credit allowance.",
         pricing: "Free tier; paid credits and subscriptions",
         pros: [
           "Very broad audio and video format coverage.",
@@ -431,8 +421,7 @@ export const mediaBest: BestPage[] = [
       {
         name: "FreeConvert",
         href: "https://www.freeconvert.com/audio-converter",
-        bestFor:
-          "Cloud audio conversion with a free daily allowance.",
+        bestFor: "Cloud audio conversion with a free daily allowance.",
         pricing: "Free tier; paid plans",
         pros: [
           "20 free conversion minutes per day.",

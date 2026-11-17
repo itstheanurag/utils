@@ -1,7 +1,7 @@
 import type { AlternativePage } from "../types";
 import { requireCompetitor } from "../competitors";
 export const pdfAlternatives: AlternativePage[] = [
-{
+  {
     slug: "ilovepdf",
     competitor: requireCompetitor("ilovepdf"),
     intro:
@@ -200,7 +200,7 @@ export const pdfAlternatives: AlternativePage[] = [
     related: ["smallpdf"],
     reviewed: "2026-11-12",
   },
-{
+  {
     slug: "smallpdf",
     competitor: requireCompetitor("smallpdf"),
     intro:
@@ -397,7 +397,7 @@ export const pdfAlternatives: AlternativePage[] = [
     related: ["ilovepdf"],
     reviewed: "2026-11-12",
   },
-{
+  {
     slug: "adobe-acrobat-online",
     competitor: requireCompetitor("adobe-acrobat-online"),
     intro:
@@ -441,8 +441,7 @@ export const pdfAlternatives: AlternativePage[] = [
       {
         name: "iLovePDF",
         href: "https://www.ilovepdf.com/",
-        bestFor:
-          "A broad cloud PDF suite with desktop and mobile apps.",
+        bestFor: "A broad cloud PDF suite with desktop and mobile apps.",
         pricing: "Free tier; Premium subscription",
         pros: [
           "Very wide PDF toolkit and polished interface.",
@@ -458,8 +457,7 @@ export const pdfAlternatives: AlternativePage[] = [
       {
         name: "Smallpdf",
         href: "https://smallpdf.com/",
-        bestFor:
-          "A polished suite with OCR, e-signing and mobile apps.",
+        bestFor: "A polished suite with OCR, e-signing and mobile apps.",
         pricing: "Free tier; paid Pro plan",
         pros: [
           "30+ document tools in one place.",
@@ -508,8 +506,7 @@ export const pdfAlternatives: AlternativePage[] = [
       {
         name: "Sejda PDF",
         href: "https://www.sejda.com/",
-        bestFor:
-          "A clean web and desktop alternative for common PDF editing.",
+        bestFor: "A clean web and desktop alternative for common PDF editing.",
         pricing: "Free tier; paid plans",
         pros: [
           "Focused PDF tools with a capable editor.",
@@ -525,7 +522,14 @@ export const pdfAlternatives: AlternativePage[] = [
     matrix: [
       {
         feature: "Free tier",
-        values: ["Unlimited", "Limited", "Limited", "Free", "Self-hosted", "Limited"],
+        values: [
+          "Unlimited",
+          "Limited",
+          "Limited",
+          "Free",
+          "Self-hosted",
+          "Limited",
+        ],
       },
       {
         feature: "Processes locally",
@@ -610,8 +614,7 @@ export const pdfAlternatives: AlternativePage[] = [
         name: "utils.sbs PDF tools",
         href: "/category/pdf",
         ours: true,
-        bestFor:
-          "Private merges, splits and conversions in the browser.",
+        bestFor: "Private merges, splits and conversions in the browser.",
         pricing: "Free",
         pros: [
           "Runs locally with no upload.",
@@ -626,8 +629,7 @@ export const pdfAlternatives: AlternativePage[] = [
       {
         name: "iLovePDF",
         href: "https://www.ilovepdf.com/",
-        bestFor:
-          "A broad cloud suite with desktop and mobile apps.",
+        bestFor: "A broad cloud suite with desktop and mobile apps.",
         pricing: "Free tier; Premium subscription",
         pros: [
           "Very wide PDF toolkit and polished interface.",
@@ -643,8 +645,7 @@ export const pdfAlternatives: AlternativePage[] = [
       {
         name: "Smallpdf",
         href: "https://smallpdf.com/",
-        bestFor:
-          "A polished suite with OCR, e-signing and mobile apps.",
+        bestFor: "A polished suite with OCR, e-signing and mobile apps.",
         pricing: "Free tier; paid Pro plan",
         pros: [
           "30+ document tools in one place.",
@@ -660,8 +661,7 @@ export const pdfAlternatives: AlternativePage[] = [
       {
         name: "Stirling PDF",
         href: "https://www.stirlingpdf.com/",
-        bestFor:
-          "Self-hosting a complete PDF toolkit for private work.",
+        bestFor: "Self-hosting a complete PDF toolkit for private work.",
         pricing: "Free, open source",
         pros: [
           "Self-hosted so documents stay on your infrastructure.",
@@ -676,8 +676,7 @@ export const pdfAlternatives: AlternativePage[] = [
       {
         name: "Sejda PDF",
         href: "https://www.sejda.com/",
-        bestFor:
-          "A clean web and desktop alternative for common PDF editing.",
+        bestFor: "A clean web and desktop alternative for common PDF editing.",
         pricing: "Free tier; paid plans",
         pros: [
           "Focused PDF tools with a capable editor.",
@@ -692,8 +691,7 @@ export const pdfAlternatives: AlternativePage[] = [
       {
         name: "Adobe Acrobat online",
         href: "https://www.adobe.com/acrobat/online.html",
-        bestFor:
-          "Users who need Adobe fidelity or already have Acrobat.",
+        bestFor: "Users who need Adobe fidelity or already have Acrobat.",
         pricing: "Free tier; paid subscription",
         pros: [
           "Strong PDF handling and Adobe ecosystem integration.",
@@ -709,7 +707,14 @@ export const pdfAlternatives: AlternativePage[] = [
     matrix: [
       {
         feature: "Free tier",
-        values: ["Unlimited", "Limited", "Limited", "Self-hosted", "Limited", "Limited"],
+        values: [
+          "Unlimited",
+          "Limited",
+          "Limited",
+          "Self-hosted",
+          "Limited",
+          "Limited",
+        ],
       },
       {
         feature: "Processes locally",

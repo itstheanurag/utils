@@ -27,16 +27,27 @@ export function PomodoroTimer() {
           setRunning(false);
           setRounds((round) => round + 1);
           try {
-            const AudioContextClass = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+            const AudioContextClass =
+              window.AudioContext ??
+              (
+                window as unknown as {
+                  webkitAudioContext?: typeof AudioContext;
+                }
+              ).webkitAudioContext;
             if (AudioContextClass) {
               const context = new AudioContextClass();
               const oscillator = context.createOscillator();
               oscillator.connect(context.destination);
               oscillator.frequency.value = 720;
               oscillator.start();
-              setTimeout(() => { oscillator.stop(); void context.close(); }, 500);
+              setTimeout(() => {
+                oscillator.stop();
+                void context.close();
+              }, 500);
             }
-          } catch { /* audio is a nice-to-have */ }
+          } catch {
+            /* audio is a nice-to-have */
+          }
           return 0;
         }
         return value - 1;
@@ -53,37 +64,84 @@ export function PomodoroTimer() {
 
   const total = durations[mode];
   const progress = ((total - seconds) / total) * 360;
-  const label = mode === "focus" ? "Focus" : mode === "short" ? "Short break" : "Long break";
+  const label =
+    mode === "focus"
+      ? "Focus"
+      : mode === "short"
+        ? "Short break"
+        : "Long break";
 
   return (
     <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
       <div className="flex flex-col items-center rounded-2xl border border-ink/10 bg-ink p-8 text-paper">
         <div className="flex rounded-full border border-white/15 p-1 text-[10px]">
           {(["focus", "short", "long"] as const).map((item) => (
-            <button key={item} onClick={() => changeMode(item)} className={mode === item ? "rounded-full bg-lime px-3 py-1.5 font-medium text-ink" : "px-3 py-1.5 text-paper/60"}>
-              {item === "focus" ? "Focus 25" : item === "short" ? "Break 5" : "Break 15"}
+            <button
+              key={item}
+              onClick={() => changeMode(item)}
+              className={
+                mode === item
+                  ? "rounded-full bg-lime px-3 py-1.5 font-medium text-ink"
+                  : "px-3 py-1.5 text-paper/60"
+              }
+            >
+              {item === "focus"
+                ? "Focus 25"
+                : item === "short"
+                  ? "Break 5"
+                  : "Break 15"}
             </button>
           ))}
         </div>
-        <div className="relative mt-10 flex h-64 w-64 items-center justify-center rounded-full" style={{ background: `conic-gradient(#c9f45b ${progress}deg, rgba(255,255,255,0.09) ${progress}deg)` }}>
+        <div
+          className="relative mt-10 flex h-64 w-64 items-center justify-center rounded-full"
+          style={{
+            background: `conic-gradient(#c9f45b ${progress}deg, rgba(255,255,255,0.09) ${progress}deg)`,
+          }}
+        >
           <div className="flex h-[236px] w-[236px] flex-col items-center justify-center rounded-full bg-ink">
             <p className="mono-label text-paper/40">{label}</p>
-            <p className="mt-3 font-mono text-5xl tracking-[-0.04em]">{pad(Math.floor(seconds / 60))}:{pad(seconds % 60)}</p>
+            <p className="mt-3 font-mono text-5xl tracking-[-0.04em]">
+              {pad(Math.floor(seconds / 60))}:{pad(seconds % 60)}
+            </p>
             <p className="mt-2 text-[10px] text-paper/35">Round {rounds + 1}</p>
           </div>
         </div>
         <div className="mt-8 flex gap-2">
-          <button onClick={() => setRunning((value) => !value)} className="inline-flex items-center gap-2 rounded-full bg-lime px-6 py-3 text-sm font-medium text-ink">
-            {running ? <><Pause className="h-4 w-4" /> Pause</> : <><Play className="h-4 w-4" /> Start</>}
+          <button
+            onClick={() => setRunning((value) => !value)}
+            className="inline-flex items-center gap-2 rounded-full bg-lime px-6 py-3 text-sm font-medium text-ink"
+          >
+            {running ? (
+              <>
+                <Pause className="h-4 w-4" /> Pause
+              </>
+            ) : (
+              <>
+                <Play className="h-4 w-4" /> Start
+              </>
+            )}
           </button>
-          <button onClick={() => { setSeconds(total); setRunning(false); }} className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-3 text-sm text-paper/70 hover:border-white/40"><RotateCcw className="h-4 w-4" /> Reset</button>
+          <button
+            onClick={() => {
+              setSeconds(total);
+              setRunning(false);
+            }}
+            className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-3 text-sm text-paper/70 hover:border-white/40"
+          >
+            <RotateCcw className="h-4 w-4" /> Reset
+          </button>
         </div>
       </div>
       <div className="space-y-3">
         <div className="rounded-2xl border border-line bg-card p-5">
           <Timer className="h-5 w-5 text-muted" />
           <h3 className="mt-4 font-medium">How it works</h3>
-          <p className="mt-2 text-sm leading-relaxed text-muted">Work in one focused block, then take a real break. After four focus rounds, take the longer break. The timer lives in this tab; keep it open.</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            Work in one focused block, then take a real break. After four focus
+            rounds, take the longer break. The timer lives in this tab; keep it
+            open.
+          </p>
         </div>
         <div className="rounded-2xl border border-line bg-paper/50 p-5">
           <p className="mono-label text-muted">Suggested rhythm</p>
@@ -134,26 +192,61 @@ export function Stopwatch() {
     setLaps([]);
   }
 
-  const ms = Math.floor(elapsed % 1000 / 10);
+  const ms = Math.floor((elapsed % 1000) / 10);
   return (
     <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
       <div className="rounded-2xl border border-ink/10 bg-ink p-8 text-center text-paper">
-        <p className="font-mono text-6xl tracking-[-0.05em] sm:text-7xl">{clock(elapsed)}<span className="text-2xl text-paper/30">.{pad(ms)}</span></p>
+        <p className="font-mono text-6xl tracking-[-0.05em] sm:text-7xl">
+          {clock(elapsed)}
+          <span className="text-2xl text-paper/30">.{pad(ms)}</span>
+        </p>
         <div className="mt-8 flex justify-center gap-2">
-          <button onClick={toggle} className="min-w-28 rounded-full bg-lime px-6 py-3 text-sm font-medium text-ink">{running ? "Stop" : "Start"}</button>
-          <button onClick={() => setLaps((items) => [elapsed, ...items])} disabled={!elapsed} className="rounded-full border border-white/20 px-4 py-3 text-sm text-paper/70 disabled:opacity-40"><Flag className="mr-1 inline h-4 w-4" /> Lap</button>
-          <button onClick={reset} className="rounded-full border border-white/20 px-4 py-3 text-sm text-paper/70"><RotateCcw className="h-4 w-4" /></button>
+          <button
+            onClick={toggle}
+            className="min-w-28 rounded-full bg-lime px-6 py-3 text-sm font-medium text-ink"
+          >
+            {running ? "Stop" : "Start"}
+          </button>
+          <button
+            onClick={() => setLaps((items) => [elapsed, ...items])}
+            disabled={!elapsed}
+            className="rounded-full border border-white/20 px-4 py-3 text-sm text-paper/70 disabled:opacity-40"
+          >
+            <Flag className="mr-1 inline h-4 w-4" /> Lap
+          </button>
+          <button
+            onClick={reset}
+            className="rounded-full border border-white/20 px-4 py-3 text-sm text-paper/70"
+          >
+            <RotateCcw className="h-4 w-4" />
+          </button>
         </div>
       </div>
       <div className="overflow-hidden rounded-2xl border border-line bg-card">
-        <div className="flex items-center justify-between border-b border-line px-4 py-3"><span className="mono-label text-muted">Laps</span><span className="font-mono text-[10px] text-muted">{laps.length}</span></div>
+        <div className="flex items-center justify-between border-b border-line px-4 py-3">
+          <span className="mono-label text-muted">Laps</span>
+          <span className="font-mono text-[10px] text-muted">
+            {laps.length}
+          </span>
+        </div>
         <div className="max-h-[320px] overflow-auto">
-          {laps.length ? laps.map((lap, index) => (
-            <div key={index} className="flex items-center justify-between border-b border-line/60 px-4 py-2.5 text-sm last:border-0">
-              <span className="text-muted">Lap {laps.length - index}</span>
-              <span className="font-mono">{clock(lap)}.{pad(Math.floor(lap % 1000 / 10))}</span>
-            </div>
-          )) : <p className="px-4 py-10 text-center text-xs text-muted">Hit lap to record a split.</p>}
+          {laps.length ? (
+            laps.map((lap, index) => (
+              <div
+                key={index}
+                className="flex items-center justify-between border-b border-line/60 px-4 py-2.5 text-sm last:border-0"
+              >
+                <span className="text-muted">Lap {laps.length - index}</span>
+                <span className="font-mono">
+                  {clock(lap)}.{pad(Math.floor((lap % 1000) / 10))}
+                </span>
+              </div>
+            ))
+          ) : (
+            <p className="px-4 py-10 text-center text-xs text-muted">
+              Hit lap to record a split.
+            </p>
+          )}
         </div>
       </div>
     </div>
@@ -175,16 +268,27 @@ export function CountdownTimer() {
           setRunning(false);
           setDone(true);
           try {
-            const AudioContextClass = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+            const AudioContextClass =
+              window.AudioContext ??
+              (
+                window as unknown as {
+                  webkitAudioContext?: typeof AudioContext;
+                }
+              ).webkitAudioContext;
             if (AudioContextClass) {
               const context = new AudioContextClass();
               const oscillator = context.createOscillator();
               oscillator.connect(context.destination);
               oscillator.frequency.value = 640;
               oscillator.start();
-              setTimeout(() => { oscillator.stop(); void context.close(); }, 700);
+              setTimeout(() => {
+                oscillator.stop();
+                void context.close();
+              }, 700);
             }
-          } catch { /* optional */ }
+          } catch {
+            /* optional */
+          }
           return 0;
         }
         return value - 1;
@@ -201,34 +305,105 @@ export function CountdownTimer() {
   return (
     <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
       <div className="flex flex-col items-center justify-center rounded-2xl border border-ink/10 bg-ink p-8 text-paper">
-        <p className="mono-label text-paper/40">{done ? "Time's up" : running ? "Counting down" : "Ready"}</p>
-        <p className="mt-5 font-mono text-7xl tracking-[-0.06em] text-lime">{pad(Math.floor(remaining / 60))}:{pad(remaining % 60)}</p>
+        <p className="mono-label text-paper/40">
+          {done ? "Time's up" : running ? "Counting down" : "Ready"}
+        </p>
+        <p className="mt-5 font-mono text-7xl tracking-[-0.06em] text-lime">
+          {pad(Math.floor(remaining / 60))}:{pad(remaining % 60)}
+        </p>
         <div className="mt-8 flex gap-2">
-          <button onClick={() => { if (!remaining) setFromInputs(); setDone(false); setRunning((value) => !value); }} className="rounded-full bg-lime px-6 py-3 text-sm font-medium text-ink">
+          <button
+            onClick={() => {
+              if (!remaining) setFromInputs();
+              setDone(false);
+              setRunning((value) => !value);
+            }}
+            className="rounded-full bg-lime px-6 py-3 text-sm font-medium text-ink"
+          >
             {running ? "Pause" : "Start"}
           </button>
-          <button onClick={() => { setRunning(false); setRemaining(minutes * 60 + seconds); setDone(false); }} className="rounded-full border border-white/20 px-4 py-3 text-sm text-paper/70"><TimerReset className="h-4 w-4" /></button>
+          <button
+            onClick={() => {
+              setRunning(false);
+              setRemaining(minutes * 60 + seconds);
+              setDone(false);
+            }}
+            className="rounded-full border border-white/20 px-4 py-3 text-sm text-paper/70"
+          >
+            <TimerReset className="h-4 w-4" />
+          </button>
         </div>
       </div>
       <div className="rounded-2xl border border-line bg-card p-5">
         <h3 className="text-sm font-medium">Set duration</h3>
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <label className="space-y-1.5"><span className="text-[11px] text-muted">Minutes</span><input type="number" min={0} max={999} value={minutes} onChange={(event) => { setMinutes(Number(event.target.value)); setRemaining(Number(event.target.value) * 60 + seconds); setDone(false); }} className="h-11 w-full rounded-lg border border-line bg-card px-3 font-mono text-lg outline-none" /></label>
-          <label className="space-y-1.5"><span className="text-[11px] text-muted">Seconds</span><input type="number" min={0} max={59} value={seconds} onChange={(event) => { setSeconds(Number(event.target.value)); setRemaining(minutes * 60 + Number(event.target.value)); setDone(false); }} className="h-11 w-full rounded-lg border border-line bg-card px-3 font-mono text-lg outline-none" /></label>
+          <label className="space-y-1.5">
+            <span className="text-[11px] text-muted">Minutes</span>
+            <input
+              type="number"
+              min={0}
+              max={999}
+              value={minutes}
+              onChange={(event) => {
+                setMinutes(Number(event.target.value));
+                setRemaining(Number(event.target.value) * 60 + seconds);
+                setDone(false);
+              }}
+              className="h-11 w-full rounded-lg border border-line bg-card px-3 font-mono text-lg outline-none"
+            />
+          </label>
+          <label className="space-y-1.5">
+            <span className="text-[11px] text-muted">Seconds</span>
+            <input
+              type="number"
+              min={0}
+              max={59}
+              value={seconds}
+              onChange={(event) => {
+                setSeconds(Number(event.target.value));
+                setRemaining(minutes * 60 + Number(event.target.value));
+                setDone(false);
+              }}
+              className="h-11 w-full rounded-lg border border-line bg-card px-3 font-mono text-lg outline-none"
+            />
+          </label>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          {[1, 5, 10, 25].map((value) => <button key={value} onClick={() => { setMinutes(value); setSeconds(0); setRemaining(value * 60); setDone(false); setRunning(false); }} className="rounded-full border border-line px-3 py-1.5 text-[11px] text-muted hover:border-ink/30 hover:text-ink">{value} min</button>)}
+          {[1, 5, 10, 25].map((value) => (
+            <button
+              key={value}
+              onClick={() => {
+                setMinutes(value);
+                setSeconds(0);
+                setRemaining(value * 60);
+                setDone(false);
+                setRunning(false);
+              }}
+              className="rounded-full border border-line px-3 py-1.5 text-[11px] text-muted hover:border-ink/30 hover:text-ink"
+            >
+              {value} min
+            </button>
+          ))}
         </div>
-        <p className="mt-5 text-[11px] leading-relaxed text-muted">The tab must stay open for the timer to keep running. A short chime plays when it finishes.</p>
+        <p className="mt-5 text-[11px] leading-relaxed text-muted">
+          The tab must stay open for the timer to keep running. A short chime
+          plays when it finishes.
+        </p>
       </div>
     </div>
   );
 }
 
 const CITIES = [
-  ["London", "Europe/London"], ["New York", "America/New_York"], ["Los Angeles", "America/Los_Angeles"],
-  ["Berlin", "Europe/Berlin"], ["Mumbai", "Asia/Kolkata"], ["Singapore", "Asia/Singapore"],
-  ["Tokyo", "Asia/Tokyo"], ["Sydney", "Australia/Sydney"], ["São Paulo", "America/Sao_Paulo"],
+  ["London", "Europe/London"],
+  ["New York", "America/New_York"],
+  ["Los Angeles", "America/Los_Angeles"],
+  ["Berlin", "Europe/Berlin"],
+  ["Mumbai", "Asia/Kolkata"],
+  ["Singapore", "Asia/Singapore"],
+  ["Tokyo", "Asia/Tokyo"],
+  ["Sydney", "Australia/Sydney"],
+  ["São Paulo", "America/Sao_Paulo"],
 ];
 
 export function WorldClock() {
@@ -242,16 +417,68 @@ export function WorldClock() {
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {CITIES.map(([city, zone], index) => {
-        const time = now ? new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(now) : "--:--:--";
-        const day = now ? new Intl.DateTimeFormat("en-US", { timeZone: zone, weekday: "short", month: "short", day: "numeric" }).format(now) : "—";
+        const time = now
+          ? new Intl.DateTimeFormat("en-GB", {
+              timeZone: zone,
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+              hour12: false,
+            }).format(now)
+          : "--:--:--";
+        const day = now
+          ? new Intl.DateTimeFormat("en-US", {
+              timeZone: zone,
+              weekday: "short",
+              month: "short",
+              day: "numeric",
+            }).format(now)
+          : "—";
         return (
-          <div key={zone} className={index === 0 ? "rounded-2xl border border-ink/10 bg-ink p-5 text-paper" : "rounded-2xl border border-ink/10 bg-card p-5"}>
+          <div
+            key={zone}
+            className={
+              index === 0
+                ? "rounded-2xl border border-ink/10 bg-ink p-5 text-paper"
+                : "rounded-2xl border border-ink/10 bg-card p-5"
+            }
+          >
             <div className="flex items-center justify-between">
-              <p className={index === 0 ? "text-xs text-paper/40" : "mono-label text-muted"}>{zone}</p>
-              <span className={index === 0 ? "h-2 w-2 rounded-full bg-lime" : "h-2 w-2 rounded-full bg-ink/20"} />
+              <p
+                className={
+                  index === 0
+                    ? "text-xs text-paper/40"
+                    : "mono-label text-muted"
+                }
+              >
+                {zone}
+              </p>
+              <span
+                className={
+                  index === 0
+                    ? "h-2 w-2 rounded-full bg-lime"
+                    : "h-2 w-2 rounded-full bg-ink/20"
+                }
+              />
             </div>
-            <p className={index === 0 ? "mt-6 font-mono text-3xl text-lime" : "mt-6 font-mono text-3xl"}>{time}</p>
-            <p className={index === 0 ? "mt-1 text-[11px] text-paper/40" : "mt-1 text-[11px] text-muted"}>{city} · {day}</p>
+            <p
+              className={
+                index === 0
+                  ? "mt-6 font-mono text-3xl text-lime"
+                  : "mt-6 font-mono text-3xl"
+              }
+            >
+              {time}
+            </p>
+            <p
+              className={
+                index === 0
+                  ? "mt-1 text-[11px] text-paper/40"
+                  : "mt-1 text-[11px] text-muted"
+              }
+            >
+              {city} · {day}
+            </p>
           </div>
         );
       })}

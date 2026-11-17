@@ -23,6 +23,18 @@ import {
   Zap,
   ZoomIn,
 } from "lucide-react";
+import { VideoPlayer } from "@/components/studio/video-player";
+import {
+  VideoCompositionControls,
+  COMPOSITION_DETAILS,
+  COMPOSITION_TOOLS,
+} from "@/components/studio/video-composition-controls";
+import {
+  DEFAULT_COMPOSITION,
+  renderComposition,
+  type Composition,
+} from "@/lib/ops/video/composition";
+import { VideoComparison } from "@/components/studio/video-comparison";
 import type { Tool } from "@/lib/registry";
 import {
   loadVideoFile,
@@ -31,14 +43,15 @@ import {
   videoFields,
 } from "@/lib/ops/video-ops";
 import { defaultValues } from "@/lib/ops/forms";
-import { FieldInput, RunButton, StatusLine } from "@/components/workspace/shared/ui";
-import { ActionRail, type StudioAction } from "@/components/studio/action-rail";
-import { StudioLanding } from "@/components/studio/studio-landing";
 import {
-  StudioHint,
-  StudioPanel,
-  StudioShell,
-} from "@/components/studio/studio-shell";
+  FieldInput,
+  RunButton,
+  StatusLine,
+} from "@/components/workspace/shared/ui";
+import type { StudioAction } from "@/components/studio/action-rail";
+import { VideoWorkspace } from "@/components/studio/video-workspace";
+import { StudioLanding } from "@/components/studio/studio-landing";
+import { StudioHint, StudioPanel } from "@/components/studio/studio-shell";
 import { StudioOutputCard } from "@/components/studio/studio-output";
 import { formatTime, VideoTimeline } from "@/components/studio/video-timeline";
 import type { StudioExportSelection } from "@/lib/ops/export-options";
@@ -50,23 +63,167 @@ type Range = { start: number; end: number };
 type Values = Record<string, string | number | boolean>;
 
 const ACTIONS: StudioAction[] = [
-  { id: "trim", label: "Trim", group: "Edit", icon: Scissors, hint: "Cut a section" },
-  { id: "cut", label: "Cut", group: "Edit", icon: Slice, hint: "Keep only the selection" },
-  { id: "caption", label: "Caption", group: "Add", icon: Captions, hint: "Burn in a caption" },
-  { id: "zoom", label: "Zoom", group: "Add", icon: ZoomIn, hint: "Ken Burns motion" },
-  { id: "compress", label: "Compress", group: "Edit", icon: Zap, hint: "Smaller file" },
-  { id: "resize", label: "Resize", group: "Edit", icon: Crop, hint: "Resolution presets" },
-  { id: "rotate", label: "Rotate", group: "Edit", icon: RotateCw, hint: "Rotate 90–270°" },
-  { id: "speed", label: "Speed", group: "Edit", icon: Gauge, hint: "Slow or fast" },
-  { id: "mute", label: "Mute", group: "Edit", icon: VolumeX, hint: "Remove audio" },
-  { id: "watermark", label: "Watermark", group: "Edit", icon: Wand2, hint: "Burn in text" },
-  { id: "webm", label: "WebM", group: "Convert", icon: FileVideo, hint: "Re-encode to WebM" },
-  { id: "audio", label: "Audio", group: "Convert", icon: Music, hint: "Extract the soundtrack" },
-  { id: "gif", label: "GIF", group: "Convert", icon: Sparkles, hint: "Range → GIF" },
-  { id: "frame", label: "Still frame", group: "Capture", icon: ImageIcon, hint: "Full-resolution PNG" },
-  { id: "frames", label: "Frame pack", group: "Capture", icon: Images, hint: "ZIP of frames" },
-  { id: "contact-sheet", label: "Contact sheet", group: "Capture", icon: LayoutGrid, hint: "Storyboard PNG" },
-  { id: "metadata", label: "Inspect", group: "Capture", icon: FileText, hint: "Read video details" },
+  {
+    id: "crop",
+    label: "Crop",
+    group: "Edit",
+    icon: Crop,
+    hint: "Crop the visible picture",
+  },
+  {
+    id: "composition",
+    label: "Frame",
+    group: "Composition",
+    icon: LayoutGrid,
+    hint: "Canvas formats and device frames",
+  },
+  {
+    id: "background",
+    label: "Background",
+    group: "Composition",
+    icon: Images,
+    hint: "Colour, gradient, image or video",
+  },
+  {
+    id: "text",
+    label: "Text",
+    group: "Layers",
+    icon: FileText,
+    hint: "Timed text overlays",
+  },
+  {
+    id: "subtitles",
+    label: "Subtitles",
+    group: "Layers",
+    icon: Captions,
+    hint: "Import SRT or WebVTT",
+  },
+  {
+    id: "sound",
+    label: "Soundtrack",
+    group: "Audio",
+    icon: Music,
+    hint: "Mix music and original sound",
+  },
+  {
+    id: "trim",
+    label: "Trim",
+    group: "Edit",
+    icon: Scissors,
+    hint: "Cut a section",
+  },
+  {
+    id: "cut",
+    label: "Cut",
+    group: "Edit",
+    icon: Slice,
+    hint: "Keep only the selection",
+  },
+  {
+    id: "caption",
+    label: "Caption",
+    group: "Add",
+    icon: Captions,
+    hint: "Burn in a caption",
+  },
+  {
+    id: "zoom",
+    label: "Zoom",
+    group: "Add",
+    icon: ZoomIn,
+    hint: "Ken Burns motion",
+  },
+  {
+    id: "compress",
+    label: "Compress",
+    group: "Edit",
+    icon: Zap,
+    hint: "Smaller file",
+  },
+  {
+    id: "resize",
+    label: "Resize",
+    group: "Edit",
+    icon: Crop,
+    hint: "Resolution presets",
+  },
+  {
+    id: "rotate",
+    label: "Rotate",
+    group: "Edit",
+    icon: RotateCw,
+    hint: "Rotate 90–270°",
+  },
+  {
+    id: "speed",
+    label: "Speed",
+    group: "Edit",
+    icon: Gauge,
+    hint: "Slow or fast",
+  },
+  {
+    id: "mute",
+    label: "Mute",
+    group: "Edit",
+    icon: VolumeX,
+    hint: "Remove audio",
+  },
+  {
+    id: "watermark",
+    label: "Watermark",
+    group: "Edit",
+    icon: Wand2,
+    hint: "Burn in text",
+  },
+  {
+    id: "webm",
+    label: "WebM",
+    group: "Convert",
+    icon: FileVideo,
+    hint: "Re-encode to WebM",
+  },
+  {
+    id: "audio",
+    label: "Audio",
+    group: "Convert",
+    icon: Music,
+    hint: "Extract the soundtrack",
+  },
+  {
+    id: "gif",
+    label: "GIF",
+    group: "Convert",
+    icon: Sparkles,
+    hint: "Range → GIF",
+  },
+  {
+    id: "frame",
+    label: "Still frame",
+    group: "Capture",
+    icon: ImageIcon,
+    hint: "Full-resolution PNG",
+  },
+  {
+    id: "frames",
+    label: "Frame pack",
+    group: "Capture",
+    icon: Images,
+    hint: "ZIP of frames",
+  },
+  {
+    id: "contact-sheet",
+    label: "Contact sheet",
+    group: "Capture",
+    icon: LayoutGrid,
+    hint: "Storyboard PNG",
+  },
+  {
+    id: "metadata",
+    label: "Inspect",
+    group: "Capture",
+    icon: FileText,
+    hint: "Read video details",
+  },
 ];
 
 const ACTION_DETAILS: Record<
@@ -75,19 +232,22 @@ const ACTION_DETAILS: Record<
 > = {
   trim: {
     title: "Trim to a selection",
-    description: "Drag the in and out points on the filmstrip, then export only that section.",
+    description:
+      "Drag the in and out points on the filmstrip, then export only that section.",
     run: "Trim & export",
     tip: "Export re-records the selection in real time and keeps the audio track.",
   },
   cut: {
     title: "Cut the clip",
-    description: "Pick the part you want on the timeline. Everything outside the selection is dropped.",
+    description:
+      "Pick the part you want on the timeline. Everything outside the selection is dropped.",
     run: "Cut & export",
     tip: "The selection becomes the new clip. Audio travels with the picture.",
   },
   caption: {
     title: "Burn in a caption",
-    description: "Write a caption and place it on the video for the selected range.",
+    description:
+      "Write a caption and place it on the video for the selected range.",
     run: "Add caption",
     tip: "Captions are drawn into every frame, so they survive downloads and re-uploads.",
   },
@@ -99,7 +259,8 @@ const ACTION_DETAILS: Record<
   },
   compress: {
     title: "Shrink the file",
-    description: "Cap the resolution and bitrate. The selection sets what gets exported.",
+    description:
+      "Cap the resolution and bitrate. The selection sets what gets exported.",
     run: "Compress video",
     tip: "Output is WebM. Smaller bitrate means a smaller file and softer detail.",
   },
@@ -117,7 +278,8 @@ const ACTION_DETAILS: Record<
   },
   speed: {
     title: "Change playback speed",
-    description: "Slow the clip down or speed it up. Audio pitch follows the source.",
+    description:
+      "Slow the clip down or speed it up. Audio pitch follows the source.",
     run: "Change speed",
     tip: "The export duration changes with the rate. 2× takes half as long.",
   },
@@ -135,37 +297,43 @@ const ACTION_DETAILS: Record<
   },
   webm: {
     title: "Convert to WebM",
-    description: "Re-encode a playable video as WebM at your chosen frame rate.",
+    description:
+      "Re-encode a playable video as WebM at your chosen frame rate.",
     run: "Convert to WebM",
     tip: "Useful when the source is MP4 or MOV and you need a browser-friendly file.",
   },
   audio: {
     title: "Extract the soundtrack",
-    description: "Decode the audio track with Web Audio and save it as a WAV file.",
+    description:
+      "Decode the audio track with Web Audio and save it as a WAV file.",
     run: "Extract audio",
     tip: "WAV is uncompressed. Some video codecs may not be readable by the browser.",
   },
   gif: {
     title: "Turn a range into a GIF",
-    description: "Choose the moment on the filmstrip, then tune frame rate and width.",
+    description:
+      "Choose the moment on the filmstrip, then tune frame rate and width.",
     run: "Make GIF",
     tip: "Shorter selections make smaller GIFs. Frames are sampled locally with gifenc.",
   },
   frame: {
     title: "Capture a still frame",
-    description: "Scrub the filmstrip to the exact moment and export a full-resolution PNG.",
+    description:
+      "Scrub the filmstrip to the exact moment and export a full-resolution PNG.",
     run: "Capture frame",
     tip: "The coral playhead is your frame position. Capture uses the source resolution.",
   },
   frames: {
     title: "Export a frame pack",
-    description: "Grab evenly spaced frames from the whole video as a ZIP of PNGs.",
+    description:
+      "Grab evenly spaced frames from the whole video as a ZIP of PNGs.",
     run: "Extract frames",
     tip: "Frame count and width control the size of the archive.",
   },
   "contact-sheet": {
     title: "Build a contact sheet",
-    description: "Lay out frames from across the video into a single storyboard image.",
+    description:
+      "Lay out frames from across the video into a single storyboard image.",
     run: "Build contact sheet",
     tip: "Useful for reviewing a clip at a glance or sharing a visual summary.",
   },
@@ -238,7 +406,11 @@ function ChipGroup({
       </p>
       <div className="flex flex-wrap gap-1.5">
         {values.map((item) => (
-          <Chip key={item} active={item === value} onClick={() => onChange(item)}>
+          <Chip
+            key={item}
+            active={item === value}
+            onClick={() => onChange(item)}
+          >
             {item}
             {suffix ? ` ${suffix}` : ""}
           </Chip>
@@ -268,6 +440,15 @@ export function VideoStudio({
   const [previewing, setPreviewing] = useState(false);
   const [values, setValues] = useState<Record<string, Values>>({});
   const [result, setResult] = useState<StudioOutput | null>(null);
+  const [resultRange, setResultRange] = useState<Range>({ start: 0, end: 0 });
+  const [composition, setComposition] = useState<Composition>({
+    ...DEFAULT_COMPOSITION,
+  });
+  const [background, setBackground] = useState<File>();
+  const [music, setMusic] = useState<File>();
+  const [renderProgress, setRenderProgress] = useState(0);
+  const renderAbort = useRef<AbortController | null>(null);
+  useEffect(() => () => renderAbort.current?.abort(), []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [stageDragging, setStageDragging] = useState(false);
@@ -331,8 +512,11 @@ export function VideoStudio({
     ...defaultValues(fields),
     ...(values[action] ?? {}),
   };
-  const details = ACTION_DETAILS[action] ?? ACTION_DETAILS.trim;
-  const rangeMode = RANGE_OPS.has(action);
+  const details =
+    COMPOSITION_DETAILS[action] ??
+    ACTION_DETAILS[action] ??
+    ACTION_DETAILS.trim;
+  const rangeMode = RANGE_OPS.has(action) || COMPOSITION_TOOLS.has(action);
   const selection = Math.max(0, range.end - range.start);
   const gifDuration = Math.min(15, selection);
   const tooLong = action === "gif" && selection > 15;
@@ -342,9 +526,7 @@ export function VideoStudio({
     [meta, resizePreset],
   );
   const canRun =
-    Boolean(file) &&
-    Boolean(meta) &&
-    (rangeMode ? selection > 0.1 : true);
+    Boolean(file) && Boolean(meta) && (rangeMode ? selection > 0.1 : true);
 
   function setValue(key: string, value: string | number | boolean) {
     setValues((currentValues) => ({
@@ -360,6 +542,9 @@ export function VideoStudio({
       return;
     }
     setError("");
+    setComposition({ ...DEFAULT_COMPOSITION });
+    setBackground(undefined);
+    setMusic(undefined);
     setFile(next);
   }
 
@@ -426,8 +611,29 @@ export function VideoStudio({
         options.width = target.width;
         options.height = target.height;
       }
-      const output = await processVideo(action, [file], options);
+      renderAbort.current = new AbortController();
+      setRenderProgress(0);
+      if (
+        COMPOSITION_TOOLS.has(action) &&
+        composition.background === "media" &&
+        !background
+      )
+        throw new Error("Choose a background file first.");
+      const output = COMPOSITION_TOOLS.has(action)
+        ? await renderComposition(
+            file,
+            composition,
+            range.start,
+            range.end,
+            background,
+            music,
+            setRenderProgress,
+            renderAbort.current.signal,
+          )
+        : await processVideo(action, [file], options);
+
       setResult(output);
+      setResultRange(rangeMode ? { ...range } : { start: 0, end: duration });
     } catch (err) {
       setResult(null);
       setError((err as Error).message);
@@ -437,6 +643,9 @@ export function VideoStudio({
   }
 
   function useAsSource(blob: Blob, filename: string) {
+    setComposition({ ...DEFAULT_COMPOSITION });
+    setBackground(undefined);
+    setMusic(undefined);
     setFile(
       new File([blob], filename, {
         type: blob.type || "video/webm",
@@ -458,9 +667,21 @@ export function VideoStudio({
       description="MP4, WebM or MOV. Nothing is uploaded — trimming, captions and effects render in this tab."
       accept="a video"
       features={[
-        { icon: Scissors, title: "Cut & trim", copy: "Set in and out points on the filmstrip." },
-        { icon: Captions, title: "Caption & zoom", copy: "Burn captions and Ken Burns motion into the clip." },
-        { icon: Sparkles, title: "Convert & export", copy: "GIF, WebM, audio or a frame pack — same source." },
+        {
+          icon: Scissors,
+          title: "Cut & trim",
+          copy: "Set in and out points on the filmstrip.",
+        },
+        {
+          icon: Captions,
+          title: "Caption & zoom",
+          copy: "Burn captions and Ken Burns motion into the clip.",
+        },
+        {
+          icon: Sparkles,
+          title: "Convert & export",
+          copy: "GIF, WebM, audio or a frame pack — same source.",
+        },
       ]}
       icon={Film}
       iconBadge={Play}
@@ -478,8 +699,8 @@ export function VideoStudio({
   ) : src ? (
     <div
       className={cn(
-        "overflow-hidden rounded-2xl border border-ink/10 bg-card",
-        variant === "page" && "flex h-full min-h-[520px] flex-col",
+        "overflow-hidden rounded-xl border border-line bg-card",
+        variant === "page" && "flex h-full min-h-0 flex-col",
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper/60 px-3 py-2">
@@ -490,17 +711,16 @@ export function VideoStudio({
           </span>
         )}
       </div>
-      <video
-        ref={playerRef}
+      <VideoPlayer
         src={src}
-        controls
-        playsInline
-        preload="metadata"
+        videoRef={playerRef}
+        composition={composition}
+        background={background}
+        music={music}
         onLoadedMetadata={onLoadedMetadata}
         onTimeUpdate={onTimeUpdate}
-        className="max-h-[340px] w-full bg-ink"
       />
-      <div className="space-y-3 border-t border-line p-3">
+      <div className="shrink-0 space-y-3 border-t border-line bg-paper/40 p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="mono-label text-muted">Timeline</span>
           <div className="flex flex-wrap items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-muted/70">
@@ -548,8 +768,8 @@ export function VideoStudio({
               </>
             ) : (
               <>
-                playhead {formatTime(current)} <span className="text-line">/</span>{" "}
-                {formatTime(duration)}
+                playhead {formatTime(current)}{" "}
+                <span className="text-line">/</span> {formatTime(duration)}
               </>
             )}
           </span>
@@ -708,7 +928,11 @@ export function VideoStudio({
 
   const inspector = (
     <StudioPanel
-      eyebrow={!file ? "Get started" : ACTIONS.find((item) => item.id === action)?.group ?? "Edit"}
+      eyebrow={
+        !file
+          ? "Get started"
+          : (ACTIONS.find((item) => item.id === action)?.group ?? "Edit")
+      }
       title={!file ? "One timeline, every tool" : details.title}
       description={
         !file
@@ -728,9 +952,18 @@ export function VideoStudio({
           <div className="space-y-3">
             <ol className="space-y-3">
               {[
-                { title: "Load once", copy: "Drop or browse an MP4, WebM or MOV clip." },
-                { title: "Work on the timeline", copy: "Set in and out points, then cut, caption, zoom or mute." },
-                { title: "Export the render", copy: "Download the processed WebM when it finishes." },
+                {
+                  title: "Load once",
+                  copy: "Drop or browse an MP4, WebM or MOV clip.",
+                },
+                {
+                  title: "Work on the timeline",
+                  copy: "Set in and out points, then cut, caption, zoom or mute.",
+                },
+                {
+                  title: "Export the render",
+                  copy: "Download the processed WebM when it finishes.",
+                },
               ].map((step, index) => (
                 <li key={step.title} className="flex gap-3">
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line bg-paper/70 font-mono text-[9px] text-muted">
@@ -758,8 +991,25 @@ export function VideoStudio({
         <>
           {rangeSummary}
           {customControls}
+          {COMPOSITION_TOOLS.has(action) && (
+            <VideoCompositionControls
+              action={action}
+              value={composition}
+              onChange={(key, value) =>
+                setComposition((c) => ({ ...c, [key]: value }))
+              }
+              background={background}
+              music={music}
+              onBackground={setBackground}
+              onMusic={setMusic}
+            />
+          )}
+          <p className="mt-3 text-[10px] text-muted">
+            Composition layers persist across tools. Render from Frame, Crop,
+            Background, Text, Subtitles or Soundtrack to include them all.
+          </p>
 
-          {fields.length > 0 && (
+          {!COMPOSITION_TOOLS.has(action) && fields.length > 0 && (
             <div className="mt-3 grid gap-3">
               {fields.map((field) => (
                 <FieldInput
@@ -782,10 +1032,31 @@ export function VideoStudio({
           )}
 
           <div className="mt-4">
-            <RunButton onClick={() => void run()} loading={loading} disabled={!canRun}>
+            <RunButton
+              onClick={() => void run()}
+              loading={loading}
+              disabled={!canRun}
+            >
               {details.run}
             </RunButton>
           </div>
+          {loading && COMPOSITION_TOOLS.has(action) && (
+            <div className="mt-3">
+              <progress
+                aria-label="Rendering composition"
+                value={renderProgress}
+                max={1}
+                className="w-full accent-brand"
+              />
+              <button
+                type="button"
+                onClick={() => renderAbort.current?.abort()}
+                className="mt-2 text-xs text-brand"
+              >
+                Cancel render
+              </button>
+            </div>
+          )}
           <div className="mt-2">
             <StatusLine
               loading={loading}
@@ -813,7 +1084,8 @@ export function VideoStudio({
           event.target.value = "";
         }}
       />
-      <StudioShell
+      <VideoWorkspace
+        busy={loading}
         exportConfig={{
           title: "Export video",
           description: "Download the current processed video.",
@@ -827,10 +1099,32 @@ export function VideoStudio({
           defaultFormat: "original",
         }}
         onExport={async (_selection: StudioExportSelection) => {
-          if (!result?.blob) {
-            throw new Error("Run a video action before exporting.");
-          }
-          downloadBlob(result.blob, result.filename ?? "video.webm");
+          if (!file || !meta) throw new Error("Choose a video first.");
+          const hasLayers =
+            JSON.stringify(composition) !==
+              JSON.stringify(DEFAULT_COMPOSITION) ||
+            Boolean(background || music);
+          if (hasLayers || !result?.blob) {
+            setLoading(true);
+            renderAbort.current = new AbortController();
+            try {
+              const output = await renderComposition(
+                file,
+                composition,
+                range.start,
+                range.end,
+                background,
+                music,
+                setRenderProgress,
+                renderAbort.current.signal,
+              );
+              setResult(output);
+              setResultRange({ ...range });
+              downloadBlob(output.blob, output.filename);
+            } finally {
+              setLoading(false);
+            }
+          } else downloadBlob(result.blob, result.filename ?? "video.webm");
         }}
         label="Video studio"
         actionLabel={ACTIONS.find((item) => item.id === action)?.label}
@@ -839,26 +1133,40 @@ export function VideoStudio({
         asset={file ? { name: file.name, detail } : null}
         onReplace={() => inputRef.current?.click()}
         onClear={() => {
+          renderAbort.current?.abort();
           setFile(null);
           setResult(null);
         }}
-        rail={
-          <ActionRail
-            actions={ACTIONS}
-            active={action}
-            onSelect={(id) => {
-              setAction(id);
-              setError("");
-            }}
-          />
-        }
+        actions={ACTIONS}
+        active={action}
+        onSelect={(id) => {
+          setAction(id);
+          setError("");
+        }}
         stage={stage}
         inspector={inspector}
         output={
-          <StudioOutputCard
-            output={result}
-            onUseAsSource={(blob, filename) => useAsSource(blob, filename)}
-          />
+          result ? (
+            <div className="space-y-3">
+              {result?.previewUrl && result.blob?.type.startsWith("video/") ? (
+                <VideoComparison
+                  key={result.previewUrl}
+                  beforeSrc={src}
+                  afterSrc={result.previewUrl}
+                  start={resultRange.start}
+                  end={resultRange.end}
+                />
+              ) : null}
+              <StudioOutputCard
+                output={
+                  result.blob?.type.startsWith("video/")
+                    ? { ...result, previewUrl: undefined }
+                    : result
+                }
+                onUseAsSource={(blob, filename) => useAsSource(blob, filename)}
+              />
+            </div>
+          ) : undefined
         }
       />
     </>

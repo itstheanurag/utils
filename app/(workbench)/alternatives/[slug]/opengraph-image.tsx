@@ -19,7 +19,8 @@ export default async function Image({
     return createSocialImage({
       eyebrow: "utils.sbs",
       title: "Free alternatives",
-      description: "Honest alternatives to popular tools, with free-tier limits and privacy notes.",
+      description:
+        "Honest alternatives to popular tools, with free-tier limits and privacy notes.",
       accent: "#d8f36b",
       meta: "utils.sbs",
     });

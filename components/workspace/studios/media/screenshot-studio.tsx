@@ -1,4 +1,11 @@
 "use client";
+import { fitScreenshotFrame } from "@/lib/studio/screenshot-frame";
+import { BackgroundPicker } from "@/components/studio/background-picker";
+import {
+  BACKGROUND_PRESETS,
+  backgroundPresetCss,
+  paintBackgroundPreset,
+} from "@/lib/studio/background-presets";
 
 import { useEffect, useRef, useState } from "react";
 import {
@@ -24,10 +31,7 @@ import {
   Wand2,
   X,
 } from "lucide-react";
-import {
-  RunButton,
-  StatusLine,
-} from "@/components/workspace/shared/ui";
+import { RunButton, StatusLine } from "@/components/workspace/shared/ui";
 import { ActionRail, type StudioAction } from "@/components/studio/action-rail";
 import { StudioPanel, StudioShell } from "@/components/studio/studio-shell";
 import {
@@ -84,6 +88,7 @@ type Annotation = {
 };
 
 type Background = {
+  preset?: string;
   id: string;
   name: string;
   colors: string[];
@@ -104,55 +109,296 @@ type Overlay = {
 };
 
 const TOOLS: StudioAction[] = [
-  { id: "move", label: "Move", group: "Annotate", icon: MousePointer2, hint: "Browse the screenshot" },
-  { id: "text", label: "Text", group: "Annotate", icon: TypeIcon, hint: "Click to add text" },
-  { id: "arrow", label: "Arrow", group: "Annotate", icon: ArrowUpRight, hint: "Point at something" },
-  { id: "rect", label: "Rectangle", group: "Annotate", icon: Square, hint: "Draw a box" },
-  { id: "ellipse", label: "Ellipse", group: "Annotate", icon: Circle, hint: "Draw a circle" },
-  { id: "highlight", label: "Highlight", group: "Annotate", icon: Wand2, hint: "Draw attention" },
-  { id: "blur", label: "Blur", group: "Redact", icon: ImageIcon, hint: "Blur a region" },
-  { id: "pixelate", label: "Pixelate", group: "Redact", icon: Redo2, hint: "Pixelate a region" },
-  { id: "frame", label: "Frame", group: "Design", icon: AppWindow, hint: "Browser chrome, aspect and URL" },
-  { id: "backdrop", label: "Backdrop", group: "Design", icon: Palette, hint: "Gradient background" },
-  { id: "shadow", label: "Shadow", group: "Design", icon: Layers, hint: "Shadow, padding and radius" },
-  { id: "extras", label: "Images", group: "Design", icon: ImagePlus, hint: "Add logos and stickers" },
+  {
+    id: "move",
+    label: "Move",
+    group: "Annotate",
+    icon: MousePointer2,
+    hint: "Browse the screenshot",
+  },
+  {
+    id: "text",
+    label: "Text",
+    group: "Annotate",
+    icon: TypeIcon,
+    hint: "Click to add text",
+  },
+  {
+    id: "arrow",
+    label: "Arrow",
+    group: "Annotate",
+    icon: ArrowUpRight,
+    hint: "Point at something",
+  },
+  {
+    id: "rect",
+    label: "Rectangle",
+    group: "Annotate",
+    icon: Square,
+    hint: "Draw a box",
+  },
+  {
+    id: "ellipse",
+    label: "Ellipse",
+    group: "Annotate",
+    icon: Circle,
+    hint: "Draw a circle",
+  },
+  {
+    id: "highlight",
+    label: "Highlight",
+    group: "Annotate",
+    icon: Wand2,
+    hint: "Draw attention",
+  },
+  {
+    id: "blur",
+    label: "Blur",
+    group: "Redact",
+    icon: ImageIcon,
+    hint: "Blur a region",
+  },
+  {
+    id: "pixelate",
+    label: "Pixelate",
+    group: "Redact",
+    icon: Redo2,
+    hint: "Pixelate a region",
+  },
+  {
+    id: "frame",
+    label: "Frame",
+    group: "Design",
+    icon: AppWindow,
+    hint: "Browser chrome, aspect and URL",
+  },
+  {
+    id: "backdrop",
+    label: "Backdrop",
+    group: "Design",
+    icon: Palette,
+    hint: "Gradient background",
+  },
+  {
+    id: "shadow",
+    label: "Shadow",
+    group: "Design",
+    icon: Layers,
+    hint: "Shadow, padding and radius",
+  },
+  {
+    id: "extras",
+    label: "Images",
+    group: "Design",
+    icon: ImagePlus,
+    hint: "Add logos and stickers",
+  },
 ];
 
 const BACKGROUNDS: Background[] = [
   // Neutral
-  { id: "paper", name: "Paper", colors: ["#fbf8f3", "#f1e7d8"], angle: 135, group: "Neutral" },
-  { id: "cream", name: "Cream", colors: ["#fff8ed", "#ffe3c2"], angle: 140, group: "Neutral" },
-  { id: "sand", name: "Sand", colors: ["#fdeccd", "#f6d59b"], angle: 160, group: "Neutral" },
-  { id: "gold", name: "Gold", colors: ["#fef3c7", "#fcd34d"], angle: 145, group: "Neutral" },
-  { id: "halo", name: "Halo", colors: ["#fffdf5", "#f7d9a8", "#f3c98b"], kind: "radial", group: "Neutral" },
-  { id: "linen", name: "Linen", colors: ["#f7f1e8", "#e7dccb", "#d9cbb5"], angle: 155, group: "Neutral" },
+  {
+    id: "paper",
+    name: "Paper",
+    colors: ["#fbf8f3", "#f1e7d8"],
+    angle: 135,
+    group: "Neutral",
+  },
+  {
+    id: "cream",
+    name: "Cream",
+    colors: ["#fff8ed", "#ffe3c2"],
+    angle: 140,
+    group: "Neutral",
+  },
+  {
+    id: "sand",
+    name: "Sand",
+    colors: ["#fdeccd", "#f6d59b"],
+    angle: 160,
+    group: "Neutral",
+  },
+  {
+    id: "gold",
+    name: "Gold",
+    colors: ["#fef3c7", "#fcd34d"],
+    angle: 145,
+    group: "Neutral",
+  },
+  {
+    id: "halo",
+    name: "Halo",
+    colors: ["#fffdf5", "#f7d9a8", "#f3c98b"],
+    kind: "radial",
+    group: "Neutral",
+  },
+  {
+    id: "linen",
+    name: "Linen",
+    colors: ["#f7f1e8", "#e7dccb", "#d9cbb5"],
+    angle: 155,
+    group: "Neutral",
+  },
   // Pastel
-  { id: "sunset", name: "Sunset", colors: ["#ffe9d6", "#fecaca"], angle: 150, group: "Pastel" },
-  { id: "coral", name: "Coral", colors: ["#ffe4e6", "#fda4af"], angle: 135, group: "Pastel" },
-  { id: "rose", name: "Rose", colors: ["#fdf2f8", "#fbcfe8"], angle: 125, group: "Pastel" },
-  { id: "mint", name: "Mint", colors: ["#e9f7f2", "#c9f2df"], angle: 130, group: "Pastel" },
-  { id: "emerald", name: "Emerald", colors: ["#d1fae5", "#6ee7b7"], angle: 140, group: "Pastel" },
-  { id: "sky", name: "Sky", colors: ["#eaf7ff", "#bfe9ff"], angle: 135, group: "Pastel" },
-  { id: "ocean", name: "Ocean", colors: ["#e0f2fe", "#7dd3fc"], angle: 150, group: "Pastel" },
+  {
+    id: "sunset",
+    name: "Sunset",
+    colors: ["#ffe9d6", "#fecaca"],
+    angle: 150,
+    group: "Pastel",
+  },
+  {
+    id: "coral",
+    name: "Coral",
+    colors: ["#ffe4e6", "#fda4af"],
+    angle: 135,
+    group: "Pastel",
+  },
+  {
+    id: "rose",
+    name: "Rose",
+    colors: ["#fdf2f8", "#fbcfe8"],
+    angle: 125,
+    group: "Pastel",
+  },
+  {
+    id: "mint",
+    name: "Mint",
+    colors: ["#e9f7f2", "#c9f2df"],
+    angle: 130,
+    group: "Pastel",
+  },
+  {
+    id: "emerald",
+    name: "Emerald",
+    colors: ["#d1fae5", "#6ee7b7"],
+    angle: 140,
+    group: "Pastel",
+  },
+  {
+    id: "sky",
+    name: "Sky",
+    colors: ["#eaf7ff", "#bfe9ff"],
+    angle: 135,
+    group: "Pastel",
+  },
+  {
+    id: "ocean",
+    name: "Ocean",
+    colors: ["#e0f2fe", "#7dd3fc"],
+    angle: 150,
+    group: "Pastel",
+  },
   // Violet
-  { id: "lilac", name: "Lilac", colors: ["#f2ecff", "#d8ccff"], angle: 130, group: "Violet" },
-  { id: "violet", name: "Violet", colors: ["#ede9fe", "#c4b5fd"], angle: 145, group: "Violet" },
-  { id: "glow", name: "Glow", colors: ["#f5f0ff", "#d9c8ff", "#ffffff"], kind: "radial", group: "Violet" },
-  { id: "dusk", name: "Dusk", colors: ["#312e81", "#7c3aed"], angle: 140, group: "Violet" },
+  {
+    id: "lilac",
+    name: "Lilac",
+    colors: ["#f2ecff", "#d8ccff"],
+    angle: 130,
+    group: "Violet",
+  },
+  {
+    id: "violet",
+    name: "Violet",
+    colors: ["#ede9fe", "#c4b5fd"],
+    angle: 145,
+    group: "Violet",
+  },
+  {
+    id: "glow",
+    name: "Glow",
+    colors: ["#f5f0ff", "#d9c8ff", "#ffffff"],
+    kind: "radial",
+    group: "Violet",
+  },
+  {
+    id: "dusk",
+    name: "Dusk",
+    colors: ["#312e81", "#7c3aed"],
+    angle: 140,
+    group: "Violet",
+  },
   // Vivid
-  { id: "brand", name: "Brand", colors: ["#c2410c", "#ea580c"], angle: 135, group: "Vivid" },
-  { id: "ember", name: "Ember", colors: ["#7c2d12", "#f97316"], angle: 155, group: "Vivid" },
-  { id: "aurora", name: "Aurora", colors: ["#312e81", "#7c3aed", "#0ea5e9", "#22d3ee"], angle: 120, kind: "mesh", group: "Vivid" },
+  {
+    id: "brand",
+    name: "Brand",
+    colors: ["#c2410c", "#ea580c"],
+    angle: 135,
+    group: "Vivid",
+  },
+  {
+    id: "ember",
+    name: "Ember",
+    colors: ["#7c2d12", "#f97316"],
+    angle: 155,
+    group: "Vivid",
+  },
+  {
+    id: "aurora",
+    name: "Aurora",
+    colors: ["#312e81", "#7c3aed", "#0ea5e9", "#22d3ee"],
+    angle: 120,
+    kind: "mesh",
+    group: "Vivid",
+  },
   // Dark
-  { id: "ink", name: "Ink", colors: ["#1c1813", "#3a3026"], angle: 135, group: "Dark" },
-  { id: "slate", name: "Slate", colors: ["#1e293b", "#475569"], angle: 145, group: "Dark" },
-  { id: "midnight", name: "Midnight", colors: ["#0f172a", "#1e3a8a"], angle: 135, group: "Dark" },
-  { id: "forest", name: "Forest", colors: ["#052e2b", "#0f766e"], angle: 150, group: "Dark" },
+  {
+    id: "ink",
+    name: "Ink",
+    colors: ["#1c1813", "#3a3026"],
+    angle: 135,
+    group: "Dark",
+  },
+  {
+    id: "slate",
+    name: "Slate",
+    colors: ["#1e293b", "#475569"],
+    angle: 145,
+    group: "Dark",
+  },
+  {
+    id: "midnight",
+    name: "Midnight",
+    colors: ["#0f172a", "#1e3a8a"],
+    angle: 135,
+    group: "Dark",
+  },
+  {
+    id: "forest",
+    name: "Forest",
+    colors: ["#052e2b", "#0f766e"],
+    angle: 150,
+    group: "Dark",
+  },
   // Solid
-  { id: "white", name: "White", colors: ["#ffffff", "#ffffff"], kind: "solid", group: "Solid" },
-  { id: "bone", name: "Bone", colors: ["#f6f1e7", "#f6f1e7"], kind: "solid", group: "Solid" },
-  { id: "lime", name: "Lime", colors: ["#f4cf6a", "#f4cf6a"], kind: "solid", group: "Solid" },
-  { id: "charcoal", name: "Charcoal", colors: ["#26231d", "#26231d"], kind: "solid", group: "Solid" },
+  {
+    id: "white",
+    name: "White",
+    colors: ["#ffffff", "#ffffff"],
+    kind: "solid",
+    group: "Solid",
+  },
+  {
+    id: "bone",
+    name: "Bone",
+    colors: ["#f6f1e7", "#f6f1e7"],
+    kind: "solid",
+    group: "Solid",
+  },
+  {
+    id: "lime",
+    name: "Lime",
+    colors: ["#f4cf6a", "#f4cf6a"],
+    kind: "solid",
+    group: "Solid",
+  },
+  {
+    id: "charcoal",
+    name: "Charcoal",
+    colors: ["#26231d", "#26231d"],
+    kind: "solid",
+    group: "Solid",
+  },
 ];
 
 const ASPECTS = [
@@ -169,7 +415,18 @@ const FORMATS = [
   ["webp", "WebP"],
 ] as const;
 
+BACKGROUNDS.push(
+  ...BACKGROUND_PRESETS.map((p) => ({
+    id: `preset:${p.id}`,
+    preset: p.id,
+    name: p.name,
+    colors: [...p.colors],
+    group: "Wallpapers",
+  })),
+);
+
 function backgroundCss(background: Background): string {
+  if (background.preset) return backgroundPresetCss(background.preset);
   const stops = background.colors.join(", ");
   if (background.kind === "solid") return background.colors[0];
   if (background.kind === "radial")
@@ -240,10 +497,90 @@ function annotationCenter(annotation: Annotation) {
   };
 }
 
-export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | "page" }) {
+function ScreenshotThumbnail({
+  src,
+  backdrop,
+  frame = "light",
+  shadow = "soft",
+  radius = 16,
+  inset = 16,
+  barHeight = 46,
+}: {
+  src?: string;
+  backdrop: string;
+  frame?: "none" | "light" | "dark";
+  shadow?: "none" | "soft" | "strong";
+  radius?: number;
+  inset?: number;
+  barHeight?: number;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden"
+      style={{ background: backdrop, padding: `${inset}%` }}
+    >
+      <span
+        className="block w-full overflow-hidden bg-white"
+        style={{
+          borderRadius: radius / 4,
+          boxShadow:
+            shadow === "none"
+              ? "none"
+              : shadow === "strong"
+                ? "0 8px 16px rgba(0,0,0,.45)"
+                : "0 4px 8px rgba(0,0,0,.22)",
+        }}
+      >
+        {frame !== "none" && (
+          <span
+            className="flex h-3 items-center gap-0.5 px-1.5"
+            style={{
+              background: frame === "dark" ? "#292929" : "#f0f0f0",
+              height: Math.max(6, Math.min(40, barHeight / 4)),
+            }}
+          >
+            {["#fb7185", "#fbbf24", "#4ade80"].map((color) => (
+              <span
+                key={color}
+                className="h-1 w-1 rounded-full"
+                style={{ background: color }}
+              />
+            ))}
+            <span className="ml-1 h-1 w-1/2 rounded bg-black/10" />
+          </span>
+        )}
+        {src ? (
+          <span
+            className="block aspect-[16/10] bg-cover bg-top"
+            style={{ backgroundImage: `url(${JSON.stringify(src)})` }}
+          />
+        ) : (
+          <span className="flex aspect-[16/10] gap-2 bg-[#faf9f6] p-2">
+            <span className="w-1/5 rounded-sm bg-[#e7e5e0]" />
+            <span className="flex-1 space-y-1.5">
+              <span className="block h-1.5 w-2/3 rounded bg-[#b9b5ad]" />
+              <span className="block h-1 w-full rounded bg-[#e7e5e0]" />
+              <span className="grid grid-cols-2 gap-1 pt-1">
+                <span className="h-5 rounded bg-[#ddd5f2]" />
+                <span className="h-5 rounded bg-[#d5e7df]" />
+              </span>
+            </span>
+          </span>
+        )}
+      </span>
+    </span>
+  );
+}
+
+export function ScreenshotStudio({
+  variant = "page",
+}: {
+  variant?: "embedded" | "page";
+}) {
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [imageName, setImageName] = useState<string | null>(null);
-  const [tool, setTool] = useState<Tool>("move");
+  const [tool, setTool] = useState<Tool>("frame");
   const [annotations, setAnnotations] = useState<Annotation[]>([]);
   const [draft, setDraft] = useState<Annotation | null>(null);
   const [text, setText] = useState("Add your note");
@@ -254,13 +591,17 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
   const [backgroundId, setBackgroundId] = useState("paper");
   const [padding, setPadding] = useState(64);
   const [frameRadius, setFrameRadius] = useState(16);
+  const [frameHeight, setFrameHeight] = useState(46);
   const [imageRadius, setImageRadius] = useState(10);
   const [imageScale, setImageScale] = useState(1);
+  const [previewZoom, setPreviewZoom] = useState(0);
   const [shadow, setShadow] = useState<"none" | "soft" | "strong">("soft");
   const [frame, setFrame] = useState<"none" | "light" | "dark">("light");
   const [url, setUrl] = useState("utils.sbs");
   const [overlays, setOverlays] = useState<Overlay[]>([]);
-  const [selectedOverlayId, setSelectedOverlayId] = useState<string | null>(null);
+  const [selectedOverlayId, setSelectedOverlayId] = useState<string | null>(
+    null,
+  );
   const [aspect, setAspect] = useState<(typeof ASPECTS)[number][0]>("16:9");
   const [format, setFormat] = useState<(typeof FORMATS)[number][0]>("png");
   const [exportScale, setExportScale] = useState<ExportResolution>("2");
@@ -275,7 +616,9 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
   const overlayInputRef = useRef<HTMLInputElement>(null);
   const imageUrlRef = useRef<string | null>(null);
   const dragRef = useRef<Annotation | null>(null);
-  const overlayDragRef = useRef<{ id: string; dx: number; dy: number } | null>(null);
+  const overlayDragRef = useRef<{ id: string; dx: number; dy: number } | null>(
+    null,
+  );
   const overlaysRef = useRef<Overlay[]>([]);
 
   const aspectRatio = (() => {
@@ -286,7 +629,10 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
     return image ? image.naturalWidth / image.naturalHeight : 16 / 9;
   })();
 
-  const frameBarBase = frame === "none" ? 0 : 46;
+  const frameBarBase =
+    frame === "none"
+      ? 0
+      : frameHeight * (image ? image.naturalWidth / 1000 : 1);
 
   // Size the composition so the screenshot can be drawn at its native
   // resolution. This keeps exports sharp instead of upscaling a fixed
@@ -305,7 +651,9 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
 
   const baseHeight = Math.max(1, Math.round(baseWidth / aspectRatio));
 
-  const background = BACKGROUNDS.find((item) => item.id === backgroundId) ?? BACKGROUNDS[0];
+  const background: Background = backgroundId.startsWith("color:")
+    ? { ...BACKGROUNDS[0], kind: "solid", colors: [backgroundId.slice(6)] }
+    : (BACKGROUNDS.find((item) => item.id === backgroundId) ?? BACKGROUNDS[0]);
 
   function resetAnnotations() {
     setAnnotations([]);
@@ -430,7 +778,8 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
       context.drawImage(video, 0, 0);
       const blob = await new Promise<Blob>((resolve, reject) =>
         canvas.toBlob(
-          (value) => (value ? resolve(value) : reject(new Error("Capture failed."))),
+          (value) =>
+            value ? resolve(value) : reject(new Error("Capture failed.")),
           "image/png",
         ),
       );
@@ -485,7 +834,9 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
     scale: number,
   ) {
     const kind = background.kind ?? "linear";
-    if (kind === "solid") {
+    if (background.preset) {
+      paintBackgroundPreset(ctx, background.preset, width, height);
+    } else if (kind === "solid") {
       ctx.fillStyle = background.colors[0];
       ctx.fillRect(0, 0, width, height);
     } else if (kind === "radial") {
@@ -554,14 +905,18 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
     const pad = padding * scale;
     const contentW = width - pad * 2;
     const contentH = height - pad * 2;
-    const frameBar = frame === "none" ? 0 : 46 * scale;
-    const fitW = Math.max(40, contentW);
-    const fitH = Math.max(40, contentH - frameBar);
-    const ratio =
-      Math.min(fitW / image.naturalWidth, fitH / image.naturalHeight) *
-      imageScale;
-    const drawW = image.naturalWidth * ratio;
-    const drawH = image.naturalHeight * ratio;
+    const fitted = fitScreenshotFrame(
+      image.naturalWidth,
+      image.naturalHeight,
+      Math.max(40, contentW),
+      Math.max(40, contentH),
+      imageScale,
+      frame === "none" ? 0 : frameHeight,
+    );
+    const drawW = fitted.width,
+      drawH = fitted.height,
+      frameBar = fitted.barHeight;
+    const chromeScale = fitted.chromeScale;
     const x = pad + (contentW - drawW) / 2;
     const y = pad + (contentH - frameBar - drawH) / 2;
     const cardX = x;
@@ -569,7 +924,7 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
     const cardW = drawW;
     const cardH = drawH + frameBar;
     const cardRadius =
-      (frame === "none" ? imageRadius : frameRadius) * scale;
+      frame === "none" ? imageRadius * scale : frameRadius * chromeScale;
 
     if (frame !== "none" || shadow !== "none") {
       ctx.save();
@@ -589,68 +944,100 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
       ctx.save();
       roundRect(ctx, cardX, cardY, cardW, cardH, cardRadius);
       ctx.clip();
-      ctx.fillStyle = frame === "dark" ? "#2b241d" : "#f4ede4";
+      ctx.fillStyle = frame === "dark" ? "#292b30" : "#f4f5f7";
       ctx.fillRect(cardX, cardY, cardW, chromeHeight);
 
       const dotY = cardY + chromeHeight / 2;
-      const dotR = 3.6 * scale;
+      const dotR = 3.6 * chromeScale;
       ["#f87171", "#fbbf24", "#4ade80"].forEach((dot, index) => {
         ctx.beginPath();
-        ctx.arc(cardX + (16 + index * 13) * scale, dotY, dotR, 0, Math.PI * 2);
+        ctx.arc(
+          cardX + (16 + index * 13) * chromeScale,
+          dotY,
+          dotR,
+          0,
+          Math.PI * 2,
+        );
         ctx.fillStyle = dot;
         ctx.fill();
       });
 
-      const pillX = cardX + 58 * scale;
-      const pillW = Math.max(24 * scale, cardW - (pillX - cardX) - 16 * scale);
-      const pillH = Math.min(26 * scale, chromeHeight - 14 * scale);
+      const pillX = cardX + 76 * chromeScale;
+      const pillW = Math.max(
+        24 * chromeScale,
+        cardW - (pillX - cardX) - 44 * chromeScale,
+      );
+      const pillH = Math.min(30 * chromeScale, chromeHeight - 14 * chromeScale);
       ctx.fillStyle = frame === "dark" ? "#17130f" : "#ffffff";
-      roundRect(ctx, pillX, dotY - pillH / 2, pillW, pillH, pillH / 2);
+      roundRect(ctx, pillX, dotY - pillH / 2, pillW, pillH, 7 * chromeScale);
       ctx.fill();
       if (frame === "light") {
         ctx.strokeStyle = "rgba(28,24,19,0.08)";
-        ctx.lineWidth = Math.max(1, scale);
+        ctx.lineWidth = Math.max(1, chromeScale);
         ctx.stroke();
       }
 
       const mutedText = frame === "dark" ? "#b7ab9c" : "#8b8175";
-      const lockX = pillX + 12 * scale;
-      const lockW = 7 * scale;
-      const lockH = 5.5 * scale;
+      const lockX = pillX + 10 * chromeScale;
+      const lockW = 7 * chromeScale;
+      const lockH = 5.5 * chromeScale;
       ctx.strokeStyle = mutedText;
-      ctx.lineWidth = Math.max(1, 1.1 * scale);
+      ctx.lineWidth = Math.max(1, 1.1 * chromeScale);
       ctx.beginPath();
-      ctx.arc(
-        lockX + lockW / 2,
-        dotY - lockH / 2,
-        lockW * 0.36,
-        Math.PI,
-        0,
-      );
+      ctx.arc(lockX + lockW / 2, dotY - lockH / 2, lockW * 0.36, Math.PI, 0);
       ctx.stroke();
       ctx.fillStyle = mutedText;
-      roundRect(ctx, lockX, dotY - 1 * scale, lockW, lockH, 1.2 * scale);
+      roundRect(
+        ctx,
+        lockX,
+        dotY - 1 * chromeScale,
+        lockW,
+        lockH,
+        1.2 * chromeScale,
+      );
       ctx.fill();
 
-      ctx.fillStyle = frame === "dark" ? "#e5ddd2" : "#5f574d";
-      ctx.font = `500 ${10.5 * scale}px "Instrument Sans", sans-serif`;
+      ctx.fillStyle = frame === "dark" ? "#f5f1eb" : "#332d26";
+      ctx.font = `500 ${Math.min(13 * chromeScale, pillH * 0.65)}px "Instrument Sans", sans-serif`;
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      const textX = lockX + lockW + 7 * scale;
+      const textX = lockX + lockW + 7 * chromeScale;
       ctx.save();
-      roundRect(ctx, pillX, dotY - pillH / 2, pillW, pillH, pillH / 2);
+      roundRect(ctx, pillX, dotY - pillH / 2, pillW, pillH, 7 * chromeScale);
       ctx.clip();
       ctx.fillText(
         url.trim() || "utils.sbs",
         textX,
         dotY,
-        Math.max(10, pillX + pillW - textX - 10 * scale),
+        Math.max(10, pillX + pillW - textX - 10 * chromeScale),
       );
       ctx.restore();
+      ctx.fillStyle = mutedText;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.arc(
+          cardX + cardW - (25 - i * 5) * chromeScale,
+          dotY,
+          1.3 * chromeScale,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fill();
+      }
+      ctx.strokeStyle = frame === "dark" ? "#ffffff14" : "#0000000d";
+      ctx.lineWidth = chromeScale;
+      ctx.beginPath();
+      ctx.moveTo(cardX, cardY + chromeHeight - 0.5 * chromeScale);
+      ctx.lineTo(cardX + cardW, cardY + chromeHeight - 0.5 * chromeScale);
+      ctx.stroke();
       ctx.restore();
     }
 
     ctx.save();
+    if (frame !== "none") {
+      roundRect(ctx, cardX, cardY, cardW, cardH, cardRadius);
+      ctx.clip();
+    }
     if (frame === "none") {
       roundedRectCorners(ctx, x, y, drawW, drawH, [
         imageRadius * scale,
@@ -674,8 +1061,7 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
       const oWidth = Math.max(8, overlay.width * width);
       const oHeight =
         oWidth *
-        (overlay.image.naturalHeight /
-          Math.max(1, overlay.image.naturalWidth));
+        (overlay.image.naturalHeight / Math.max(1, overlay.image.naturalWidth));
       const oX = overlay.x * width - oWidth / 2;
       const oY = overlay.y * height - oHeight / 2;
       ctx.save();
@@ -803,6 +1189,7 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
     backgroundId,
     padding,
     frameRadius,
+    frameHeight,
     imageRadius,
     imageScale,
     shadow,
@@ -940,14 +1327,17 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
               : "image/png";
       const blob = await new Promise<Blob>((resolve, reject) =>
         canvas.toBlob(
-          (value) => (value ? resolve(value) : reject(new Error("Export failed."))),
+          (value) =>
+            value ? resolve(value) : reject(new Error("Export failed.")),
           mime,
           0.98,
         ),
       );
       if (action === "copy") {
         if (!navigator.clipboard || !("ClipboardItem" in window))
-          throw new Error("Clipboard image copy is not supported in this browser.");
+          throw new Error(
+            "Clipboard image copy is not supported in this browser.",
+          );
         await navigator.clipboard.write([
           new ClipboardItem({ "image/png": blob }),
         ]);
@@ -1018,7 +1408,7 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
       title={
         tool === "move"
           ? "Choose an annotation"
-          : TOOLS.find((item) => item.id === tool)?.label ?? "Annotate"
+          : (TOOLS.find((item) => item.id === tool)?.label ?? "Annotate")
       }
       description={
         tool === "move"
@@ -1148,13 +1538,43 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
     shadow: "none" | "soft" | "strong";
     radius: number;
   }[] = [
-    { id: "default", name: "Default", frame: "light", shadow: "soft", radius: 16 },
-    { id: "glass", name: "Glass", frame: "light", shadow: "strong", radius: 26 },
-    { id: "midnight", name: "Midnight", frame: "dark", shadow: "strong", radius: 26 },
-    { id: "outline", name: "Outline", frame: "none", shadow: "none", radius: 0 },
+    {
+      id: "default",
+      name: "Default",
+      frame: "light",
+      shadow: "soft",
+      radius: 16,
+    },
+    {
+      id: "glass",
+      name: "Glass",
+      frame: "light",
+      shadow: "strong",
+      radius: 26,
+    },
+    {
+      id: "midnight",
+      name: "Midnight",
+      frame: "dark",
+      shadow: "strong",
+      radius: 26,
+    },
+    {
+      id: "outline",
+      name: "Outline",
+      frame: "none",
+      shadow: "none",
+      radius: 0,
+    },
     { id: "bold", name: "Bold", frame: "light", shadow: "strong", radius: 12 },
     { id: "soft", name: "Soft", frame: "light", shadow: "soft", radius: 24 },
-    { id: "emerald", name: "Emerald", frame: "light", shadow: "soft", radius: 18 },
+    {
+      id: "emerald",
+      name: "Emerald",
+      frame: "light",
+      shadow: "soft",
+      radius: 18,
+    },
     { id: "mono", name: "Mono", frame: "dark", shadow: "soft", radius: 8 },
   ];
 
@@ -1179,56 +1599,76 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
     <StudioPanel
       eyebrow="Backdrop"
       title="Choose a background"
-      description="Grouped by mood. Gradients, glows and solids are baked into the export."
+      description="Abstract wallpapers and gradients, shared across the studios."
     >
       <div className="space-y-4">
-        {backgroundGroups.map((group) => (
-          <div key={group}>
-            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted/70">
-              {group}
-            </p>
-            <div className="mt-1.5 grid grid-cols-2 gap-2">
-              {BACKGROUNDS.filter((item) => item.group === group).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setBackgroundId(item.id)}
-                  aria-label={item.name}
-                  className={cn(
-                    "group relative overflow-hidden rounded-xl border text-left transition duration-150",
-                    backgroundId === item.id
-                      ? "border-ink ring-2 ring-ink"
-                      : "border-line hover:border-ink/40",
-                  )}
-                >
-                  <span
-                    className="block h-16 w-full"
-                    style={{ background: backgroundCss(item) }}
-                  />
-                  <span className="flex items-center justify-between gap-2 border-t border-line/70 bg-card px-2 py-1.5">
-                    <span className="truncate text-[10px] font-medium">
-                      {item.name}
-                    </span>
-                    <span className="flex shrink-0 -space-x-0.5">
-                      {item.colors.slice(0, 3).map((color, index) => (
-                        <span
-                          key={`${color}-${index}`}
-                          className="h-2.5 w-2.5 rounded-full border border-white/70"
-                          style={{ background: color }}
+        <BackgroundPicker
+          value={background.preset}
+          color={background.colors[0]}
+          onColor={(color) => setBackgroundId(`color:${color}`)}
+          onChange={(id) => setBackgroundId(id ? `preset:${id}` : "paper")}
+        />
+        <details>
+          <summary className="cursor-pointer text-xs text-muted">
+            More backgrounds
+          </summary>
+          {backgroundGroups
+            .filter((g) => g !== "Wallpapers")
+            .map((group) => (
+              <div key={group}>
+                <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted/70">
+                  {group}
+                </p>
+                <div className="mt-1.5 grid grid-cols-2 gap-2">
+                  {BACKGROUNDS.filter((item) => item.group === group).map(
+                    (item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setBackgroundId(item.id)}
+                        aria-pressed={backgroundId === item.id}
+                        aria-label={item.name}
+                        className={cn(
+                          "group relative overflow-hidden rounded-xl border text-left transition duration-150",
+                          backgroundId === item.id
+                            ? "border-ink ring-2 ring-ink"
+                            : "border-line hover:border-ink/40",
+                        )}
+                      >
+                        <ScreenshotThumbnail
+                          src={image?.src}
+                          backdrop={backgroundCss(item)}
+                          frame={frame}
+                          shadow={shadow}
+                          radius={frameRadius}
+                          barHeight={frameHeight}
                         />
-                      ))}
-                    </span>
-                  </span>
-                  {backgroundId === item.id && (
-                    <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-ink text-paper">
-                      <Check className="h-2.5 w-2.5" />
-                    </span>
+                        <span className="flex items-center justify-between gap-2 border-t border-line/70 bg-card px-2 py-1.5">
+                          <span className="truncate text-[10px] font-medium">
+                            {item.name}
+                          </span>
+                          <span className="flex shrink-0 -space-x-0.5">
+                            {item.colors.slice(0, 3).map((color, index) => (
+                              <span
+                                key={`${color}-${index}`}
+                                className="h-2.5 w-2.5 rounded-full border border-white/70"
+                                style={{ background: color }}
+                              />
+                            ))}
+                          </span>
+                        </span>
+                        {backgroundId === item.id && (
+                          <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-ink text-paper">
+                            <Check className="h-2.5 w-2.5" />
+                          </span>
+                        )}
+                      </button>
+                    ),
                   )}
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
+                </div>
+              </div>
+            ))}
+        </details>
       </div>
     </StudioPanel>
   );
@@ -1249,6 +1689,7 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
             <button
               key={preset.id}
               type="button"
+              aria-pressed={selected}
               onClick={() => applyPreset(preset)}
               className={cn(
                 "group relative overflow-hidden rounded-xl border text-left transition duration-150",
@@ -1257,27 +1698,13 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
                   : "border-line hover:border-ink/40",
               )}
             >
-              <span className="flex h-16 items-center justify-center bg-paper-2/60 p-2.5">
-                <span
-                  className={cn(
-                    "block h-11 w-full border border-line bg-card/95",
-                    preset.frame === "dark" && "border-white/10 bg-ink/85",
-                    preset.frame === "none" && "border-transparent bg-card/80",
-                    preset.shadow === "soft" && "shadow-[0_3px_8px_-2px_rgba(20,21,15,0.35)]",
-                    preset.shadow === "strong" && "shadow-[0_6px_14px_-2px_rgba(20,21,15,0.5)]",
-                  )}
-                  style={{ borderRadius: preset.radius / 2 }}
-                >
-                  {preset.frame !== "none" && (
-                    <span className="flex h-3 items-center gap-0.5 rounded-t-md border-b border-line/60 bg-paper/80 px-1.5">
-                      <span className="h-1 w-1 rounded-full bg-[#f87171]" />
-                      <span className="h-1 w-1 rounded-full bg-[#fbbf24]" />
-                      <span className="h-1 w-1 rounded-full bg-[#4ade80]" />
-                      <span className="ml-1 h-1 w-8 rounded-full bg-line" />
-                    </span>
-                  )}
-                </span>
-              </span>
+              <ScreenshotThumbnail
+                src={image?.src}
+                backdrop={backgroundCss(background)}
+                frame={preset.frame}
+                shadow={preset.shadow}
+                radius={preset.radius}
+              />
               <span className="flex items-center justify-between gap-2 bg-card px-2.5 py-2">
                 <span className="text-[10px] font-medium">{preset.name}</span>
                 <span className="font-mono text-[8px] uppercase tracking-[0.1em] text-muted/60">
@@ -1298,16 +1725,19 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
         Browser chrome
       </p>
       <div className="mt-2 grid grid-cols-3 gap-2">
-        {([
-          { id: "none", label: "None" },
-          { id: "light", label: "Light" },
-          { id: "dark", label: "Dark" },
-        ] as const).map((option) => {
+        {(
+          [
+            { id: "none", label: "None" },
+            { id: "light", label: "Light" },
+            { id: "dark", label: "Dark" },
+          ] as const
+        ).map((option) => {
           const selected = frame === option.id;
           return (
             <button
               key={option.id}
               type="button"
+              aria-pressed={selected}
               onClick={() => setFrame(option.id)}
               className={cn(
                 "relative rounded-xl border p-2 text-left transition duration-150",
@@ -1352,6 +1782,28 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
       </div>
 
       {frame !== "none" && (
+        <label className="mt-4 block text-xs text-muted">
+          Frame height{" "}
+          <span className="float-right font-mono text-[10px]">
+            {frameHeight}px
+          </span>
+          <input
+            aria-label="Frame height"
+            type="range"
+            min={24}
+            max={240}
+            step={2}
+            value={frameHeight}
+            onChange={(e) => setFrameHeight(Number(e.target.value))}
+            className="mt-3 h-5 w-full cursor-pointer accent-brand"
+          />
+          <span className="mt-1 block text-[10px] leading-relaxed text-muted">
+            Scale the title bar and address text together. Your screenshot stays
+            sharp.
+          </span>
+        </label>
+      )}
+      {frame !== "none" && (
         <label className="mt-4 block text-[10px] font-medium text-ink/70">
           Address bar
           <span className="relative mt-1 block">
@@ -1382,8 +1834,13 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
                 : "border-line hover:border-ink/40",
             )}
           >
-            <span className="mx-auto block h-5 w-7 border border-ink/40 bg-paper/70" style={{ borderRadius: value / 2 }} />
-            <span className="mt-1 block font-mono text-[9px] text-muted">{value}px</span>
+            <span
+              className="mx-auto block h-5 w-7 border border-ink/40 bg-paper/70"
+              style={{ borderRadius: value / 2 }}
+            />
+            <span className="mt-1 block font-mono text-[9px] text-muted">
+              {value}px
+            </span>
           </button>
         ))}
       </div>
@@ -1429,7 +1886,9 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
                     : `0 0 ${value / 2}px ${value / 2}px`,
               }}
             />
-            <span className="mt-1 block font-mono text-[9px] text-muted">{value}px</span>
+            <span className="mt-1 block font-mono text-[9px] text-muted">
+              {value}px
+            </span>
           </button>
         ))}
       </div>
@@ -1495,7 +1954,9 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
             )}
           >
             {label}
-            <span className="ml-1 font-mono text-[9px] text-muted/70">{value}</span>
+            <span className="ml-1 font-mono text-[9px] text-muted/70">
+              {value}
+            </span>
           </button>
         ))}
       </div>
@@ -1512,16 +1973,27 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
         Shadow
       </p>
       <div className="mt-2 grid grid-cols-3 gap-2">
-        {([
-          { id: "none", label: "None", depth: "" },
-          { id: "soft", label: "Soft", depth: "shadow-[0_4px_10px_-2px_rgba(20,21,15,0.35)]" },
-          { id: "strong", label: "Strong", depth: "shadow-[0_8px_18px_-2px_rgba(20,21,15,0.5)]" },
-        ] as const).map((option) => {
+        {(
+          [
+            { id: "none", label: "None", depth: "" },
+            {
+              id: "soft",
+              label: "Soft",
+              depth: "shadow-[0_4px_10px_-2px_rgba(20,21,15,0.35)]",
+            },
+            {
+              id: "strong",
+              label: "Strong",
+              depth: "shadow-[0_8px_18px_-2px_rgba(20,21,15,0.5)]",
+            },
+          ] as const
+        ).map((option) => {
           const selected = shadow === option.id;
           return (
             <button
               key={option.id}
               type="button"
+              aria-pressed={selected}
               onClick={() => setShadow(option.id)}
               className={cn(
                 "relative rounded-xl border p-2 text-center transition duration-150",
@@ -1530,9 +2002,14 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
                   : "border-line hover:border-ink/40",
               )}
             >
-              <span className="flex h-14 items-center justify-center rounded-md bg-paper/60">
-                <span className={cn("h-7 w-10 rounded-sm bg-card", option.depth)} />
-              </span>
+              <ScreenshotThumbnail
+                src={image?.src}
+                backdrop={backgroundCss(background)}
+                frame={frame}
+                shadow={option.id}
+                radius={frameRadius}
+                barHeight={frameHeight}
+              />
               <span className="mt-1.5 flex items-center justify-between">
                 <span className="text-[9px] font-medium">{option.label}</span>
                 {selected && (
@@ -1776,6 +2253,7 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
         }}
       />
       <StudioShell
+        visualRail
         label="Screenshot studio"
         hint="Capture, annotate and frame a screenshot — locally."
         variant={variant}
@@ -1800,7 +2278,56 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
         }}
         onExport={exportWithOptions}
         onClear={clearAll}
-        rail={<ActionRail actions={TOOLS} active={tool} onSelect={(id) => setTool(id as Tool)} />}
+        rail={
+          <div className="bg-card">
+            <div
+              className="sticky top-0 z-10 grid grid-cols-4 gap-1 border-b border-line bg-card p-2"
+              role="group"
+              aria-label="Screenshot controls"
+            >
+              {(
+                [
+                  ["frame", "Style"],
+                  ["backdrop", "Backdrop"],
+                  ["shadow", "Layout"],
+                  ["extras", "Layers"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={tool === id}
+                  onClick={() => setTool(id)}
+                  className={cn(
+                    "rounded-md px-1 py-2 text-[10px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2",
+                    tool === id
+                      ? "bg-ink text-paper"
+                      : "text-muted hover:bg-paper-2",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {tool === "frame" && framePanel}
+            {tool === "backdrop" && backdropPanel}
+            {tool === "shadow" && layoutPanel}
+            {tool === "extras" && extrasPanel}
+            <details open className="border-b border-line">
+              <summary className="cursor-pointer px-4 py-3 text-[11px] font-medium">
+                Draw & mark up
+              </summary>
+              <ActionRail
+                actions={TOOLS.filter(
+                  (action) => !isDesignTool(action.id as Tool),
+                )}
+                active={tool}
+                onSelect={(id) => setTool(id as Tool)}
+              />
+            </details>
+            {!isDesignTool(tool) && toolPanel}
+          </div>
+        }
         stage={
           empty ? (
             <div className="relative flex h-full min-h-[540px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-ink/10 bg-paper-2/20 px-4 py-10 sm:px-8">
@@ -1820,14 +2347,16 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
               <div className="relative w-full max-w-[720px]">
                 <div className="flex items-end justify-between gap-4">
                   <div>
-                    <p className="mono-label text-muted/70">Screenshot studio</p>
+                    <p className="mono-label text-muted/70">
+                      Screenshot studio
+                    </p>
                     <h1 className="serif mt-2 text-[28px] leading-none tracking-[-0.03em] text-ink">
                       Frame it like a real browser
                     </h1>
                     <p className="mt-2 max-w-[460px] text-[11.5px] leading-relaxed text-muted">
-                      Capture or drop a screenshot, annotate it, then wrap it in a
-                      browser window with a gradient backdrop. Everything runs in
-                      this tab.
+                      Capture or drop a screenshot, annotate it, then wrap it in
+                      a browser window with a gradient backdrop. Everything runs
+                      in this tab.
                     </p>
                   </div>
                   <span className="hidden shrink-0 items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-muted sm:inline-flex">
@@ -1924,8 +2453,8 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
                             onClick={() => inputRef.current?.click()}
                             className="depth-ink inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-[11px] font-medium text-paper transition hover:bg-ink-soft"
                           >
-                            <ImagePlus className="h-3.5 w-3.5 text-lime" /> Upload
-                            screenshot
+                            <ImagePlus className="h-3.5 w-3.5 text-lime" />{" "}
+                            Upload screenshot
                           </button>
                           <button
                             type="button"
@@ -1943,26 +2472,17 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
                 </div>
 
                 <div className="mt-3 flex items-center gap-3">
-                  <span className="mono-label shrink-0 text-muted/70">Backdrop</span>
+                  <span className="mono-label shrink-0 text-muted/70">
+                    Backdrop
+                  </span>
                   <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5">
-                    {BACKGROUNDS.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setBackgroundId(item.id)}
-                        aria-label={item.name}
-                        title={item.name}
-                        className={cn(
-                          "h-6 w-9 shrink-0 rounded-md border transition",
-                          backgroundId === item.id
-                            ? "border-ink ring-1 ring-ink"
-                            : "border-line hover:border-ink/40",
-                        )}
-                        style={{
-                          background: backgroundCss(item),
-                        }}
-                      />
-                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setTool("backdrop")}
+                      className="rounded-md border border-line bg-card px-3 py-1.5 text-xs text-muted hover:text-ink"
+                    >
+                      Choose background
+                    </button>
                   </div>
                   <span className="hidden shrink-0 font-mono text-[9px] uppercase tracking-[0.12em] text-muted/60 sm:inline">
                     {background.name}
@@ -1971,9 +2491,21 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
 
                 <div className="mt-4 grid overflow-hidden rounded-xl border border-line bg-card/60 sm:grid-cols-3">
                   {[
-                    { icon: Camera, title: "Capture", copy: "Grab your screen or paste from the clipboard." },
-                    { icon: Wand2, title: "Annotate", copy: "Arrows, highlights, text, blur and pixelate." },
-                    { icon: ImageIcon, title: "Frame & export", copy: "Browser chrome, gradients, padding and shadow." },
+                    {
+                      icon: Camera,
+                      title: "Capture",
+                      copy: "Grab your screen or paste from the clipboard.",
+                    },
+                    {
+                      icon: Wand2,
+                      title: "Annotate",
+                      copy: "Arrows, highlights, text, blur and pixelate.",
+                    },
+                    {
+                      icon: ImageIcon,
+                      title: "Frame & export",
+                      copy: "Browser chrome, gradients, padding and shadow.",
+                    },
                   ].map((item, index) => (
                     <div key={item.title} className="p-3.5">
                       <div className="flex items-center justify-between">
@@ -1982,7 +2514,9 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
                           0{index + 1}
                         </span>
                       </div>
-                      <p className="mt-3 text-[11px] font-medium">{item.title}</p>
+                      <p className="mt-3 text-[11px] font-medium">
+                        {item.title}
+                      </p>
                       <p className="mt-0.5 text-[10px] leading-relaxed text-muted">
                         {item.copy}
                       </p>
@@ -2000,7 +2534,32 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
             <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-ink/10 bg-card">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper/60 px-3 py-2">
                 <span className="mono-label text-muted">Canvas</span>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="flex items-center gap-1.5 text-[10px] text-muted">
+                    Preview zoom
+                    <select
+                      aria-label="Preview zoom"
+                      value={previewZoom}
+                      onChange={(e) => setPreviewZoom(Number(e.target.value))}
+                      className="rounded-md border border-line bg-card px-2 py-1.5 text-xs text-ink"
+                    >
+                      <option value={0}>Fit</option>
+                      <option value={50}>50%</option>
+                      <option value={100}>100%</option>
+                      <option value={150}>150%</option>
+                      <option value={200}>200%</option>
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setImageScale(1);
+                      setPadding(16);
+                    }}
+                    className="rounded-md border border-line bg-card px-2 py-1.5 text-[10px] text-ink hover:bg-paper-2"
+                  >
+                    Fill frame
+                  </button>
                   <button
                     type="button"
                     onClick={() => setTool("move")}
@@ -2041,8 +2600,23 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
                   </button>
                 </div>
               </div>
-              <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-paper-2/30 p-4">
+              <div
+                className={cn(
+                  "min-h-0 flex-1 overflow-auto bg-paper-2/30 p-4",
+                  previewZoom === 0 && "flex items-center justify-center",
+                )}
+              >
                 <canvas
+                  style={
+                    previewZoom
+                      ? {
+                          width: (baseWidth * previewZoom) / 100,
+                          height: (baseHeight * previewZoom) / 100,
+                          maxWidth: "none",
+                          maxHeight: "none",
+                        }
+                      : undefined
+                  }
                   ref={canvasRef}
                   onPointerDown={startAnnotation}
                   onPointerMove={moveAnnotation}
@@ -2059,58 +2633,109 @@ export function ScreenshotStudio({ variant = "page" }: { variant?: "embedded" | 
           )
         }
         inspector={
-          <div className="flex min-h-0 flex-col gap-3">
-            {!isDesignTool(tool) && empty && (
-              <StudioPanel
-                eyebrow="Get started"
-                title="One canvas, every annotation"
-                description="Capture or load a screenshot, mark it up, then frame it for sharing. Nothing is uploaded."
-                className="flex-1"
-              >
-                <div className="space-y-3">
-                  <ol className="space-y-3">
-                    {[
-                      { title: "Capture or load", copy: "Grab your screen, upload a file or paste with ⌘V." },
-                      { title: "Annotate", copy: "Arrows, text, highlights, blur and pixelate stay on the canvas." },
-                      { title: "Frame & export", copy: "Add browser chrome, a gradient and padding, then download." },
-                    ].map((step, index) => (
-                      <li key={step.title} className="flex gap-3">
-                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line bg-paper/70 font-mono text-[9px] text-muted">
-                          0{index + 1}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-[11px] font-medium">{step.title}</p>
-                          <p className="mt-0.5 text-[10px] leading-relaxed text-muted">
-                            {step.copy}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                  <button
-                    type="button"
-                    onClick={() => void captureScreen()}
-                    disabled={capturing}
-                    className="depth-ink inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-ink text-[11px] font-medium text-paper hover:bg-ink-soft disabled:opacity-50"
-                  >
-                    <Camera className="h-3.5 w-3.5 text-lime" /> Capture screen
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => inputRef.current?.click()}
-                    className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-line bg-card text-[11px] font-medium text-muted hover:text-ink"
-                  >
-                    <ImageIcon className="h-3.5 w-3.5" /> Upload image
-                  </button>
-                </div>
-              </StudioPanel>
-            )}
-            {!isDesignTool(tool) && !empty && toolPanel}
-            {!isDesignTool(tool) && !empty && exportPanel}
-            {isDesignTool(tool) && tool === "frame" && framePanel}
-            {isDesignTool(tool) && tool === "backdrop" && backdropPanel}
-            {isDesignTool(tool) && tool === "shadow" && layoutPanel}
-            {isDesignTool(tool) && tool === "extras" && extrasPanel}
+          <div className="bg-card">
+            <StudioPanel
+              eyebrow="Compositions"
+              title="Find your finish"
+              description="A starting point. Make it yours."
+            >
+              <div className="grid grid-cols-2 gap-3 @7xl:grid-cols-1">
+                {[
+                  {
+                    name: "Studio",
+                    bg: "lilac",
+                    pad: 64,
+                    depth: "soft" as const,
+                    chrome: "light" as const,
+                    scale: 1,
+                  },
+                  {
+                    name: "Midnight",
+                    bg: "midnight",
+                    pad: 96,
+                    depth: "strong" as const,
+                    chrome: "dark" as const,
+                    scale: 0.9,
+                  },
+                  {
+                    name: "Clean slate",
+                    bg: "white",
+                    pad: 64,
+                    depth: "none" as const,
+                    chrome: "none" as const,
+                    scale: 1,
+                  },
+                  {
+                    name: "Soft mint",
+                    bg: "mint",
+                    pad: 96,
+                    depth: "soft" as const,
+                    chrome: "light" as const,
+                    scale: 0.9,
+                  },
+                  {
+                    name: "Spotlight",
+                    bg: "dusk",
+                    pad: 128,
+                    depth: "strong" as const,
+                    chrome: "dark" as const,
+                    scale: 0.8,
+                  },
+                  {
+                    name: "Paper",
+                    bg: "paper",
+                    pad: 32,
+                    depth: "soft" as const,
+                    chrome: "light" as const,
+                    scale: 1,
+                  },
+                ].map((scene) => {
+                  const selected =
+                    backgroundId === scene.bg &&
+                    padding === scene.pad &&
+                    shadow === scene.depth &&
+                    frame === scene.chrome &&
+                    imageScale === scene.scale;
+                  return (
+                    <button
+                      key={scene.name}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setBackgroundId(scene.bg);
+                        setPadding(scene.pad);
+                        setShadow(scene.depth);
+                        setFrame(scene.chrome);
+                        setImageScale(scene.scale);
+                      }}
+                      className={cn(
+                        "overflow-hidden rounded-lg border text-left transition focus-visible:outline-2 focus-visible:outline-offset-2",
+                        selected
+                          ? "border-ink ring-1 ring-ink"
+                          : "border-line hover:border-ink/40",
+                      )}
+                    >
+                      <ScreenshotThumbnail
+                        src={image?.src}
+                        backdrop={backgroundCss(
+                          BACKGROUNDS.find((bg) => bg.id === scene.bg)!,
+                        )}
+                        frame={scene.chrome}
+                        shadow={scene.depth}
+                        radius={frameRadius}
+                        barHeight={frameHeight}
+                        inset={scene.pad / 12 + (1 - scene.scale) * 25}
+                      />
+                      <span className="flex items-center justify-between px-2.5 py-2 text-[10px] font-medium">
+                        {scene.name}
+                        {selected && <Check className="h-3 w-3" />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </StudioPanel>
+            {!empty && exportPanel}
           </div>
         }
       />

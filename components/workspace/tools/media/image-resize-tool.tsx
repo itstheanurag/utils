@@ -437,7 +437,9 @@ export function ImageResizeTool({
                 <span className="serif text-4xl leading-none tracking-[-0.03em]">
                   {target.h}
                 </span>
-                <span className="pb-1 font-mono text-[10px] text-muted">px</span>
+                <span className="pb-1 font-mono text-[10px] text-muted">
+                  px
+                </span>
               </div>
               <p className="mt-2 font-mono text-[10px] text-muted">
                 {percent}% of {naturalW} × {naturalH}

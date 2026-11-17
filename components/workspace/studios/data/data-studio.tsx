@@ -1302,11 +1302,7 @@ export function DataStudio({
         element.onerror = () => reject(new Error("Could not render chart."));
         element.src = url;
       });
-      const resolved = resolveBrowserExportScale(
-        exportResolution,
-        760,
-        440,
-      );
+      const resolved = resolveBrowserExportScale(exportResolution, 760, 440);
       const canvas = document.createElement("canvas");
       canvas.width = resolved.width;
       canvas.height = resolved.height;

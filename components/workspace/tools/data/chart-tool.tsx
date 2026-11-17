@@ -136,7 +136,10 @@ export function ChartTool({ tool }: { tool: Tool }) {
           if (!numeric.includes(next.y))
             next.y = numeric[1] ?? numeric[0] ?? next.y;
         }
-        if (value === "histogram" && !numericColumns(dataset).includes(next.y)) {
+        if (
+          value === "histogram" &&
+          !numericColumns(dataset).includes(next.y)
+        ) {
           next.y = numericColumns(dataset)[0] ?? next.y;
         }
       }

@@ -1,6 +1,6 @@
 import type { FormatComparison } from "../types";
 export const documentComparisons: FormatComparison[] = [
-{
+  {
     slug: "pdf-vs-jpg",
     a: {
       name: "PDF",

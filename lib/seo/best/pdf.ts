@@ -1,6 +1,6 @@
 import type { BestPage } from "../types";
 export const pdfBest: BestPage[] = [
-{
+  {
     slug: "free-pdf-tools",
     title: "Best free PDF tools in 2026",
     intro:

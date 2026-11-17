@@ -1,6 +1,6 @@
 import type { Competitor } from "../types";
 export const imageCompetitors: Competitor[] = [
-{
+  {
     slug: "tinypng",
     name: "TinyPNG",
     url: "https://tinypng.com/",
@@ -29,7 +29,7 @@ export const imageCompetitors: Competitor[] = [
     ],
     lastVerified: "2026-11-12",
   },
-{
+  {
     slug: "squoosh",
     name: "Squoosh",
     url: "https://squoosh.app/",
@@ -59,7 +59,7 @@ export const imageCompetitors: Competitor[] = [
     ],
     lastVerified: "2026-11-12",
   },
-{
+  {
     slug: "photopea",
     name: "Photopea",
     url: "https://www.photopea.com/",

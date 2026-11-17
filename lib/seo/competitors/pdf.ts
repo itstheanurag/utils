@@ -1,6 +1,6 @@
 import type { Competitor } from "../types";
 export const pdfCompetitors: Competitor[] = [
-{
+  {
     slug: "ilovepdf",
     name: "iLovePDF",
     url: "https://www.ilovepdf.com/",
@@ -28,7 +28,7 @@ export const pdfCompetitors: Competitor[] = [
     ],
     lastVerified: "2026-11-12",
   },
-{
+  {
     slug: "smallpdf",
     name: "Smallpdf",
     url: "https://smallpdf.com/",
@@ -56,7 +56,7 @@ export const pdfCompetitors: Competitor[] = [
     ],
     lastVerified: "2026-11-12",
   },
-{
+  {
     slug: "adobe-acrobat-online",
     name: "Adobe Acrobat online",
     url: "https://www.adobe.com/acrobat/online.html",

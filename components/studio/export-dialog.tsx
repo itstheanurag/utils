@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Download, Loader2, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Check, Download, FileText, Image, Loader2, X } from "lucide-react";
 import type {
   StudioExportConfig,
   StudioExportSelection,
@@ -19,6 +20,9 @@ export function StudioExportDialog({
   onClose: () => void;
   onExport: (selection: StudioExportSelection) => Promise<void> | void;
 }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
   const [format, setFormat] = useState(
     config.defaultFormat ?? config.formats[0]?.id ?? "png",
   );
@@ -38,196 +42,301 @@ export function StudioExportDialog({
     setQuality(config.defaultQuality ?? config.qualities?.[0]?.id ?? "0.92");
     setError("");
     setBusy(false);
-    // Reset only when the dialog opens.
+    const element = dialog.current;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    element?.showModal();
+    document.body.style.overflow = "hidden";
+    return () => {
+      element?.close();
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected)
+        previousFocus.focus();
+    };
+    // Reset selections only when opening, not when the parent refreshes config.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const supportsQuality = useMemo(
-    () =>
-      Boolean(config.qualities?.length) && format !== "png" && format !== "pdf",
-    [config.qualities, format],
-  );
+  if (!open || typeof document === "undefined") return null;
 
-  if (!open) return null;
+  const supportsQuality =
+    Boolean(config.qualities?.length) && format !== "png" && format !== "pdf";
+  const selectedFormat = config.formats.find((item) => item.id === format);
+  const selectedSize = config.sizes?.find((item) => item.id === size);
+  const qualityValue =
+    config.qualities?.find((item) => item.id === quality)?.value ??
+    Number(quality);
+  const qualityPercent = Math.round(qualityValue * 100);
+  const choiceClass =
+    "cursor-pointer rounded-xl border text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-wait";
+  const selectedClass =
+    "border-brand/60 bg-brand-soft text-ink ring-1 ring-brand/15";
+  const idleClass =
+    "border-line bg-card text-ink hover:border-ink/30 hover:bg-paper-2/50";
 
   async function confirm() {
+    if (busy) return;
     setBusy(true);
     setError("");
     try {
       await onExport({ format, size, quality });
       onClose();
     } catch (err) {
-      setError((err as Error).message);
+      setError(
+        err instanceof Error ? err.message : "Export failed. Please try again.",
+      );
     } finally {
       setBusy(false);
     }
   }
 
-  return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center bg-ink/60 p-4">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="studio-export-title"
-        className="w-full max-w-lg rounded-none border border-ink/20 bg-card shadow-[0_30px_90px_-30px_rgba(10,10,10,0.6)]"
-      >
-        <div className="flex items-start justify-between gap-4 border-b border-line px-4 py-3">
-          <div>
-            <p className="mono-label text-muted/70">Export</p>
-            <h2
-              id="studio-export-title"
-              className="mt-1 text-sm font-medium tracking-[-0.01em]"
-            >
-              {config.title ?? "Export your work"}
-            </h2>
-            {config.description && (
-              <p className="mt-1 max-w-sm text-[11px] leading-relaxed text-muted">
-                {config.description}
+  return createPortal(
+    <dialog
+      ref={dialog}
+      aria-labelledby={titleId}
+      aria-describedby={config.description ? descriptionId : undefined}
+      aria-busy={busy}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!busy) onClose();
+      }}
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-2xl border border-line bg-paper p-0 text-ink shadow-2xl backdrop:bg-ink/50 backdrop:backdrop-blur-sm [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-brand"
+    >
+      <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-dashed border-line px-5 py-5 sm:px-8 sm:py-6">
+          <div className="flex items-start gap-4">
+            <span className="depth-raised hidden size-12 shrink-0 items-center justify-center rounded-xl border border-ink/10 bg-lime/30 text-brand sm:flex">
+              <Download size={22} />
+            </span>
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-brand">
+                The finishing touch
               </p>
-            )}
+              <h2
+                id={titleId}
+                className="mt-1 font-serif text-3xl leading-tight"
+              >
+                {config.title ?? "Export your work"}
+              </h2>
+              {config.description && (
+                <p
+                  id={descriptionId}
+                  className="mt-2 text-sm leading-relaxed text-muted"
+                >
+                  {config.description}
+                </p>
+              )}
+            </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-none border border-line bg-card p-1.5 text-muted hover:text-ink"
+            disabled={busy}
             aria-label="Close export dialog"
+            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition hover:bg-paper-2 hover:text-ink disabled:opacity-40"
           >
-            <X className="h-3.5 w-3.5" />
+            <X size={19} />
           </button>
-        </div>
+        </header>
 
-        <div className="space-y-4 px-4 py-4">
-          <section>
-            <p className="text-[10px] font-medium text-ink/70">File format</p>
-            <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-              {config.formats.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setFormat(item.id)}
-                  className={cn(
-                    "rounded-none border px-2.5 py-2 text-left transition",
-                    format === item.id
-                      ? "border-ink bg-ink text-paper"
-                      : "border-line bg-card text-muted hover:border-ink/40 hover:text-ink",
-                  )}
-                >
-                  <span className="block text-[11px] font-medium">
-                    {item.label}
-                  </span>
-                  {item.detail && (
+        <fieldset
+          disabled={busy}
+          className="min-h-0 space-y-6 overflow-y-auto border-0 px-5 py-6 sm:px-8"
+        >
+          <fieldset>
+            <legend className="mb-3 text-sm font-medium">File format</legend>
+            <div
+              className={cn(
+                "grid gap-3",
+                config.formats.length > 1 && "grid-cols-2",
+              )}
+            >
+              {config.formats.map((item) => {
+                const selected = format === item.id;
+                const Icon = item.id === "pdf" ? FileText : Image;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setFormat(item.id)}
+                    className={cn(
+                      choiceClass,
+                      "flex items-center gap-3 px-4 py-4",
+                      selected ? selectedClass : idleClass,
+                    )}
+                  >
+                    <Icon
+                      size={22}
+                      className={
+                        selected ? "shrink-0 text-brand" : "shrink-0 text-muted"
+                      }
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold">
+                        {item.label}
+                      </span>
+                      {item.detail && (
+                        <span className="mt-1 block text-xs text-muted">
+                          {item.detail}
+                        </span>
+                      )}
+                    </span>
                     <span
                       className={cn(
-                        "mt-0.5 block text-[9px]",
-                        format === item.id ? "text-paper/60" : "text-muted/60",
+                        "flex size-5 shrink-0 items-center justify-center rounded-full border",
+                        selected
+                          ? "border-brand bg-brand text-white"
+                          : "border-line",
                       )}
+                      aria-hidden="true"
                     >
-                      {item.detail}
+                      {selected && <Check size={13} />}
                     </span>
-                  )}
-                </button>
-              ))}
+                  </button>
+                );
+              })}
             </div>
-          </section>
+          </fieldset>
 
           {config.sizes?.length ? (
-            <section>
-              <p className="text-[10px] font-medium text-ink/70">Size</p>
-              <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+            <fieldset>
+              <legend className="mb-3 text-sm font-medium">Export size</legend>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {config.sizes.map((item) => (
                   <button
                     key={item.id}
                     type="button"
+                    aria-pressed={size === item.id}
                     onClick={() => setSize(item.id)}
                     className={cn(
-                      "rounded-none border px-2 py-1.5 text-left transition",
-                      size === item.id
-                        ? "border-ink bg-ink text-paper"
-                        : "border-line bg-card text-muted hover:border-ink/40 hover:text-ink",
+                      choiceClass,
+                      "px-3 py-3",
+                      size === item.id ? selectedClass : idleClass,
                     )}
                   >
-                    <span className="block text-[10px] font-medium">
+                    <span className="block text-base font-semibold">
                       {item.label}
                     </span>
                     {item.detail && (
-                      <span
-                        className={cn(
-                          "mt-0.5 block text-[8px]",
-                          size === item.id
-                            ? "text-paper/60"
-                            : "text-muted/60",
-                        )}
-                      >
+                      <span className="mt-1 block text-xs text-muted">
                         {item.detail}
                       </span>
                     )}
                   </button>
                 ))}
               </div>
-            </section>
+            </fieldset>
           ) : null}
 
-          {config.qualities?.length ? (
-            <section className={supportsQuality ? "" : "opacity-45"}>
-              <div className="flex items-center justify-between">
-                <p className="text-[10px] font-medium text-ink/70">Quality</p>
-                <span className="font-mono text-[9px] text-muted">
-                  {Math.round(Number(quality) * 100)}%
-                </span>
+          {supportsQuality && config.qualities ? (
+            <fieldset>
+              <legend className="sr-only">Export quality</legend>
+              <div className="mb-3 flex items-center justify-between">
+                <label
+                  htmlFor={`${titleId}-quality`}
+                  className="text-sm font-medium"
+                >
+                  Quality
+                </label>
+                <output
+                  htmlFor={`${titleId}-quality`}
+                  className="font-mono text-sm text-brand"
+                >
+                  {qualityPercent}%
+                </output>
               </div>
-              <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+              <input
+                id={`${titleId}-quality`}
+                type="range"
+                min={Math.min(...config.qualities.map((item) => item.value))}
+                max={Math.max(...config.qualities.map((item) => item.value))}
+                step="0.01"
+                value={qualityValue}
+                onChange={(event) => {
+                  const value = Number(event.target.value);
+                  setQuality(
+                    config.qualities?.find((item) => item.value === value)
+                      ?.id ?? String(value),
+                  );
+                }}
+                className="mb-3 h-6 w-full cursor-pointer accent-brand focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
+              />
+              <div className="flex flex-wrap gap-2">
                 {config.qualities.map((item) => (
                   <button
                     key={item.id}
                     type="button"
-                    disabled={!supportsQuality}
+                    aria-pressed={quality === item.id}
                     onClick={() => setQuality(item.id)}
                     className={cn(
-                      "rounded-none border px-1.5 py-1.5 text-[9px] transition disabled:cursor-not-allowed",
+                      "cursor-pointer rounded-full border px-3 py-1.5 text-xs transition-colors",
                       quality === item.id
-                        ? "border-ink bg-ink text-paper"
-                        : "border-line bg-card text-muted hover:border-ink/40 hover:text-ink",
+                        ? "border-brand/40 bg-brand-soft text-brand"
+                        : "border-line bg-card text-muted hover:border-ink/30",
                     )}
                   >
                     {item.label}
                   </button>
                 ))}
               </div>
-              {!supportsQuality && (
-                <p className="mt-1 text-[9px] text-muted/60">
-                  Quality applies to JPEG and WebP.
-                </p>
-              )}
-            </section>
+              <p className="mt-3 text-xs text-muted">
+                Higher quality keeps more detail and creates a larger file.
+              </p>
+            </fieldset>
+          ) : config.qualities?.length && format === "png" ? (
+            <p className="rounded-xl border border-line bg-paper-2/50 px-4 py-3 text-xs leading-relaxed text-muted">
+              PNG is lossless, so your image exports at full quality.
+            </p>
           ) : null}
+          {error && (
+            <p
+              role="alert"
+              className="rounded-xl border border-coral/30 bg-coral/5 px-4 py-3 text-sm text-coral"
+            >
+              {error}
+            </p>
+          )}
+        </fieldset>
 
-          {error && <p className="text-[10px] text-coral">{error}</p>}
-        </div>
-
-        <div className="flex items-center justify-end gap-2 border-t border-line px-4 py-3">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={busy}
-            className="rounded-none border border-line bg-card px-3 py-1.5 text-[10px] font-medium text-muted hover:text-ink disabled:opacity-40"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={() => void confirm()}
-            disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-none bg-ink px-4 py-1.5 text-[10px] font-medium text-paper hover:bg-ink-soft disabled:opacity-50"
-          >
-            {busy ? (
-              <Loader2 className="h-3 w-3 animate-spin text-lime" />
-            ) : (
-              <Download className="h-3 w-3 text-lime" />
-            )}
-            {busy ? "Exporting…" : "Export"}
-          </button>
-        </div>
+        <footer className="flex shrink-0 flex-wrap items-center justify-between gap-4 border-t border-dashed border-line bg-card/60 px-5 py-5 sm:px-8">
+          <p className="text-xs text-muted" aria-live="polite">
+            {[
+              selectedFormat?.label,
+              selectedSize?.detail ?? selectedSize?.label,
+              supportsQuality ? `${qualityPercent}% quality` : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+          <div className="ml-auto flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={busy}
+              className="cursor-pointer rounded-lg px-3 py-2.5 text-sm text-muted hover:bg-paper-2 hover:text-ink disabled:opacity-40"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => void confirm()}
+              disabled={busy}
+              className="depth-ink inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-ink px-5 py-3 text-sm font-medium text-paper transition hover:bg-ink-soft disabled:cursor-wait disabled:opacity-60"
+            >
+              {busy ? (
+                <Loader2 size={16} className="animate-spin text-lime" />
+              ) : (
+                <Download size={16} className="text-lime" />
+              )}
+              {busy
+                ? "Exporting…"
+                : `Export ${selectedFormat?.label ?? "file"}`}
+            </button>
+          </div>
+        </footer>
       </div>
-    </div>
+    </dialog>,
+    document.body,
   );
 }

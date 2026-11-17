@@ -151,10 +151,7 @@ for (const competitor of competitors) {
   }
   const knownCategories = new Set(categories.map((category) => category.slug));
   for (const slug of competitor.categorySlugs) {
-    check(
-      knownCategories.has(slug),
-      `${where}: unknown category "${slug}"`,
-    );
+    check(knownCategories.has(slug), `${where}: unknown category "${slug}"`);
   }
 }
 

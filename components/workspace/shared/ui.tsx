@@ -39,6 +39,7 @@ export function FieldInput({
         {field.type === "range" && (
           <span className="font-mono text-[10px] text-muted">
             {String(value ?? field.defaultValue)}
+            {field.suffix ? ` ${field.suffix}` : ""}
           </span>
         )}
       </label>

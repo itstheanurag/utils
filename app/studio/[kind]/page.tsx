@@ -54,7 +54,8 @@ export default async function StudioPage({
   params: Promise<Params>;
 }) {
   const { kind } = await params;
-  if (!STUDIOS_ENABLED || !STUDIO_KINDS.includes(kind as StudioKind)) notFound();
+  if (!STUDIOS_ENABLED || !STUDIO_KINDS.includes(kind as StudioKind))
+    notFound();
 
   return <StudioWorkspace kind={kind as StudioKind} />;
 }

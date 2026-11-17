@@ -5,7 +5,12 @@ import { Captions } from "lucide-react";
 import type { Tool } from "@/lib/registry";
 import { processSubtitle, subtitleFields } from "@/lib/ops/subtitle-ops";
 import { defaultValues } from "@/lib/ops/forms";
-import { FieldInput, OutputPanel, RunButton, StatusLine } from "../../shared/ui";
+import {
+  FieldInput,
+  OutputPanel,
+  RunButton,
+  StatusLine,
+} from "../../shared/ui";
 import { readFileAsText } from "@/lib/utils";
 
 const SAMPLE_SRT = `1
@@ -90,7 +95,11 @@ export function SubtitleTool({ tool }: { tool: Tool }) {
             {isJsonInput ? "Load .json" : "Load .srt / .vtt"}
             <input
               type="file"
-              accept={isJsonInput ? ".json,application/json,text/plain" : ".srt,.vtt,text/plain"}
+              accept={
+                isJsonInput
+                  ? ".json,application/json,text/plain"
+                  : ".srt,.vtt,text/plain"
+              }
               className="sr-only"
               onChange={(event) => void loadFile(event.target.files?.[0])}
             />

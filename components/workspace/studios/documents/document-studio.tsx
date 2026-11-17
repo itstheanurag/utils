@@ -265,7 +265,11 @@ function printDocument(config: DocConfig, html: string) {
   return true;
 }
 
-export function DocumentStudio({ variant = "page" }: { variant?: "embedded" | "page" }) {
+export function DocumentStudio({
+  variant = "page",
+}: {
+  variant?: "embedded" | "page";
+}) {
   const [config, setConfig] = useState<DocConfig>(STARTER);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -588,9 +592,7 @@ blockquote { border-left: 3px solid #c2410c; padding-left: 1em; color: #746c61; 
           </button>
         ))}
         <div className="pt-2">
-          <p className="mono-label px-1 pb-1 text-[8px] text-muted/50">
-            Stats
-          </p>
+          <p className="mono-label px-1 pb-1 text-[8px] text-muted/50">Stats</p>
           <div className="rounded-lg border border-line bg-paper/40 p-2.5 font-mono text-[9px] text-muted">
             <p>{config.markdown.length} characters</p>
             <p>{words} words</p>

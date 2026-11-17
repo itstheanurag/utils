@@ -56,7 +56,11 @@ function sentence(value: string) {
   return value.trim().replace(/\s+/g, " ");
 }
 
-export function SeoStudio({ variant = "page" }: { variant?: "embedded" | "page" }) {
+export function SeoStudio({
+  variant = "page",
+}: {
+  variant?: "embedded" | "page";
+}) {
   const [config, setConfig] = useState<SeoConfig>(STARTER);
   const [copied, setCopied] = useState("");
   const [notice, setNotice] = useState("");

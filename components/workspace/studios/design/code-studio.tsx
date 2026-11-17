@@ -265,8 +265,22 @@ const KEYWORDS: Record<Language, Set<string>> = {
 };
 
 const CONSTANTS: Record<Language, Set<string>> = {
-  typescript: new Set(["true", "false", "null", "undefined", "NaN", "Infinity"]),
-  javascript: new Set(["true", "false", "null", "undefined", "NaN", "Infinity"]),
+  typescript: new Set([
+    "true",
+    "false",
+    "null",
+    "undefined",
+    "NaN",
+    "Infinity",
+  ]),
+  javascript: new Set([
+    "true",
+    "false",
+    "null",
+    "undefined",
+    "NaN",
+    "Infinity",
+  ]),
   python: new Set(["True", "False", "None"]),
   html: new Set([]),
   css: new Set([]),
@@ -496,7 +510,7 @@ function tokenize(line: string, language: Language, theme: CodeTheme): Token[] {
           ? "<!--[\\s\\S]*?-->"
           : "\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/";
   const stringPattern =
-    '`(?:\\\\.|[^`\\\\])*`|"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'';
+    "`(?:\\\\.|[^`\\\\])*`|\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'";
   const numberPattern = "\\b\\d+(?:\\.\\d+)?\\b";
   const wordPattern = "[A-Za-z_$][\\w$]*";
   const operatorPattern = "[{}()\\[\\];,.<>+\\-*/%=&|!?:~^]+";
@@ -513,7 +527,10 @@ function tokenize(line: string, language: Language, theme: CodeTheme): Token[] {
 
   while ((match = regex.exec(line))) {
     if (match.index > lastIndex) {
-      tokens.push({ text: line.slice(lastIndex, match.index), color: theme.text });
+      tokens.push({
+        text: line.slice(lastIndex, match.index),
+        color: theme.text,
+      });
     }
     const [full, comment, string, number, word, operator] = match;
     if (comment) {
@@ -528,7 +545,8 @@ function tokenize(line: string, language: Language, theme: CodeTheme): Token[] {
       const next = rest.trimStart();
       let color = theme.text;
       if (keywords.has(lower)) color = theme.keyword;
-      else if (constants.has(full) || constants.has(lower)) color = theme.number;
+      else if (constants.has(full) || constants.has(lower))
+        color = theme.number;
       else if (next.startsWith("(")) color = theme.function;
       else if (
         language === "html" &&
@@ -540,8 +558,7 @@ function tokenize(line: string, language: Language, theme: CodeTheme): Token[] {
         next.startsWith(":")
       )
         color = theme.attr;
-      else if (language === "html" && next.startsWith("="))
-        color = theme.attr;
+      else if (language === "html" && next.startsWith("=")) color = theme.attr;
       tokens.push({ text: full, color });
       previous = full;
     } else if (operator) {
@@ -639,8 +656,7 @@ function renderDocument(
   lines: number;
 } {
   const theme = THEME_BY_ID[config.theme] ?? THEMES[0];
-  const background =
-    BACKGROUND_BY_ID[config.background] ?? BACKGROUNDS[0];
+  const background = BACKGROUND_BY_ID[config.background] ?? BACKGROUNDS[0];
   const lines = config.code.replace(/\r\n/g, "\n").split("\n");
   const measure = document.createElement("canvas").getContext("2d");
   if (!measure) throw new Error("Canvas unavailable.");
@@ -667,10 +683,7 @@ function renderDocument(
             Math.max(860, longest + gutter + codePad * 2 + outer * 2),
           ),
         );
-  const maxCodeWidth = Math.max(
-    120,
-    width - outer * 2 - codePad * 2 - gutter,
-  );
+  const maxCodeWidth = Math.max(120, width - outer * 2 - codePad * 2 - gutter);
   const visual = layoutLines(lines, config, theme, maxCodeWidth, measure);
   const height =
     outer * 2 + headerHeight + codePad * 2 + visual.length * lineHeight;
@@ -758,20 +771,14 @@ function renderDocument(
       ctx.textAlign = "left";
       ctx.fillText(
         config.filename,
-        config.frame === "mac"
-          ? windowX + fontSize * 6.4
-          : windowX + codePad,
+        config.frame === "mac" ? windowX + fontSize * 6.4 : windowX + codePad,
         centerY,
       );
       const language =
         LANGUAGES.find((item) => item.id === config.language)?.name ??
         config.language;
       ctx.textAlign = "right";
-      ctx.fillText(
-        language,
-        windowX + windowW - codePad,
-        centerY,
-      );
+      ctx.fillText(language, windowX + windowW - codePad, centerY);
     }
   }
 
@@ -820,13 +827,16 @@ function slugify(value: string) {
 }
 
 function backgroundCss(backgroundId: BackgroundId) {
-  const background =
-    BACKGROUND_BY_ID[backgroundId] ?? BACKGROUNDS[0];
+  const background = BACKGROUND_BY_ID[backgroundId] ?? BACKGROUNDS[0];
   if (!background.colors) return "transparent";
   return `linear-gradient(135deg, ${background.colors[0]}, ${background.colors[1]})`;
 }
 
-export function CodeStudio({ variant = "page" }: { variant?: "embedded" | "page" }) {
+export function CodeStudio({
+  variant = "page",
+}: {
+  variant?: "embedded" | "page";
+}) {
   const [config, setConfig] = useState<CodeConfig>(STARTER_CONFIG);
   const [view, setView] = useState<"code" | "image">("code");
   const [previewUrl, setPreviewUrl] = useState("");
@@ -895,7 +905,9 @@ export function CodeStudio({ variant = "page" }: { variant?: "embedded" | "page"
     setError("");
   }
 
-  function handleEditorKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+  function handleEditorKeyDown(
+    event: React.KeyboardEvent<HTMLTextAreaElement>,
+  ) {
     if (event.key !== "Tab") return;
     event.preventDefault();
     const element = event.currentTarget;
@@ -1149,7 +1161,10 @@ export function CodeStudio({ variant = "page" }: { variant?: "embedded" | "page"
               value={config.fontSize}
               onChange={(event) =>
                 update({
-                  fontSize: Math.max(10, Math.min(30, Number(event.target.value) || 10)),
+                  fontSize: Math.max(
+                    10,
+                    Math.min(30, Number(event.target.value) || 10),
+                  ),
                 })
               }
               className="mt-1 h-8 w-full rounded-lg border border-line bg-card px-2 text-[11px] outline-none"
@@ -1183,7 +1198,10 @@ export function CodeStudio({ variant = "page" }: { variant?: "embedded" | "page"
               value={config.padding}
               onChange={(event) =>
                 update({
-                  padding: Math.max(0, Math.min(160, Number(event.target.value) || 0)),
+                  padding: Math.max(
+                    0,
+                    Math.min(160, Number(event.target.value) || 0),
+                  ),
                 })
               }
               className="mt-1 h-8 w-full rounded-lg border border-line bg-card px-2 text-[11px] outline-none"
@@ -1198,7 +1216,10 @@ export function CodeStudio({ variant = "page" }: { variant?: "embedded" | "page"
               value={config.radius}
               onChange={(event) =>
                 update({
-                  radius: Math.max(0, Math.min(48, Number(event.target.value) || 0)),
+                  radius: Math.max(
+                    0,
+                    Math.min(48, Number(event.target.value) || 0),
+                  ),
                 })
               }
               className="mt-1 h-8 w-full rounded-lg border border-line bg-card px-2 text-[11px] outline-none"
@@ -1361,8 +1382,7 @@ export function CodeStudio({ variant = "page" }: { variant?: "embedded" | "page"
               onKeyDown={handleEditorKeyDown}
               onScroll={(event) => {
                 if (gutterRef.current) {
-                  gutterRef.current.scrollTop =
-                    event.currentTarget.scrollTop;
+                  gutterRef.current.scrollTop = event.currentTarget.scrollTop;
                 }
               }}
               spellCheck={false}
@@ -1375,9 +1395,7 @@ export function CodeStudio({ variant = "page" }: { variant?: "embedded" | "page"
               Tab inserts two spaces · paste any code ·{" "}
               {charCount.toLocaleString()} chars
             </span>
-            <span style={{ color: theme.keyword }}>
-              {theme.name} theme
-            </span>
+            <span style={{ color: theme.keyword }}>{theme.name} theme</span>
           </div>
         </div>
       ) : (

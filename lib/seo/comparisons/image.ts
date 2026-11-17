@@ -1,6 +1,6 @@
 import type { FormatComparison } from "../types";
 export const imageComparisons: FormatComparison[] = [
-{
+  {
     slug: "png-vs-jpg",
     a: {
       name: "PNG",
@@ -143,7 +143,7 @@ export const imageComparisons: FormatComparison[] = [
     related: ["webp-vs-png", "webp-vs-jpg"],
     reviewed: "2026-11-12",
   },
-{
+  {
     slug: "webp-vs-png",
     a: {
       name: "WebP",
@@ -281,7 +281,7 @@ export const imageComparisons: FormatComparison[] = [
     related: ["png-vs-jpg", "webp-vs-jpg"],
     reviewed: "2026-11-12",
   },
-{
+  {
     slug: "webp-vs-jpg",
     a: {
       name: "WebP",
@@ -419,7 +419,7 @@ export const imageComparisons: FormatComparison[] = [
     related: ["webp-vs-png", "png-vs-jpg"],
     reviewed: "2026-11-12",
   },
-{
+  {
     slug: "avif-vs-webp",
     a: {
       name: "AVIF",

@@ -112,9 +112,9 @@ export function SocialFontGenerator() {
       <div className="flex items-center gap-3 rounded-xl border border-ink/10 bg-lime/40 p-3 text-[11px] leading-relaxed text-ink/75">
         <Sparkles className="h-4 w-4 shrink-0" />
         <p>
-          Tip: paste the styled text into your {active.label} caption or bio. For
-          long posts, style only the opening line so the rest stays easy to read
-          and search.
+          Tip: paste the styled text into your {active.label} caption or bio.
+          For long posts, style only the opening line so the rest stays easy to
+          read and search.
         </p>
       </div>
     </div>

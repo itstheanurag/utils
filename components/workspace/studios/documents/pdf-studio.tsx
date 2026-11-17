@@ -42,13 +42,10 @@ import {
   RunButton,
   StatusLine,
 } from "@/components/workspace/shared/ui";
-import { ActionRail, type StudioAction } from "@/components/studio/action-rail";
+import type { StudioAction } from "@/components/studio/action-rail";
+import { VisualStudioWorkspace } from "@/components/studio/visual-studio-workspace";
 import { StudioLanding } from "@/components/studio/studio-landing";
-import {
-  StudioHint,
-  StudioPanel,
-  StudioShell,
-} from "@/components/studio/studio-shell";
+import { StudioHint, StudioPanel } from "@/components/studio/studio-shell";
 import { StudioOutputCard } from "@/components/studio/studio-output";
 import type { StudioExportSelection } from "@/lib/ops/export-options";
 import { cn, downloadBlob, formatBytes } from "@/lib/utils";
@@ -61,29 +58,167 @@ const CREATORS = new Set(["text-to-pdf", "images-to-pdf", "from-base64"]);
 const SELECTION_ACTIONS = new Set(["rotate", "delete", "extract", "split"]);
 
 const ACTIONS: StudioAction[] = [
-  { id: "reorder", label: "Reorder", group: "Organize", icon: ArrowUpDown, hint: "Move pages" },
-  { id: "rotate", label: "Rotate", group: "Organize", icon: RotateCw, hint: "Turn pages" },
-  { id: "delete", label: "Delete", group: "Organize", icon: Trash2, hint: "Remove pages" },
-  { id: "extract", label: "Extract", group: "Organize", icon: Scissors, hint: "Keep selected pages" },
-  { id: "split", label: "Split", group: "Organize", icon: Combine, hint: "Split into parts" },
-  { id: "split-zip", label: "Split to ZIP", group: "Organize", icon: Layers, hint: "One PDF per page" },
-  { id: "text", label: "Add text", group: "Add", icon: Type, hint: "Place text on a page" },
-  { id: "watermark", label: "Watermark", group: "Add", icon: Stamp, hint: "Burn in text" },
-  { id: "page-numbers", label: "Page numbers", group: "Add", icon: Hash, hint: "Number the pages" },
-  { id: "sign", label: "Sign", group: "Add", icon: PenTool, hint: "Place a signature" },
-  { id: "blank", label: "Blank page", group: "Add", icon: FilePlus2, hint: "Append pages" },
-  { id: "metadata", label: "Metadata", group: "Enhance", icon: FileText, hint: "Title and author" },
-  { id: "forms", label: "Form fields", group: "Inspect", icon: ListChecks, hint: "Read form fields" },
-  { id: "page-count", label: "Inspect", group: "Inspect", icon: ListOrdered, hint: "Page count and metadata" },
-  { id: "to-images", label: "To images", group: "Convert", icon: Images, hint: "ZIP of PNGs" },
-  { id: "to-text", label: "To text", group: "Convert", icon: FileText, hint: "Extract selectable text" },
-  { id: "compress", label: "Compress", group: "Convert", icon: Zap, hint: "Optimise structure" },
-  { id: "resize", label: "Resize", group: "Convert", icon: Expand, hint: "A4, Letter or fit" },
-  { id: "to-base64", label: "Base64", group: "Export", icon: Code2, hint: "Data URI" },
-  { id: "merge", label: "Merge PDFs", group: "Create", icon: Combine, hint: "Combine documents" },
-  { id: "images-to-pdf", label: "Images to PDF", group: "Create", icon: ImagePlus, hint: "Build from images" },
-  { id: "text-to-pdf", label: "Text to PDF", group: "Create", icon: FileText, hint: "Build from text" },
-  { id: "from-base64", label: "From Base64", group: "Create", icon: Code2, hint: "Decode a PDF" },
+  {
+    id: "reorder",
+    label: "Reorder",
+    group: "Organize",
+    icon: ArrowUpDown,
+    hint: "Move pages",
+  },
+  {
+    id: "rotate",
+    label: "Rotate",
+    group: "Organize",
+    icon: RotateCw,
+    hint: "Turn pages",
+  },
+  {
+    id: "delete",
+    label: "Delete",
+    group: "Organize",
+    icon: Trash2,
+    hint: "Remove pages",
+  },
+  {
+    id: "extract",
+    label: "Extract",
+    group: "Organize",
+    icon: Scissors,
+    hint: "Keep selected pages",
+  },
+  {
+    id: "split",
+    label: "Split",
+    group: "Organize",
+    icon: Combine,
+    hint: "Split into parts",
+  },
+  {
+    id: "split-zip",
+    label: "Split to ZIP",
+    group: "Organize",
+    icon: Layers,
+    hint: "One PDF per page",
+  },
+  {
+    id: "text",
+    label: "Add text",
+    group: "Add",
+    icon: Type,
+    hint: "Place text on a page",
+  },
+  {
+    id: "watermark",
+    label: "Watermark",
+    group: "Add",
+    icon: Stamp,
+    hint: "Burn in text",
+  },
+  {
+    id: "page-numbers",
+    label: "Page numbers",
+    group: "Add",
+    icon: Hash,
+    hint: "Number the pages",
+  },
+  {
+    id: "sign",
+    label: "Sign",
+    group: "Add",
+    icon: PenTool,
+    hint: "Place a signature",
+  },
+  {
+    id: "blank",
+    label: "Blank page",
+    group: "Add",
+    icon: FilePlus2,
+    hint: "Append pages",
+  },
+  {
+    id: "metadata",
+    label: "Metadata",
+    group: "Enhance",
+    icon: FileText,
+    hint: "Title and author",
+  },
+  {
+    id: "forms",
+    label: "Form fields",
+    group: "Inspect",
+    icon: ListChecks,
+    hint: "Read form fields",
+  },
+  {
+    id: "page-count",
+    label: "Inspect",
+    group: "Inspect",
+    icon: ListOrdered,
+    hint: "Page count and metadata",
+  },
+  {
+    id: "to-images",
+    label: "To images",
+    group: "Convert",
+    icon: Images,
+    hint: "ZIP of PNGs",
+  },
+  {
+    id: "to-text",
+    label: "To text",
+    group: "Convert",
+    icon: FileText,
+    hint: "Extract selectable text",
+  },
+  {
+    id: "compress",
+    label: "Compress",
+    group: "Convert",
+    icon: Zap,
+    hint: "Optimise structure",
+  },
+  {
+    id: "resize",
+    label: "Resize",
+    group: "Convert",
+    icon: Expand,
+    hint: "A4, Letter or fit",
+  },
+  {
+    id: "to-base64",
+    label: "Base64",
+    group: "Export",
+    icon: Code2,
+    hint: "Data URI",
+  },
+  {
+    id: "merge",
+    label: "Merge PDFs",
+    group: "Create",
+    icon: Combine,
+    hint: "Combine documents",
+  },
+  {
+    id: "images-to-pdf",
+    label: "Images to PDF",
+    group: "Create",
+    icon: ImagePlus,
+    hint: "Build from images",
+  },
+  {
+    id: "text-to-pdf",
+    label: "Text to PDF",
+    group: "Create",
+    icon: FileText,
+    hint: "Build from text",
+  },
+  {
+    id: "from-base64",
+    label: "From Base64",
+    group: "Create",
+    icon: Code2,
+    hint: "Decode a PDF",
+  },
 ];
 
 const ACTION_DETAILS: Record<
@@ -92,61 +227,71 @@ const ACTION_DETAILS: Record<
 > = {
   reorder: {
     title: "Reorder the pages",
-    description: "Use the page rail on the right to move pages, then export the new order.",
+    description:
+      "Use the page rail on the right to move pages, then export the new order.",
     run: "Save page order",
     tip: "Every page must appear exactly once. Reset restores the original order.",
   },
   rotate: {
     title: "Rotate pages",
-    description: "Rotate all pages, or select pages in the page rail and rotate only those.",
+    description:
+      "Rotate all pages, or select pages in the page rail and rotate only those.",
     run: "Rotate PDF",
     tip: "Rotation is applied on top of any existing page rotation.",
   },
   delete: {
     title: "Delete pages",
-    description: "Select pages in the page rail to remove, then export the trimmed PDF.",
+    description:
+      "Select pages in the page rail to remove, then export the trimmed PDF.",
     run: "Delete pages",
     tip: "You cannot delete every page. Clear the selection to use the range field instead.",
   },
   extract: {
     title: "Keep only some pages",
-    description: "Select pages in the rail to build a new PDF with just those pages.",
+    description:
+      "Select pages in the rail to build a new PDF with just those pages.",
     run: "Extract pages",
     tip: "The page order follows the order you select, not the original order.",
   },
   split: {
     title: "Split into parts",
-    description: "Split by page ranges. Select pages to split them into one part per selection.",
+    description:
+      "Split by page ranges. Select pages to split them into one part per selection.",
     run: "Split PDF",
     tip: "Each comma-separated range becomes its own PDF inside a ZIP.",
   },
   "split-zip": {
     title: "Explode every page",
-    description: "Turn every page into its own PDF and bundle the results as a ZIP.",
+    description:
+      "Turn every page into its own PDF and bundle the results as a ZIP.",
     run: "Split every page",
     tip: "Useful for separating scanned documents or forms.",
   },
   text: {
     title: "Place text on the page",
-    description: "Click the page to set the position, then choose the text, size and colour.",
+    description:
+      "Click the page to set the position, then choose the text, size and colour.",
     run: "Add text",
     tip: "Positions are measured from the bottom-left in PDF points.",
   },
   watermark: {
     title: "Stamp a watermark",
-    description: "Add diagonal text to every page with size, opacity and angle controls.",
+    description:
+      "Add diagonal text to every page with size, opacity and angle controls.",
     run: "Add watermark",
     tip: "The watermark is baked into the PDF content, not added as a layer.",
   },
   "page-numbers": {
     title: "Number the pages",
-    description: "Stamp sequential page numbers with a chosen position and starting value.",
+    description:
+      "Stamp sequential page numbers with a chosen position and starting value.",
     run: "Add page numbers",
     tip: "The start value lets a cover page stay unnumbered.",
   },
   metadata: {
     title: "Edit document metadata",
-    description: "Change the title, author, subject and keywords stored in the PDF.",
+    description:
+      "Change the title, author, subject and keywords stored in the PDF.",
     run: "Save metadata",
     tip: "Metadata is visible to search engines and document readers.",
   },
@@ -164,13 +309,15 @@ const ACTION_DETAILS: Record<
   },
   forms: {
     title: "Inspect form fields",
-    description: "Read the interactive form fields, their types and current values.",
+    description:
+      "Read the interactive form fields, their types and current values.",
     run: "Read form fields",
     tip: "This is read-only. Use a dedicated form tool to fill fields.",
   },
   "to-images": {
     title: "Render pages as images",
-    description: "Export every page as a PNG and download them together as a ZIP.",
+    description:
+      "Export every page as a PNG and download them together as a ZIP.",
     run: "Render pages",
     tip: "A higher render scale gives sharper images and a larger archive.",
   },
@@ -188,13 +335,15 @@ const ACTION_DETAILS: Record<
   },
   resize: {
     title: "Resize the pages",
-    description: "Scale every page onto A4, US Letter, or keep its current size.",
+    description:
+      "Scale every page onto A4, US Letter, or keep its current size.",
     run: "Resize pages",
     tip: "Content is centred on the new page and never cropped.",
   },
   "page-count": {
     title: "Inspect the document",
-    description: "Read the page count, file size and embedded document metadata.",
+    description:
+      "Read the page count, file size and embedded document metadata.",
     run: "Inspect PDF",
     tip: "This is read-only. The PDF is not modified.",
   },
@@ -206,7 +355,8 @@ const ACTION_DETAILS: Record<
   },
   merge: {
     title: "Merge documents",
-    description: "Combine every PDF in the document list into one file, in order.",
+    description:
+      "Combine every PDF in the document list into one file, in order.",
     run: "Merge PDFs",
     tip: "Documents are merged in the order shown in the document list.",
   },
@@ -218,13 +368,15 @@ const ACTION_DETAILS: Record<
   },
   "text-to-pdf": {
     title: "Build a PDF from text",
-    description: "Write or paste text, choose the type size, and create a paginated PDF.",
+    description:
+      "Write or paste text, choose the type size, and create a paginated PDF.",
     run: "Create PDF",
     tip: "Long text flows across pages automatically.",
   },
   "from-base64": {
     title: "Decode a Base64 PDF",
-    description: "Paste a Base64 data URI or raw string and turn it back into a PDF.",
+    description:
+      "Paste a Base64 data URI or raw string and turn it back into a PDF.",
     run: "Decode PDF",
     tip: "Both raw Base64 and data:application/pdf strings are accepted.",
   },
@@ -286,7 +438,10 @@ export function PdfStudio({
   const [error, setError] = useState("");
   const [viewerWidth, setViewerWidth] = useState(720);
   const [renderScale, setRenderScale] = useState(1);
-  const [pageBase, setPageBase] = useState<{ width: number; height: number } | null>(null);
+  const [pageBase, setPageBase] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
   const [marker, setMarker] = useState<{ x: number; y: number } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewerRef = useRef<HTMLDivElement>(null);
@@ -531,11 +686,7 @@ export function PdfStudio({
       } else if (action === "sign") {
         if (!activeDoc || !signature)
           throw new Error("Load a PDF and add a signature image.");
-        output = await processPdf(
-          "sign",
-          [activeDoc.file, signature],
-          options,
-        );
+        output = await processPdf("sign", [activeDoc.file, signature], options);
       } else {
         if (!activeDoc) throw new Error("Load a PDF first.");
         output = await processPdf(action, [activeDoc.file], options);
@@ -592,9 +743,21 @@ export function PdfStudio({
       description="One or more PDFs. Reorder, annotate, merge, split and convert — nothing leaves this tab."
       accept="PDFs"
       features={[
-        { icon: ArrowUpDown, title: "Organize", copy: "Reorder, rotate, extract, delete, split or merge." },
-        { icon: Stamp, title: "Enhance", copy: "Add text, watermark, page numbers, forms or signatures." },
-        { icon: Images, title: "Convert", copy: "Images, text, compressed PDFs and Base64." },
+        {
+          icon: ArrowUpDown,
+          title: "Organize",
+          copy: "Reorder, rotate, extract, delete, split or merge.",
+        },
+        {
+          icon: Stamp,
+          title: "Enhance",
+          copy: "Add text, watermark, page numbers, forms or signatures.",
+        },
+        {
+          icon: Images,
+          title: "Convert",
+          copy: "Images, text, compressed PDFs and Base64.",
+        },
       ]}
       icon={FileText}
       iconBadge={Plus}
@@ -768,7 +931,8 @@ export function PdfStudio({
         </p>
         {selectedPages.length > 0 && (
           <p className="mt-1 text-[10px] leading-relaxed text-muted">
-            Selection overrides the range field for rotate, extract, delete and split.
+            Selection overrides the range field for rotate, extract, delete and
+            split.
           </p>
         )}
       </div>
@@ -794,7 +958,9 @@ export function PdfStudio({
           <button
             type="button"
             onClick={() =>
-              setOrder(Array.from({ length: pageCount }, (_, index) => index + 1))
+              setOrder(
+                Array.from({ length: pageCount }, (_, index) => index + 1),
+              )
             }
             className="rounded-full border border-line bg-card px-2.5 py-1 text-[10px] text-muted transition hover:border-ink/30 hover:text-ink"
           >
@@ -823,7 +989,9 @@ export function PdfStudio({
   const inspector = (
     <div className="flex min-h-0 flex-col gap-3 overflow-y-auto pr-0.5">
       <StudioPanel
-        eyebrow={ACTIONS.find((item) => item.id === action)?.group ?? "Organize"}
+        eyebrow={
+          ACTIONS.find((item) => item.id === action)?.group ?? "Organize"
+        }
         title={details.title}
         description={details.description}
       >
@@ -834,25 +1002,26 @@ export function PdfStudio({
           </>
         )}
 
-        {fields.length > 0 && action !== "reorder" && (activeDoc || isCreator) && (
-          <div className="mt-3 grid gap-3">
-            {fields.map((field) => (
-              <FieldInput
-                key={field.key}
-                field={field}
-                value={activeValues[field.key]}
-                onChange={(value) => setValue(field.key, value)}
-              />
-            ))}
-          </div>
-        )}
+        {fields.length > 0 &&
+          action !== "reorder" &&
+          (activeDoc || isCreator) && (
+            <div className="mt-3 grid gap-3">
+              {fields.map((field) => (
+                <FieldInput
+                  key={field.key}
+                  field={field}
+                  value={activeValues[field.key]}
+                  onChange={(value) => setValue(field.key, value)}
+                />
+              ))}
+            </div>
+          )}
 
         {signaturePicker}
 
         {showMarker && activeDoc && (
           <p className="mt-3 rounded-lg border border-line bg-paper/60 px-3 py-2 text-[10px] leading-relaxed text-muted">
-            Click anywhere on the page to set the placement. Current position:
-            {" "}
+            Click anywhere on the page to set the placement. Current position:{" "}
             {Math.round(Number(activeValues.x ?? 0))},{" "}
             {Math.round(Number(activeValues.y ?? 0))} pt.
           </p>
@@ -866,7 +1035,11 @@ export function PdfStudio({
         )}
 
         <div className="mt-4">
-          <RunButton onClick={() => void run()} loading={loading} disabled={!canRun}>
+          <RunButton
+            onClick={() => void run()}
+            loading={loading}
+            disabled={!canRun}
+          >
             {details.run}
           </RunButton>
         </div>
@@ -890,10 +1063,18 @@ export function PdfStudio({
           </div>
         )}
       </StudioPanel>
+    </div>
+  );
 
+  const overview = (
+    <div className="space-y-3">
       <StudioPanel
         eyebrow="Documents"
-        title={docs.length ? `${docs.length} PDF${docs.length === 1 ? "" : "s"}` : "No documents"}
+        title={
+          docs.length
+            ? `${docs.length} PDF${docs.length === 1 ? "" : "s"}`
+            : "No documents"
+        }
         actions={documentPicker}
       >
         {docs.length ? (
@@ -914,7 +1095,9 @@ export function PdfStudio({
                     className="flex min-w-0 flex-1 items-center gap-2 text-left"
                   >
                     <FileText className="h-3.5 w-3.5 shrink-0" />
-                    <span className="min-w-0 flex-1 truncate">{doc.file.name}</span>
+                    <span className="min-w-0 flex-1 truncate">
+                      {doc.file.name}
+                    </span>
                     <span className="shrink-0 font-mono text-[9px] text-muted/60">
                       {formatBytes(doc.file.size)}
                     </span>
@@ -951,9 +1134,7 @@ export function PdfStudio({
                   key={thumb.page}
                   className={cn(
                     "relative overflow-hidden rounded-lg border bg-card",
-                    thumb.page === pageNumber
-                      ? "border-ink/40"
-                      : "border-line",
+                    thumb.page === pageNumber ? "border-ink/40" : "border-line",
                   )}
                 >
                   <button
@@ -1037,7 +1218,9 @@ export function PdfStudio({
           event.target.value = "";
         }}
       />
-      <StudioShell
+      <VisualStudioWorkspace
+        medium="pdf"
+        busy={loading}
         exportConfig={{
           title: "Export PDF",
           description: "Download the current PDF result.",
@@ -1058,24 +1241,24 @@ export function PdfStudio({
           activeDoc
             ? { name: activeDoc.file.name, detail: activeLabel }
             : docs.length
-              ? { name: `${docs.length} PDFs loaded`, detail: "Select a document" }
+              ? {
+                  name: `${docs.length} PDFs loaded`,
+                  detail: "Select a document",
+                }
               : null
         }
         onClear={clearAll}
-        rail={
-          <ActionRail
-            actions={ACTIONS}
-            active={action}
-            onSelect={(id) => {
-              setAction(id);
-              setError("");
-              setResult(null);
-              setMarker(null);
-            }}
-          />
-        }
+        actions={ACTIONS}
+        active={action}
+        onSelect={(id) => {
+          setAction(id);
+          setError("");
+          setResult(null);
+          setMarker(null);
+        }}
         stage={stage}
         inspector={inspector}
+        overview={overview}
       />
     </>
   );
