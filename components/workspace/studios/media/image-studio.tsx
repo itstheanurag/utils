@@ -1,4 +1,8 @@
 "use client";
+import { BackgroundPicker } from "@/components/studio/background-picker";
+import { ImageBackdropPreview } from "@/components/studio/image-backdrop-preview";
+
+import { imageCornerRadiusCss } from "@/lib/ops/image/rounded";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -783,7 +787,11 @@ export function ImageStudio({
   function previewRadius(): string | undefined {
     if (!previewLive) return undefined;
     if (action === "rounded")
-      return `${clamp(Number(activeValues.radius ?? 20), 0, 50)}%`;
+      return imageCornerRadiusCss(
+        image?.naturalWidth ?? 0,
+        image?.naturalHeight ?? 0,
+        Number(activeValues.radius ?? 20),
+      );
     if (action === "circle") return "9999px";
     return undefined;
   }
@@ -821,6 +829,7 @@ export function ImageStudio({
                   "straighten",
                   "border",
                   "polaroid",
+                  "backdrop",
                 ].includes(action))),
   );
 
@@ -1071,7 +1080,9 @@ export function ImageStudio({
       : null;
 
   const editedPreview =
-    action === "border" && image && previewLive ? (
+    action === "backdrop" && image && previewLive ? (
+      <ImageBackdropPreview image={image} values={activeValues} />
+    ) : action === "border" && image && previewLive ? (
       <ImageBorderPreview image={image} values={activeValues} />
     ) : action === "polaroid" && image && previewLive ? (
       <PolaroidPreview
@@ -1380,60 +1391,6 @@ export function ImageStudio({
         </div>
       ) : (
         <>
-          {(applied.length > 0 || redoEdits.length > 0) && (
-            <div className="mb-3 rounded-xl border border-line bg-paper/50 p-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-[10px] font-medium text-ink/70">
-                  Applied edits · {applied.length}
-                </p>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={undoEdit}
-                    disabled={loading || !applied.length}
-                    className="inline-flex items-center gap-1 rounded-md border border-line bg-card px-1.5 py-1 text-[9px] font-medium text-muted transition hover:border-ink/30 hover:text-ink"
-                  >
-                    <Undo2 className="h-2.5 w-2.5" /> Undo
-                  </button>
-                  <button
-                    type="button"
-                    onClick={redoEdit}
-                    disabled={loading || !redoEdits.length}
-                    className="inline-flex items-center gap-1 rounded-md border border-line bg-card px-1.5 py-1 text-[9px] font-medium text-muted disabled:opacity-40"
-                  >
-                    <Redo2 className="h-2.5 w-2.5" /> Redo
-                  </button>
-                  <button
-                    type="button"
-                    disabled={loading || !applied.length}
-                    onClick={resetEdits}
-                    className="inline-flex items-center gap-1 rounded-md border border-line bg-card px-1.5 py-1 text-[9px] font-medium text-muted transition hover:border-ink/30 hover:text-ink"
-                  >
-                    <RotateCcw className="h-2.5 w-2.5" /> Reset
-                  </button>
-                </div>
-              </div>
-              <div className="mt-2 flex flex-wrap gap-1">
-                {applied.map((edit, index) => (
-                  <button
-                    key={edit.id}
-                    type="button"
-                    disabled={loading}
-                    onClick={() => revertTo(index)}
-                    title={`Revert to after ${edit.label}`}
-                    className={cn(
-                      "rounded-full border px-2 py-0.5 text-[9px] font-medium transition",
-                      index === applied.length - 1
-                        ? "border-ink/25 bg-card text-ink"
-                        : "border-line bg-card/70 text-muted hover:border-ink/30 hover:text-ink",
-                    )}
-                  >
-                    {edit.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
           <fieldset disabled={loading} className="min-w-0 disabled:opacity-60">
             {action === "filter" && src ? (
               <ImageFilterGallery
@@ -1442,6 +1399,17 @@ export function ImageStudio({
                 onSelect={(preset) => setValue("preset", preset)}
               />
             ) : null}
+            {action === "backdrop" && (
+              <BackgroundPicker
+                value={String(activeValues.preset ?? "")}
+                onChange={(id) => setValue("preset", id)}
+                color={String(activeValues.color ?? "#f4ede4")}
+                onColor={(c) => {
+                  setValue("preset", "");
+                  setValue("color", c);
+                }}
+              />
+            )}
             {action === "border" ? (
               <ImageBorderStyles
                 active={String(activeValues.borderStyle ?? "solid")}
@@ -1471,6 +1439,7 @@ export function ImageStudio({
                           (field.key === "color2" &&
                             activeValues.borderStyle !== "gradient"))
                       ) &&
+                      !(action === "backdrop" && field.key === "color") &&
                       !(action === "filter" && field.key === "preset") &&
                       !(
                         action === "polaroid" &&
@@ -1549,7 +1518,43 @@ export function ImageStudio({
         }}
       />
       <ImageWorkspace
+        previewSrc={src}
         label="Image studio"
+        headerActions={
+          file ? (
+            <div
+              role="group"
+              aria-label="Image history"
+              className="mr-2 flex items-center gap-1"
+            >
+              <button
+                type="button"
+                onClick={undoEdit}
+                disabled={loading || !applied.length}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-2 text-xs text-muted hover:text-ink disabled:opacity-40"
+              >
+                <Undo2 size={14} /> Undo
+              </button>
+              <button
+                type="button"
+                onClick={redoEdit}
+                disabled={loading || !redoEdits.length}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-2 text-xs text-muted hover:text-ink disabled:opacity-40"
+              >
+                <Redo2 size={14} /> Redo
+              </button>
+              <button
+                type="button"
+                onClick={resetEdits}
+                disabled={loading || !applied.length}
+                aria-label="Reset image edits"
+                className="rounded-lg p-2 text-muted hover:bg-paper-2 disabled:opacity-40"
+              >
+                <RotateCcw size={14} />
+              </button>
+            </div>
+          ) : undefined
+        }
         actionLabel={ACTIONS.find((item) => item.id === action)?.label}
         hint="Load an image once — every action works on the same source."
         variant={variant}

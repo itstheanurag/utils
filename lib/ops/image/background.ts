@@ -1,3 +1,4 @@
+import { paintBackgroundPreset } from "../../studio/background-presets";
 import { clamp, toNumber, canvasToBlob } from "../../utils";
 import { canvas, ctxOf, roundedRect } from "./canvas";
 import { removeFlatBackground } from "./flat-background";
@@ -5,27 +6,7 @@ import type { ImageOperation } from "./types";
 
 export const backgroundOperations = {
   backdrop: async ({ options, image, name }) => {
-    const pad = Math.round(clamp(toNumber(options.padding, 48), 0, 600));
-    const radius = Math.round(clamp(toNumber(options.radius, 12), 0, 240));
-    const c = canvas(
-      image.naturalWidth + pad * 2,
-      image.naturalHeight + pad * 2,
-    );
-    const context = ctxOf(c);
-    context.fillStyle = String(options.color ?? "#f4cf6a");
-    context.fillRect(0, 0, c.width, c.height);
-    if (radius > 0) {
-      roundedRect(
-        context,
-        pad,
-        pad,
-        image.naturalWidth,
-        image.naturalHeight,
-        radius,
-      );
-      context.clip();
-    }
-    context.drawImage(image, pad, pad);
+    const c = renderImageBackdrop(image, options);
     const blob = await canvasToBlob(c, "image/png");
     return {
       blob,
@@ -68,3 +49,35 @@ export const backgroundOperations = {
     };
   },
 } satisfies Record<string, ImageOperation>;
+
+export function renderImageBackdrop(
+  image: HTMLImageElement,
+  options: Record<string, string | number | boolean | undefined>,
+) {
+  const pad = Math.round(clamp(toNumber(options.padding, 48), 0, 600));
+  const radius = Math.round(clamp(toNumber(options.radius, 12), 0, 240));
+  const c = canvas(image.naturalWidth + pad * 2, image.naturalHeight + pad * 2);
+  const context = ctxOf(c);
+  context.fillStyle = String(options.color ?? "#f4cf6a");
+  context.fillRect(0, 0, c.width, c.height);
+  paintBackgroundPreset(
+    context,
+    String(options.preset ?? ""),
+    c.width,
+    c.height,
+  );
+  if (radius > 0) {
+    roundedRect(
+      context,
+      pad,
+      pad,
+      image.naturalWidth,
+      image.naturalHeight,
+      radius,
+    );
+    context.clip();
+  }
+  context.drawImage(image, pad, pad);
+
+  return c;
+}
