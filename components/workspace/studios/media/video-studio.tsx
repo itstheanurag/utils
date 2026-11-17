@@ -23,6 +23,17 @@ import {
   Zap,
   ZoomIn,
 } from "lucide-react";
+import { VideoPlayer } from "@/components/studio/video-player";
+import {
+  VideoCompositionControls,
+  COMPOSITION_DETAILS,
+  COMPOSITION_TOOLS,
+} from "@/components/studio/video-composition-controls";
+import {
+  DEFAULT_COMPOSITION,
+  renderComposition,
+  type Composition,
+} from "@/lib/ops/video/composition";
 import { VideoComparison } from "@/components/studio/video-comparison";
 import type { Tool } from "@/lib/registry";
 import {
@@ -37,13 +48,10 @@ import {
   RunButton,
   StatusLine,
 } from "@/components/workspace/shared/ui";
-import { ActionRail, type StudioAction } from "@/components/studio/action-rail";
+import type { StudioAction } from "@/components/studio/action-rail";
+import { VideoWorkspace } from "@/components/studio/video-workspace";
 import { StudioLanding } from "@/components/studio/studio-landing";
-import {
-  StudioHint,
-  StudioPanel,
-  StudioShell,
-} from "@/components/studio/studio-shell";
+import { StudioHint, StudioPanel } from "@/components/studio/studio-shell";
 import { StudioOutputCard } from "@/components/studio/studio-output";
 import { formatTime, VideoTimeline } from "@/components/studio/video-timeline";
 import type { StudioExportSelection } from "@/lib/ops/export-options";
@@ -55,6 +63,48 @@ type Range = { start: number; end: number };
 type Values = Record<string, string | number | boolean>;
 
 const ACTIONS: StudioAction[] = [
+  {
+    id: "crop",
+    label: "Crop",
+    group: "Edit",
+    icon: Crop,
+    hint: "Crop the visible picture",
+  },
+  {
+    id: "composition",
+    label: "Frame",
+    group: "Composition",
+    icon: LayoutGrid,
+    hint: "Canvas formats and device frames",
+  },
+  {
+    id: "background",
+    label: "Background",
+    group: "Composition",
+    icon: Images,
+    hint: "Colour, gradient, image or video",
+  },
+  {
+    id: "text",
+    label: "Text",
+    group: "Layers",
+    icon: FileText,
+    hint: "Timed text overlays",
+  },
+  {
+    id: "subtitles",
+    label: "Subtitles",
+    group: "Layers",
+    icon: Captions,
+    hint: "Import SRT or WebVTT",
+  },
+  {
+    id: "sound",
+    label: "Soundtrack",
+    group: "Audio",
+    icon: Music,
+    hint: "Mix music and original sound",
+  },
   {
     id: "trim",
     label: "Trim",
@@ -391,6 +441,14 @@ export function VideoStudio({
   const [values, setValues] = useState<Record<string, Values>>({});
   const [result, setResult] = useState<StudioOutput | null>(null);
   const [resultRange, setResultRange] = useState<Range>({ start: 0, end: 0 });
+  const [composition, setComposition] = useState<Composition>({
+    ...DEFAULT_COMPOSITION,
+  });
+  const [background, setBackground] = useState<File>();
+  const [music, setMusic] = useState<File>();
+  const [renderProgress, setRenderProgress] = useState(0);
+  const renderAbort = useRef<AbortController | null>(null);
+  useEffect(() => () => renderAbort.current?.abort(), []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [stageDragging, setStageDragging] = useState(false);
@@ -454,8 +512,11 @@ export function VideoStudio({
     ...defaultValues(fields),
     ...(values[action] ?? {}),
   };
-  const details = ACTION_DETAILS[action] ?? ACTION_DETAILS.trim;
-  const rangeMode = RANGE_OPS.has(action);
+  const details =
+    COMPOSITION_DETAILS[action] ??
+    ACTION_DETAILS[action] ??
+    ACTION_DETAILS.trim;
+  const rangeMode = RANGE_OPS.has(action) || COMPOSITION_TOOLS.has(action);
   const selection = Math.max(0, range.end - range.start);
   const gifDuration = Math.min(15, selection);
   const tooLong = action === "gif" && selection > 15;
@@ -481,6 +542,9 @@ export function VideoStudio({
       return;
     }
     setError("");
+    setComposition({ ...DEFAULT_COMPOSITION });
+    setBackground(undefined);
+    setMusic(undefined);
     setFile(next);
   }
 
@@ -547,7 +611,27 @@ export function VideoStudio({
         options.width = target.width;
         options.height = target.height;
       }
-      const output = await processVideo(action, [file], options);
+      renderAbort.current = new AbortController();
+      setRenderProgress(0);
+      if (
+        COMPOSITION_TOOLS.has(action) &&
+        composition.background === "media" &&
+        !background
+      )
+        throw new Error("Choose a background file first.");
+      const output = COMPOSITION_TOOLS.has(action)
+        ? await renderComposition(
+            file,
+            composition,
+            range.start,
+            range.end,
+            background,
+            music,
+            setRenderProgress,
+            renderAbort.current.signal,
+          )
+        : await processVideo(action, [file], options);
+
       setResult(output);
       setResultRange(rangeMode ? { ...range } : { start: 0, end: duration });
     } catch (err) {
@@ -559,6 +643,9 @@ export function VideoStudio({
   }
 
   function useAsSource(blob: Blob, filename: string) {
+    setComposition({ ...DEFAULT_COMPOSITION });
+    setBackground(undefined);
+    setMusic(undefined);
     setFile(
       new File([blob], filename, {
         type: blob.type || "video/webm",
@@ -612,8 +699,8 @@ export function VideoStudio({
   ) : src ? (
     <div
       className={cn(
-        "overflow-hidden rounded-2xl border border-ink/10 bg-card",
-        variant === "page" && "flex h-full min-h-[520px] flex-col",
+        "overflow-hidden rounded-xl border border-line bg-card",
+        variant === "page" && "flex h-full min-h-0 flex-col",
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper/60 px-3 py-2">
@@ -624,17 +711,16 @@ export function VideoStudio({
           </span>
         )}
       </div>
-      <video
-        ref={playerRef}
+      <VideoPlayer
         src={src}
-        controls
-        playsInline
-        preload="metadata"
+        videoRef={playerRef}
+        composition={composition}
+        background={background}
+        music={music}
         onLoadedMetadata={onLoadedMetadata}
         onTimeUpdate={onTimeUpdate}
-        className="max-h-[340px] w-full bg-ink"
       />
-      <div className="space-y-3 border-t border-line p-3">
+      <div className="shrink-0 space-y-3 border-t border-line bg-paper/40 p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="mono-label text-muted">Timeline</span>
           <div className="flex flex-wrap items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-muted/70">
@@ -905,8 +991,25 @@ export function VideoStudio({
         <>
           {rangeSummary}
           {customControls}
+          {COMPOSITION_TOOLS.has(action) && (
+            <VideoCompositionControls
+              action={action}
+              value={composition}
+              onChange={(key, value) =>
+                setComposition((c) => ({ ...c, [key]: value }))
+              }
+              background={background}
+              music={music}
+              onBackground={setBackground}
+              onMusic={setMusic}
+            />
+          )}
+          <p className="mt-3 text-[10px] text-muted">
+            Composition layers persist across tools. Render from Frame, Crop,
+            Background, Text, Subtitles or Soundtrack to include them all.
+          </p>
 
-          {fields.length > 0 && (
+          {!COMPOSITION_TOOLS.has(action) && fields.length > 0 && (
             <div className="mt-3 grid gap-3">
               {fields.map((field) => (
                 <FieldInput
@@ -937,6 +1040,23 @@ export function VideoStudio({
               {details.run}
             </RunButton>
           </div>
+          {loading && COMPOSITION_TOOLS.has(action) && (
+            <div className="mt-3">
+              <progress
+                aria-label="Rendering composition"
+                value={renderProgress}
+                max={1}
+                className="w-full accent-brand"
+              />
+              <button
+                type="button"
+                onClick={() => renderAbort.current?.abort()}
+                className="mt-2 text-xs text-brand"
+              >
+                Cancel render
+              </button>
+            </div>
+          )}
           <div className="mt-2">
             <StatusLine
               loading={loading}
@@ -964,7 +1084,8 @@ export function VideoStudio({
           event.target.value = "";
         }}
       />
-      <StudioShell
+      <VideoWorkspace
+        busy={loading}
         exportConfig={{
           title: "Export video",
           description: "Download the current processed video.",
@@ -978,10 +1099,32 @@ export function VideoStudio({
           defaultFormat: "original",
         }}
         onExport={async (_selection: StudioExportSelection) => {
-          if (!result?.blob) {
-            throw new Error("Run a video action before exporting.");
-          }
-          downloadBlob(result.blob, result.filename ?? "video.webm");
+          if (!file || !meta) throw new Error("Choose a video first.");
+          const hasLayers =
+            JSON.stringify(composition) !==
+              JSON.stringify(DEFAULT_COMPOSITION) ||
+            Boolean(background || music);
+          if (hasLayers || !result?.blob) {
+            setLoading(true);
+            renderAbort.current = new AbortController();
+            try {
+              const output = await renderComposition(
+                file,
+                composition,
+                range.start,
+                range.end,
+                background,
+                music,
+                setRenderProgress,
+                renderAbort.current.signal,
+              );
+              setResult(output);
+              setResultRange({ ...range });
+              downloadBlob(output.blob, output.filename);
+            } finally {
+              setLoading(false);
+            }
+          } else downloadBlob(result.blob, result.filename ?? "video.webm");
         }}
         label="Video studio"
         actionLabel={ACTIONS.find((item) => item.id === action)?.label}
@@ -990,37 +1133,40 @@ export function VideoStudio({
         asset={file ? { name: file.name, detail } : null}
         onReplace={() => inputRef.current?.click()}
         onClear={() => {
+          renderAbort.current?.abort();
           setFile(null);
           setResult(null);
         }}
-        rail={
-          <ActionRail
-            actions={ACTIONS}
-            active={action}
-            onSelect={(id) => {
-              setAction(id);
-              setError("");
-            }}
-          />
-        }
+        actions={ACTIONS}
+        active={action}
+        onSelect={(id) => {
+          setAction(id);
+          setError("");
+        }}
         stage={stage}
         inspector={inspector}
         output={
-          <div className="space-y-3">
-            {result?.previewUrl && result.blob?.type.startsWith("video/") ? (
-              <VideoComparison
-                key={result.previewUrl}
-                beforeSrc={src}
-                afterSrc={result.previewUrl}
-                start={resultRange.start}
-                end={resultRange.end}
+          result ? (
+            <div className="space-y-3">
+              {result?.previewUrl && result.blob?.type.startsWith("video/") ? (
+                <VideoComparison
+                  key={result.previewUrl}
+                  beforeSrc={src}
+                  afterSrc={result.previewUrl}
+                  start={resultRange.start}
+                  end={resultRange.end}
+                />
+              ) : null}
+              <StudioOutputCard
+                output={
+                  result.blob?.type.startsWith("video/")
+                    ? { ...result, previewUrl: undefined }
+                    : result
+                }
+                onUseAsSource={(blob, filename) => useAsSource(blob, filename)}
               />
-            ) : null}
-            <StudioOutputCard
-              output={result}
-              onUseAsSource={(blob, filename) => useAsSource(blob, filename)}
-            />
-          </div>
+            </div>
+          ) : undefined
         }
       />
     </>
