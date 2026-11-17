@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 import { duplicateToolCanonicals } from "./lib/seo/seo-canonical";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    agentUpgrade: "security",
+  },
   reactStrictMode: true,
   poweredByHeader: false,
   async redirects() {
