@@ -24,6 +24,8 @@ export function StudioShell({
   exportConfig,
   onExport,
   variant = "embedded",
+  visualRail = false,
+  headerActions,
 }: {
   label: string;
   actionLabel?: string;
@@ -38,6 +40,8 @@ export function StudioShell({
   exportConfig?: StudioExportConfig;
   onExport?: (selection: StudioExportSelection) => Promise<void> | void;
   variant?: "embedded" | "page";
+  visualRail?: boolean;
+  headerActions?: ReactNode;
 }) {
   const isPage = variant === "page";
   const [exportOpen, setExportOpen] = useState(false);
@@ -51,7 +55,7 @@ export function StudioShell({
           : "rounded-none border border-ink/10 shadow-[0_28px_80px_-48px_rgba(20,21,15,0.4)]",
       )}
     >
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-card/80 px-3 py-2.5 sm:px-5">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-line bg-card/80 px-3 py-2.5 sm:px-5">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-lime text-ink">
             <Clapperboard className="h-3.5 w-3.5" />
@@ -77,7 +81,8 @@ export function StudioShell({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {headerActions}
           {exportConfig && onExport && (
             <button
               type="button"
@@ -118,23 +123,39 @@ export function StudioShell({
 
       <div
         className={cn(
-          "studio-canvas grid",
-          isPage && "min-h-0 flex-1 overflow-hidden",
-          "@5xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.42fr)] @7xl:grid-cols-[184px_minmax(0,1fr)_minmax(300px,0.4fr)]",
+          "studio-canvas grid items-stretch",
+          visualRail &&
+            (output
+              ? "@7xl:grid-rows-[minmax(0,1fr)_auto]"
+              : "@7xl:grid-rows-[minmax(0,1fr)]"),
+          isPage &&
+            (visualRail
+              ? "min-h-0 flex-1 overflow-y-auto @5xl:overflow-hidden"
+              : "min-h-0 flex-1 overflow-hidden"),
+          visualRail
+            ? "@5xl:grid-cols-[260px_minmax(0,1fr)] @7xl:grid-cols-[280px_minmax(0,1fr)_300px]"
+            : "@5xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.42fr)] @7xl:grid-cols-[184px_minmax(0,1fr)_minmax(300px,0.4fr)]",
         )}
       >
         {" "}
         <div
           className={cn(
-            "order-1 min-w-0 -mt-px @5xl:col-span-2 @5xl:row-start-1 @7xl:col-span-1 @7xl:col-start-1 @7xl:row-start-1",
-            isPage && "min-h-0 overflow-hidden",
+            visualRail
+              ? "order-2 min-w-0 self-stretch border-r border-line bg-card -mt-px @5xl:order-1 @5xl:col-start-1 @5xl:row-start-1 @5xl:row-span-2 @7xl:row-span-1"
+              : "order-1 min-w-0 -mt-px @5xl:col-span-2 @5xl:row-start-1 @7xl:col-span-1 @7xl:col-start-1 @7xl:row-start-1",
+            isPage &&
+              (visualRail
+                ? "min-h-0 @5xl:overflow-y-auto"
+                : "min-h-0 overflow-hidden"),
           )}
         >
           {rail}
         </div>
         <div
           className={cn(
-            "order-2 min-w-0 space-y-3 -mt-px @5xl:col-start-1 @5xl:row-start-2 @7xl:col-start-2 @7xl:row-start-1 @7xl:-ml-px",
+            visualRail
+              ? "order-1 min-w-0 -mt-px @5xl:order-2 @5xl:col-start-2 @5xl:row-start-1"
+              : "order-2 min-w-0 space-y-3 -mt-px @5xl:col-start-1 @5xl:row-start-2 @7xl:col-start-2 @7xl:row-start-1 @7xl:-ml-px",
             isPage && "flex min-h-0 flex-col overflow-hidden",
           )}
         >
@@ -142,6 +163,7 @@ export function StudioShell({
         </div>
         <div
           className={cn(
+            visualRail && "self-stretch border-l border-line bg-card",
             "order-3 min-w-0 space-y-3 -mt-px @5xl:col-start-2 @5xl:row-start-2 @5xl:-ml-px @7xl:col-start-3 @7xl:row-start-1",
             output ? "@7xl:row-span-2" : "@7xl:row-span-1",
             isPage &&
@@ -157,7 +179,7 @@ export function StudioShell({
         )}
       </div>
 
-      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted/70">
+      <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted/70">
         <span>Local session · nothing uploaded</span>
         <span>{asset ? "Ready" : "Waiting for a file"}</span>
       </footer>

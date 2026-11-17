@@ -42,13 +42,10 @@ import {
   RunButton,
   StatusLine,
 } from "@/components/workspace/shared/ui";
-import { ActionRail, type StudioAction } from "@/components/studio/action-rail";
+import type { StudioAction } from "@/components/studio/action-rail";
+import { VisualStudioWorkspace } from "@/components/studio/visual-studio-workspace";
 import { StudioLanding } from "@/components/studio/studio-landing";
-import {
-  StudioHint,
-  StudioPanel,
-  StudioShell,
-} from "@/components/studio/studio-shell";
+import { StudioHint, StudioPanel } from "@/components/studio/studio-shell";
 import { StudioOutputCard } from "@/components/studio/studio-output";
 import type { StudioExportSelection } from "@/lib/ops/export-options";
 import { cn, downloadBlob, formatBytes } from "@/lib/utils";
@@ -1066,7 +1063,11 @@ export function PdfStudio({
           </div>
         )}
       </StudioPanel>
+    </div>
+  );
 
+  const overview = (
+    <div className="space-y-3">
       <StudioPanel
         eyebrow="Documents"
         title={
@@ -1217,7 +1218,9 @@ export function PdfStudio({
           event.target.value = "";
         }}
       />
-      <StudioShell
+      <VisualStudioWorkspace
+        medium="pdf"
+        busy={loading}
         exportConfig={{
           title: "Export PDF",
           description: "Download the current PDF result.",
@@ -1245,20 +1248,17 @@ export function PdfStudio({
               : null
         }
         onClear={clearAll}
-        rail={
-          <ActionRail
-            actions={ACTIONS}
-            active={action}
-            onSelect={(id) => {
-              setAction(id);
-              setError("");
-              setResult(null);
-              setMarker(null);
-            }}
-          />
-        }
+        actions={ACTIONS}
+        active={action}
+        onSelect={(id) => {
+          setAction(id);
+          setError("");
+          setResult(null);
+          setMarker(null);
+        }}
         stage={stage}
         inspector={inspector}
+        overview={overview}
       />
     </>
   );
