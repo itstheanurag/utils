@@ -1,3 +1,4 @@
+import { imageCornerRadius } from "./rounded";
 import { clamp, toNumber, canvasToBlob } from "../../utils";
 import { canvas, ctxOf, roundedRect } from "./canvas";
 import { renderImageBorder } from "./border";
@@ -148,10 +149,11 @@ export const geometryOperations = {
   rounded: async ({ image, options, name }) => {
     const c = canvas(image.naturalWidth, image.naturalHeight);
     const context = ctxOf(c);
-    const radius =
-      (Math.min(c.width, c.height) *
-        clamp(toNumber(options.radius, 20), 0, 50)) /
-      100;
+    const radius = imageCornerRadius(
+      c.width,
+      c.height,
+      toNumber(options.radius, 20),
+    );
     roundedRect(context, 0, 0, c.width, c.height, radius);
     context.clip();
     context.drawImage(image, 0, 0);
