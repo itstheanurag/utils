@@ -23,7 +23,6 @@ const TABS: Array<{ href: string; label: string; kind: StudioKind }> = [
   },
   { href: "/studio/social", label: "Social", kind: "social" },
   { href: "/studio/data", label: "Data", kind: "data" },
-  { href: "/studio/code", label: "Code", kind: "code" },
   { href: "/studio/subtitles", label: "Subtitles", kind: "subtitles" },
   { href: "/studio/mockups", label: "Mockups", kind: "mockups" },
   { href: "/studio/batch", label: "Batch", kind: "batch" },

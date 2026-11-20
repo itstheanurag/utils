@@ -295,6 +295,60 @@ const LIMITATIONS: Record<ToolUI, string> = {
 };
 
 export function buildToolContent(tool: Tool): ToolContent {
+  if (tool.op === "code-to-image")
+    return {
+      categoryName: "Coding",
+      what: "Code to Image turns source code into a styled screenshot without uploading it. Open the editor, paste your snippet, choose a preset and export the image.",
+      how: "Syntax tokens are colored in your browser and drawn onto a canvas. Indentation, blank lines and spacing are preserved in the exported image.",
+      inputs: [
+        {
+          label: "Code",
+          help: "Paste code, preserving its existing indentation and line breaks.",
+        },
+        {
+          label: "Screenshot theme",
+          help: "Choose a code theme and background. Drag either image edge to adjust the width.",
+        },
+      ],
+      steps: [
+        "Click Create code image to open the editor.",
+        "Paste your code and choose its language and screenshot theme.",
+        "Choose an image format and resolution, then export.",
+      ],
+      faqs: [
+        {
+          question: "Does Code to Image preserve formatting?",
+          answer:
+            "Yes. Your original code and indentation are preserved. Narrowing the image wraps long lines visually without changing the source code.",
+        },
+        {
+          question: "Which image formats can I export?",
+          answer:
+            "PNG, WebP, JPG and JPEG are available. AVIF is offered when your browser can encode it.",
+        },
+        {
+          question: "Is my code uploaded?",
+          answer:
+            "No. Editing, syntax coloring and image export happen locally in your browser.",
+        },
+        {
+          question: "Can I use it on my phone?",
+          answer: "Yes. The modal and toolbar adapt to smaller screens.",
+        },
+      ],
+      engine: "the Canvas API",
+      quickAnswer:
+        "Create a syntax-highlighted image from code with preset themes, light and dark modes, and local PNG, WebP or JPEG export.",
+      inputFormats: "Source code and plain text",
+      outputFormats: "PNG, WebP, JPG/JPEG, and AVIF in compatible browsers",
+      useCases: [
+        "Share code in documentation and tutorials.",
+        "Create readable snippets for social posts and presentations.",
+      ],
+      limitations:
+        "Very large snippets can exceed browser canvas limits. Syntax colors use lightweight language tokenization. AVIF encoding depends on your browser.",
+    };
+
   const category = categoryBySlug.get(tool.category);
   const categoryName = category?.name ?? "Utility";
   const fields = fieldsForTool(tool);

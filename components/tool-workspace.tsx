@@ -1,5 +1,6 @@
 "use client";
 
+import { CodeImageTool } from "./workspace/tools/design/code-image-tool";
 import type { Tool } from "@/lib/registry";
 import { TextTool } from "./workspace/tools/text/text-tool";
 import { SocialFontGenerator } from "./workspace/tools/social/font-generator";
@@ -36,6 +37,7 @@ const IMAGE_LEGACY_OPS = new Set(["color-picker", "from-base64", "collage"]);
 const PDF_LEGACY_OPS = new Set(["images-to-pdf", "text-to-pdf", "from-base64"]);
 
 export function SingleToolWorkspace({ tool }: { tool: Tool }) {
+  if (tool.op === "code-to-image") return <CodeImageTool />;
   if (tool.op === "invoice") return <InvoiceBuilder />;
   switch (tool.ui) {
     case "image":
@@ -58,6 +60,7 @@ export function SingleToolWorkspace({ tool }: { tool: Tool }) {
 }
 
 export function ToolWorkspace({ tool }: { tool: Tool }) {
+  if (tool.op === "code-to-image") return <CodeImageTool />;
   if (tool.op === "invoice") return <InvoiceBuilder />;
   switch (tool.ui) {
     case "text":

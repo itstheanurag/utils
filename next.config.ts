@@ -25,6 +25,11 @@ const nextConfig: NextConfig = {
 
     return [
       {
+        source: "/studio/code",
+        destination: "/tools/code-to-image",
+        permanent: true,
+      },
+      {
         source: "/categories",
         destination: "/tools",
         permanent: true,
