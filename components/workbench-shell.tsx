@@ -15,14 +15,10 @@ import {
   toolsInCategory,
 } from "@/lib/registry";
 import { categoryTheme } from "@/lib/site/category-theme";
-import {
-  alternativePages,
-  bestPages,
-  formatComparisons,
-} from "@/lib/seo/seo-pages";
 import type { StudioKind } from "@/lib/site/studio-router";
 import { recordRecentTool } from "@/lib/site/recent-tools";
 import { ToolsSidebar } from "./tools-sidebar";
+import { SiteFooter } from "./site-footer";
 import { CategoryIcon } from "./icon";
 import { MobileWorkbenchNav, type MobilePanel } from "./workbench-mobile-nav";
 import { openSearch } from "./search";
@@ -196,81 +192,7 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
           >
             {children}
             <div className="mt-auto">
-              <footer className="bg-paper">
-                <div className="mx-auto w-full max-w-[1440px] px-4 pb-7 pt-4 sm:px-6 sm:pb-4">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-start justify-between gap-4 sm:block">
-                      <div>
-                        <p className="text-[13.5px] font-semibold tracking-[-0.03em]">
-                          utils<span className="text-brand">.sbs</span>
-                        </p>
-                        <p className="mt-1 text-[10.5px] leading-relaxed text-muted">
-                          {TOOL_COUNT} tools · {CATEGORY_COUNT} shelves · zero
-                          uploads, no account
-                        </p>
-                      </div>
-                      <span className="mt-0.5 shrink-0 rounded-full border border-dashed border-ink/20 px-2 py-0.5 font-mono text-[8.5px] uppercase tracking-[0.1em] text-muted/60 sm:hidden">
-                        Local-first
-                      </span>
-                    </div>
-
-                    <nav
-                      aria-label="Footer"
-                      className="grid grid-cols-3 gap-x-4 gap-y-2 border-t border-dashed border-ink/15 pt-3.5 text-[11px] text-muted sm:flex sm:flex-wrap sm:items-center sm:gap-4 sm:border-0 sm:pt-0"
-                    >
-                      <Link href="/tools" className="hover:text-ink">
-                        All tools
-                      </Link>
-                      {formatComparisons.length > 0 && (
-                        <Link href="/compare" className="hover:text-ink">
-                          Compare
-                        </Link>
-                      )}
-                      {alternativePages.length > 0 && (
-                        <Link href="/alternatives" className="hover:text-ink">
-                          Alternatives
-                        </Link>
-                      )}
-                      {bestPages.length > 0 && (
-                        <Link href="/best" className="hover:text-ink">
-                          Best tools
-                        </Link>
-                      )}
-                      <Link href="/recent" className="hover:text-ink">
-                        Recent
-                      </Link>
-                      <Link href="/methodology" className="hover:text-ink">
-                        Methodology
-                      </Link>
-                      <Link href="/faq" className="hover:text-ink">
-                        FAQ
-                      </Link>
-                      <Link href="/contact" className="hover:text-ink">
-                        Contact
-                      </Link>
-                      <Link href="/privacy" className="hover:text-ink">
-                        Privacy
-                      </Link>
-                      <Link href="/sitemap.xml" className="hover:text-ink">
-                        Sitemap
-                      </Link>
-                      <Link href="/llms.txt" className="hover:text-ink">
-                        llms.txt
-                      </Link>
-                    </nav>
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-ink/15 pt-2.5 text-[10px] text-muted/60">
-                    <p>
-                      © {new Date().getFullYear()} utils.sbs — every file stays
-                      on your device
-                    </p>
-                    <p className="font-mono text-[9px] uppercase tracking-[0.1em]">
-                      Runs in your browser
-                    </p>
-                  </div>
-                </div>
-              </footer>
+              <SiteFooter />
             </div>
           </main>
         </div>

@@ -6,6 +6,7 @@ import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import { SearchCommand } from "@/components/search";
 import { TOOL_COUNT } from "@/lib/registry";
+import { FOUNDER, SOCIAL_SAME_AS } from "@/lib/site/identity";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
 
@@ -21,6 +22,7 @@ const siteJsonLd = {
         "Free browser-based tools for images, PDFs, video, audio, text, data, SEO, design and everyday calculations — plus a growing set of studios and players in progress.",
       inLanguage: "en",
       isAccessibleForFree: true,
+      publisher: { "@id": `${siteUrl}#organization` },
     },
     {
       "@type": "Organization",
@@ -29,6 +31,22 @@ const siteJsonLd = {
       url: siteUrl,
       description:
         "A catalogue of local-first browser utilities with no uploads, no accounts and no install.",
+      founder: { "@id": `${siteUrl}#founder` },
+      sameAs: SOCIAL_SAME_AS,
+    },
+    {
+      "@type": "Person",
+      "@id": `${siteUrl}#founder`,
+      name: FOUNDER.name,
+      alternateName: FOUNDER.handle,
+      url: siteUrl,
+      sameAs: SOCIAL_SAME_AS,
+      knowsAbout: [
+        "browser tools",
+        "local-first software",
+        "web development",
+        "developer tools",
+      ],
     },
   ],
 };
@@ -49,6 +67,9 @@ export const metadata: Metadata = {
     "developer tools",
     "free tools",
   ],
+  authors: [{ name: FOUNDER.name, url: "https://x.com/itstheanurag" }],
+  creator: FOUNDER.name,
+  publisher: "utils.sbs",
   openGraph: {
     type: "website",
     siteName: "utils.sbs",
@@ -59,6 +80,8 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "utils.sbs — tools for everything",
     description: `${TOOL_COUNT} private, browser-based tools — plus studios and players in progress. No uploads, no accounts.`,
+    site: "@itstheanurag",
+    creator: "@itstheanurag",
   },
   robots: {
     index: true,
