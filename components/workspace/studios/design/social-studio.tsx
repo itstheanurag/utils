@@ -8,6 +8,8 @@ import {
   ArrowDown,
   ArrowUp,
   Archive,
+  BarChart3,
+  Bookmark,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -17,12 +19,18 @@ import {
   Eye,
   FileText,
   Hash,
+  Heart,
   Image as ImageIcon,
   Layers,
+  MessageCircle,
+  MoreHorizontal,
   Plus,
+  Repeat2,
+  Send,
   Share2,
   Sparkles,
   Square,
+  ThumbsUp,
   Trash2,
   Type as TypeIcon,
   X,
@@ -199,6 +207,7 @@ type Deck = {
   slides: Slide[];
   caption: string;
   hashtags: string;
+  hook: string;
   altText: string;
   thread: string[];
   exportResolution: ExportResolution;
@@ -556,6 +565,7 @@ function starterDeck(): Deck {
     caption:
       "We rebuilt the small tools we use every day — now as focused browser studios.\n\nEverything runs locally. No uploads, no accounts, no waiting.",
     hashtags: "#buildinpublic #design #tools",
+    hook: "Your next big idea",
     altText:
       "Three-slide carousel announcing a set of browser-based utility studios. The cover reads “Your next big idea”.",
     thread: [],
@@ -654,6 +664,212 @@ function SlidePreview({
   );
 }
 
+function SlideArtwork({
+  slide,
+  preset,
+  maxWidth = 520,
+  className = "",
+}: {
+  slide: Slide;
+  preset: Preset;
+  maxWidth?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(maxWidth);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const observer = new ResizeObserver((entries) => {
+      const next = entries[0]?.contentRect.width;
+      if (next && next > 0) setWidth(Math.min(maxWidth, next));
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [maxWidth]);
+
+  const height = (width * preset.height) / preset.width;
+  const scale = width / preset.width;
+  return (
+    <div
+      ref={ref}
+      className={"relative overflow-hidden " + className}
+      style={{ width: "100%", maxWidth, height }}
+    >
+      <div
+        className="absolute left-0 top-0 origin-top-left"
+        style={{
+          width: preset.width,
+          height: preset.height,
+          transform: `scale(${scale})`,
+          background: backgroundCss(slide.background),
+        }}
+      >
+        {slide.elements.map((element) => (
+          <div key={element.id} style={elementStyle(element)}>
+            {element.type === "text" ? (
+              <span className="h-full w-full">{element.text}</span>
+            ) : element.type === "image" && element.src ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={element.src}
+                alt=""
+                className="h-full w-full object-cover"
+                draggable={false}
+              />
+            ) : null}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PlatformPostPreview({
+  preset,
+  slide,
+  title,
+  caption,
+  hashtags,
+}: {
+  preset: Preset;
+  slide: Slide;
+  title: string;
+  caption: string;
+  hashtags: string;
+}) {
+  const body = [caption.trim(), hashtags.trim()].filter(Boolean).join("\n\n");
+  const avatar = (
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#1c1813,#c2410c)] text-[11px] font-semibold text-paper">
+      Y
+    </span>
+  );
+
+  if (preset.id === "youtube") {
+    return (
+      <div className="w-full max-w-[560px] rounded-2xl border border-line bg-white p-3 text-ink shadow-2xl">
+        <div className="overflow-hidden rounded-xl border border-line">
+          <SlideArtwork slide={slide} preset={preset} maxWidth={560} />
+        </div>
+        <div className="mt-3 flex items-start gap-3">
+          {avatar}
+          <div className="min-w-0 flex-1">
+            <p className="line-clamp-2 text-[13px] font-semibold leading-snug">
+              {title || "Your video title"}
+            </p>
+            <p className="mt-1 text-[10px] text-muted">
+              Your channel · Preview
+            </p>
+          </div>
+          <MoreHorizontal className="h-4 w-4 text-muted" />
+        </div>
+      </div>
+    );
+  }
+
+  if (preset.id === "story" || preset.id === "tiktok") {
+    return (
+      <div className="w-full max-w-[320px] rounded-[30px] border-[6px] border-ink bg-ink p-1.5 shadow-2xl">
+        <div className="relative overflow-hidden rounded-[22px]">
+          <SlideArtwork slide={slide} preset={preset} maxWidth={300} />
+          <div className="absolute inset-x-0 top-0 flex gap-1 p-3">
+            {[1, 2].map((item) => (
+              <span
+                key={item}
+                className="h-[2px] flex-1 rounded-full bg-white/40"
+              >
+                <span className="block h-full w-1/2 rounded-full bg-white" />
+              </span>
+            ))}
+          </div>
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-4 pt-10 text-white">
+            <div className="flex items-center gap-2">
+              {avatar}
+              <div>
+                <p className="text-[11px] font-semibold">Your brand</p>
+                <p className="text-[9px] text-white/60">@yourbrand</p>
+              </div>
+            </div>
+            <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-[10px] leading-relaxed text-white/80">
+              {body || "Your caption will appear here."}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (preset.id === "x") {
+    return (
+      <div className="w-full max-w-[540px] rounded-2xl border border-line bg-white p-4 text-ink shadow-2xl">
+        <div className="flex items-center gap-3">
+          {avatar}
+          <div className="min-w-0 flex-1">
+            <p className="text-[12px] font-semibold">Your brand</p>
+            <p className="text-[10px] text-muted">@yourbrand · Preview</p>
+          </div>
+          <MoreHorizontal className="h-4 w-4 text-muted" />
+        </div>
+        <p className="mt-3 whitespace-pre-wrap text-[13px] leading-relaxed">
+          {body || "Your post copy will appear here."}
+        </p>
+        <div className="mt-3 overflow-hidden rounded-xl border border-line">
+          <SlideArtwork slide={slide} preset={preset} maxWidth={508} />
+        </div>
+        <div className="mt-3 flex items-center justify-between text-muted">
+          <MessageCircle className="h-4 w-4" />
+          <Repeat2 className="h-4 w-4" />
+          <Heart className="h-4 w-4" />
+          <BarChart3 className="h-4 w-4" />
+          <Send className="h-4 w-4" />
+        </div>
+      </div>
+    );
+  }
+
+  const linkedin = preset.id === "linkedin";
+  return (
+    <div className="w-full max-w-[560px] overflow-hidden rounded-2xl border border-line bg-white text-ink shadow-2xl">
+      <div className="flex items-center gap-3 p-3">
+        {avatar}
+        <div className="min-w-0 flex-1">
+          <p className="text-[12px] font-semibold">Your brand</p>
+          <p className="text-[10px] text-muted">
+            @yourbrand · {preset.platform} preview
+          </p>
+        </div>
+        <MoreHorizontal className="h-4 w-4 text-muted" />
+      </div>
+      <SlideArtwork
+        slide={slide}
+        preset={preset}
+        maxWidth={560}
+        className="border-y border-line"
+      />
+      <div className="p-3">
+        <div className="flex items-center gap-4 text-muted">
+          {linkedin ? (
+            <ThumbsUp className="h-4 w-4" />
+          ) : (
+            <Heart className="h-4 w-4" />
+          )}
+          <MessageCircle className="h-4 w-4" />
+          <Send className="h-4 w-4" />
+          <Bookmark className="ml-auto h-4 w-4" />
+        </div>
+        <p className="mt-2 whitespace-pre-wrap text-[12px] leading-relaxed">
+          <span className="font-semibold">yourbrand</span>{" "}
+          {body || "Your caption will appear here."}
+        </p>
+        <p className="mt-2 text-[10px] text-muted">
+          Preview only · no engagement metrics are attached
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function splitThread(text: string, limit = 270): string[] {
   const words = text.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
   if (!words.length) return [];
@@ -696,6 +912,7 @@ export function SocialStudio({
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
   const [previewing, setPreviewing] = useState(false);
+  const [previewMode, setPreviewMode] = useState<"post" | "canvas">("post");
   const [previewIndex, setPreviewIndex] = useState(0);
   const [previewScale, setPreviewScale] = useState(1);
 
@@ -752,6 +969,7 @@ export function SocialStudio({
                 radius: element.radius ?? 0,
               })),
             })),
+            hook: parsed.hook ?? "",
             thread: Array.isArray(parsed.thread) ? parsed.thread : [],
             exportResolution: parsed.exportResolution ?? "2",
           });
@@ -1058,6 +1276,49 @@ export function SocialStudio({
       elements: next.elements,
     }));
     setSelectedId(null);
+  }
+
+  function applyHook() {
+    const hook = (deck.hook ?? "").trim();
+    if (!hook || !deck.slides.length) return;
+    setDeck((current) => {
+      const first = current.slides[0];
+      const textElements = first.elements.filter(
+        (element) => element.type === "text",
+      );
+      const target = [...textElements].sort(
+        (a, b) => b.fontSize - a.fontSize,
+      )[0];
+      return {
+        ...current,
+        slides: current.slides.map((slide, index) => {
+          if (index !== 0) return slide;
+          if (target)
+            return {
+              ...slide,
+              elements: slide.elements.map((element) =>
+                element.id === target.id ? { ...element, text: hook } : element,
+              ),
+            };
+          return {
+            ...slide,
+            elements: [
+              ...slide.elements,
+              textElement({
+                text: hook,
+                x: preset.width * 0.08,
+                y: preset.height * 0.28,
+                w: preset.width * 0.84,
+                h: preset.height * 0.32,
+                fontSize: Math.min(preset.width, preset.height) * 0.09,
+                family: "serif",
+              }),
+            ],
+          };
+        }),
+      };
+    });
+    setNotice("Hook applied to the cover headline.");
   }
 
   function removeElement() {
@@ -1456,8 +1717,122 @@ export function SocialStudio({
     );
   }
 
+  const composerPanel = (
+    <StudioPanel
+      eyebrow="Compose"
+      title="Post setup"
+      actions={
+        <span className="rounded-full border border-line bg-card px-2 py-0.5 font-mono text-[9px] text-muted">
+          {preset.platform}
+        </span>
+      }
+    >
+      <div className="grid grid-cols-2 gap-1.5">
+        {PRESETS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => applyPreset(item.id)}
+            className={
+              "rounded-lg border px-2 py-2 text-left transition " +
+              (item.id === preset.id
+                ? "border-ink bg-ink text-paper"
+                : "border-line bg-card text-muted hover:border-ink/40 hover:text-ink")
+            }
+          >
+            <span className="block text-[10px] font-medium">{item.name}</span>
+            <span
+              className={
+                "mt-0.5 block font-mono text-[9px] " +
+                (item.id === preset.id ? "text-paper/60" : "text-muted/70")
+              }
+            >
+              {item.width}×{item.height}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <label className="mt-3 block text-[10px] font-medium text-ink/70">
+        Hook / headline
+        <textarea
+          value={deck.hook ?? ""}
+          onChange={(event) =>
+            setDeck((current) => ({ ...current, hook: event.target.value }))
+          }
+          rows={2}
+          placeholder="One line that stops the scroll"
+          className="mt-1 w-full resize-y rounded-lg border border-line bg-card px-2.5 py-2 text-[12px] outline-none focus:border-ink/40"
+        />
+      </label>
+      <button
+        type="button"
+        onClick={applyHook}
+        className="mt-2 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-line bg-card text-[10px] font-medium text-muted transition hover:border-ink/40 hover:text-ink"
+      >
+        <TypeIcon className="h-3 w-3" /> Use as cover headline
+      </button>
+
+      <div className="mt-3">
+        <p className="text-[10px] font-medium text-ink/70">Add a slide</p>
+        <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+          {[
+            ["Cover", "cover"],
+            ["Point", "list"],
+            ["Quote", "quote"],
+            ["CTA", "cta"],
+          ].map(([label, template]) => (
+            <button
+              key={template}
+              type="button"
+              onClick={() => addSlide(template as TemplateId)}
+              className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-line bg-card text-[10px] text-muted transition hover:border-ink/40 hover:text-ink"
+            >
+              <Plus className="h-3 w-3" /> {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-3 rounded-lg border border-line bg-paper/60 px-2.5 py-2">
+        <div className="flex items-center justify-between text-[10px]">
+          <span className="font-medium text-ink/70">Caption + hashtags</span>
+          <span
+            className={
+              overLimit ? "font-mono text-coral" : "font-mono text-muted"
+            }
+          >
+            {captionLength}/{preset.captionLimit}
+          </span>
+        </div>
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-paper-2">
+          <span
+            className={
+              "block h-full rounded-full " +
+              (overLimit ? "bg-coral" : "bg-lime-deep")
+            }
+            style={{
+              width: `${Math.min(100, (captionLength / preset.captionLimit) * 100)}%`,
+            }}
+          />
+        </div>
+      </div>
+
+      <label className="mt-3 flex items-center justify-between text-[10px] font-medium text-ink/70">
+        Show safe zones
+        <input
+          type="checkbox"
+          checked={showSafe}
+          onChange={(event) => setShowSafe(event.target.checked)}
+          className="h-4 w-4 accent-[#1c1813]"
+        />
+      </label>
+    </StudioPanel>
+  );
+
   const inspector = (
     <div className="flex min-h-0 flex-col gap-3 overflow-y-auto pr-0.5">
+      {composerPanel}
       {selected ? (
         <StudioPanel
           eyebrow={`${selected.type} element`}
@@ -1757,43 +2132,6 @@ export function SocialStudio({
         </StudioPanel>
       )}
 
-      <StudioPanel eyebrow="Platform" title="Preset">
-        <div className="grid grid-cols-2 gap-1.5">
-          {PRESETS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => applyPreset(item.id)}
-              className={
-                "rounded-lg border px-2 py-2 text-left transition " +
-                (item.id === preset.id
-                  ? "border-ink bg-ink text-paper"
-                  : "border-line bg-card text-muted hover:border-ink/40 hover:text-ink")
-              }
-            >
-              <span className="block text-[10px] font-medium">{item.name}</span>
-              <span
-                className={
-                  "mt-0.5 block font-mono text-[9px] " +
-                  (item.id === preset.id ? "text-paper/60" : "text-muted/70")
-                }
-              >
-                {item.width}×{item.height}
-              </span>
-            </button>
-          ))}
-        </div>
-        <label className="mt-3 flex items-center justify-between text-[10px] font-medium text-ink/70">
-          Show safe zones
-          <input
-            type="checkbox"
-            checked={showSafe}
-            onChange={(event) => setShowSafe(event.target.checked)}
-            className="h-4 w-4 accent-[#1c1813]"
-          />
-        </label>
-      </StudioPanel>
-
       <StudioPanel
         eyebrow="Caption"
         title="Post copy"
@@ -2033,8 +2371,8 @@ export function SocialStudio({
     <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-ink/10 bg-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper/60 px-3 py-2">
         <span className="font-mono text-[10px] text-muted">
-          Slide {activeIndex + 1} / {deck.slides.length} · {preset.width}×
-          {preset.height}
+          Slide {activeIndex + 1} / {deck.slides.length} · {preset.name} ·{" "}
+          {preset.width}×{preset.height}
         </span>
         <div className="flex flex-wrap items-center gap-1.5">
           <button
@@ -2073,7 +2411,7 @@ export function SocialStudio({
             }}
             className="inline-flex items-center gap-1 rounded-md bg-ink px-2 py-1 text-[10px] text-paper hover:bg-ink-soft"
           >
-            <Eye className="h-3 w-3 text-lime" /> Preview
+            <Eye className="h-3 w-3 text-lime" /> Post preview
           </button>
         </div>
       </div>
@@ -2267,63 +2605,85 @@ export function SocialStudio({
 
       {previewing && deck.slides[previewIndex] && (
         <div className="fixed inset-0 z-[200] flex flex-col bg-ink">
-          <div className="flex items-center justify-between px-5 py-3 text-paper/70">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-paper/70">
             <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em]">
               <Share2 className="h-3 w-3" />
               {preset.platform} · {previewIndex + 1} / {deck.slides.length}
             </span>
-            <button
-              type="button"
-              onClick={() => setPreviewing(false)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1 text-[11px]"
-            >
-              <X className="h-3 w-3" /> Exit
-            </button>
-          </div>
-          <div
-            className="flex flex-1 items-center justify-center overflow-hidden p-4"
-            onClick={() =>
-              setPreviewIndex((index) =>
-                Math.min(deck.slides.length - 1, index + 1),
-              )
-            }
-          >
-            <div
-              className="relative overflow-hidden"
-              style={{
-                width: preset.width * previewScale,
-                height: preset.height * previewScale,
-              }}
-            >
-              <div
-                className="absolute left-0 top-0 origin-top-left"
-                style={{
-                  width: preset.width,
-                  height: preset.height,
-                  transform: `scale(${previewScale})`,
-                  background: backgroundCss(
-                    deck.slides[previewIndex].background,
-                  ),
-                }}
-              >
-                {deck.slides[previewIndex].elements.map((element) => (
-                  <div key={element.id} style={elementStyle(element)}>
-                    {element.type === "text" ? (
-                      <span className="h-full w-full">{element.text}</span>
-                    ) : element.type === "image" && element.src ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={element.src}
-                        alt=""
-                        className="h-full w-full object-cover"
-                      />
-                    ) : null}
-                  </div>
+            <div className="flex items-center gap-2">
+              <div className="flex rounded-full border border-white/20 p-0.5">
+                {(["post", "canvas"] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setPreviewMode(mode)}
+                    className={
+                      "rounded-full px-3 py-1 text-[10px] capitalize transition " +
+                      (previewMode === mode
+                        ? "bg-paper text-ink"
+                        : "text-paper/60 hover:text-paper")
+                    }
+                  >
+                    {mode}
+                  </button>
                 ))}
               </div>
+              <button
+                type="button"
+                onClick={() => setPreviewing(false)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1 text-[11px]"
+              >
+                <X className="h-3 w-3" /> Exit
+              </button>
             </div>
           </div>
-          <div className="flex justify-center gap-2 pb-5">
+          <div className="flex flex-1 items-center justify-center overflow-auto p-4">
+            {previewMode === "post" ? (
+              <PlatformPostPreview
+                preset={preset}
+                slide={deck.slides[previewIndex]}
+                title={deck.title}
+                caption={deck.caption}
+                hashtags={deck.hashtags}
+              />
+            ) : (
+              <div
+                className="relative overflow-hidden"
+                style={{
+                  width: preset.width * previewScale,
+                  height: preset.height * previewScale,
+                }}
+              >
+                <div
+                  className="absolute left-0 top-0 origin-top-left"
+                  style={{
+                    width: preset.width,
+                    height: preset.height,
+                    transform: `scale(${previewScale})`,
+                    background: backgroundCss(
+                      deck.slides[previewIndex].background,
+                    ),
+                  }}
+                >
+                  {deck.slides[previewIndex].elements.map((element) => (
+                    <div key={element.id} style={elementStyle(element)}>
+                      {element.type === "text" ? (
+                        <span className="h-full w-full">{element.text}</span>
+                      ) : element.type === "image" && element.src ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={element.src}
+                          alt=""
+                          className="h-full w-full object-cover"
+                        />
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2 pb-5">
             <button
               type="button"
               onClick={() => setPreviewIndex((index) => Math.max(0, index - 1))}
@@ -2345,6 +2705,13 @@ export function SocialStudio({
               aria-label="Next slide"
             >
               <ChevronRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => void copy(captionFull, "Caption")}
+              className="rounded-full border border-white/20 px-3 py-1.5 text-[10px] text-paper/80 hover:text-paper"
+            >
+              {copied === "Caption" ? "Caption copied" : "Copy caption"}
             </button>
           </div>
         </div>
