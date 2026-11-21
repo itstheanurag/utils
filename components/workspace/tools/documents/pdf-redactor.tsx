@@ -329,7 +329,7 @@ export function PdfRedactor() {
       {typeof document !== "undefined" &&
         createPortal(
           editorOpen && file ? (
-            <div className="fixed inset-0 z-[95] flex items-center justify-center sm:p-6">
+            <div className="fixed inset-0 z-[95] flex items-center justify-center p-3 sm:p-6">
               <button
                 type="button"
                 aria-label="Close redactor"
@@ -341,7 +341,7 @@ export function PdfRedactor() {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="pdf-redactor-title"
-                className="relative flex h-dvh w-full flex-col overflow-hidden border border-ink/15 bg-paper shadow-[0_40px_120px_-30px_rgba(20,21,15,0.6)] sm:h-[min(88vh,940px)] sm:w-[min(92vw,1440px)] sm:rounded-2xl"
+                className="tool-dialog relative flex h-[calc(100dvh-1.5rem)] w-full min-w-0 flex-col rounded-2xl overflow-hidden border border-ink/15 bg-paper shadow-[0_40px_120px_-30px_rgba(20,21,15,0.6)] sm:h-[min(88vh,940px)] sm:w-[min(92vw,1440px)] sm:rounded-2xl"
               >
                 <header className="flex shrink-0 items-center justify-between gap-3 border-b border-ink/15 bg-card/80 px-3 py-2.5 sm:px-5">
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -364,7 +364,7 @@ export function PdfRedactor() {
                     ref={closeRef}
                     type="button"
                     onClick={() => setEditorOpen(false)}
-                    className="rounded-lg p-2 text-muted transition hover:bg-paper-2 hover:text-ink"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-muted transition hover:bg-paper-2 hover:text-ink"
                     aria-label="Close redactor"
                   >
                     <X className="h-4 w-4" />

@@ -48,6 +48,79 @@ export function ImageTool({
   const [showResult, setShowResult] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [dimensions, setDimensions] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
+  const autoPreview = [
+    "compress",
+    "convert",
+    "webp",
+    "to-jpg",
+    "to-png",
+    "to-webp",
+    "to-ico",
+    "from-heic",
+    "strip-metadata",
+    "metadata",
+    "to-base64",
+    "color-picker",
+    "rotate",
+    "flip",
+    "grayscale",
+    "blur",
+    "brightness",
+    "contrast",
+  ].includes(tool.op);
+
+  useEffect(() => {
+    let cancelled = false;
+    setDimensions(null);
+    setValues((current) => ({ ...current, maxWidth: 0 }));
+    if (files[0])
+      void loadImage(files[0])
+        .then((image) => {
+          if (!cancelled)
+            setDimensions({
+              width: image.naturalWidth,
+              height: image.naturalHeight,
+            });
+        })
+        .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [files]);
+
+  useEffect(() => {
+    if (!autoPreview || !files.length) return;
+    let cancelled = false;
+    setLoading(true);
+    setError("");
+    const timer = window.setTimeout(async () => {
+      try {
+        const output = await processImage(tool.op, files, values, textInput);
+        if (cancelled) {
+          if (output.previewUrl) URL.revokeObjectURL(output.previewUrl);
+        } else setResult(output);
+      } catch (err) {
+        if (!cancelled) setError((err as Error).message);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }, 250);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [autoPreview, tool.op, files, values, textInput]);
+
+  useEffect(() => {
+    return () => {
+      if (!onResult && result?.previewUrl)
+        URL.revokeObjectURL(result.previewUrl);
+    };
+  }, [result, onResult]);
 
   useEffect(() => {
     if (!initialFiles?.length) return;
@@ -147,8 +220,24 @@ export function ImageTool({
               {fields.map((field) => (
                 <FieldInput
                   key={field.key}
-                  field={field}
-                  value={values[field.key]}
+                  field={
+                    field.key === "maxWidth" && dimensions
+                      ? {
+                          ...field,
+                          type: "range",
+                          label: "Output width",
+                          min: 1,
+                          max: dimensions.width,
+                          step: 1,
+                          help: `Original: ${dimensions.width} × ${dimensions.height} px`,
+                        }
+                      : field
+                  }
+                  value={
+                    field.key === "maxWidth" && dimensions
+                      ? Number(values.maxWidth) || dimensions.width
+                      : values[field.key]
+                  }
                   onChange={(value) =>
                     setValues((current) => ({ ...current, [field.key]: value }))
                   }
@@ -158,27 +247,29 @@ export function ImageTool({
           </div>
         )}
 
-        <RunButton
-          onClick={() => void run()}
-          loading={loading}
-          disabled={!isBase64Input && !files.length}
-        >
-          {tool.op === "metadata"
-            ? "Inspect image"
-            : tool.op === "to-base64"
-              ? "Encode to Base64"
-              : tool.op === "color-picker"
-                ? "Load sampler"
-                : tool.op === "to-pdf"
-                  ? "Create PDF"
-                  : tool.op === "collage"
-                    ? "Compose collage"
-                    : "Process image"}
-        </RunButton>
+        {!autoPreview && (
+          <RunButton
+            onClick={() => void run()}
+            loading={loading}
+            disabled={!isBase64Input && !files.length}
+          >
+            {tool.op === "metadata"
+              ? "Inspect image"
+              : tool.op === "to-base64"
+                ? "Encode to Base64"
+                : tool.op === "color-picker"
+                  ? "Load sampler"
+                  : tool.op === "to-pdf"
+                    ? "Create PDF"
+                    : tool.op === "collage"
+                      ? "Compose collage"
+                      : "Process image"}
+          </RunButton>
+        )}
         <StatusLine
           loading={loading}
           error={error}
-          success={result ? "Done — preview on the right." : undefined}
+          success={result && !loading ? "Preview ready." : undefined}
         />
         <p className="text-[11px] leading-relaxed text-muted">
           Images are decoded and transformed with the Canvas API in this tab.
@@ -186,7 +277,15 @@ export function ImageTool({
         </p>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-3" aria-busy={loading}>
+        {loading && (
+          <p
+            role="status"
+            className="flex items-center gap-2 text-xs text-muted"
+          >
+            <Loader2 className="h-4 w-4 animate-spin" /> Updating preview…
+          </p>
+        )}
         {isBase64Input && !result && !loading && (
           <div className="flex min-h-[260px] items-center justify-center rounded-xl border border-dashed border-ink/15 bg-paper/40 p-6 text-center">
             <div>
@@ -241,7 +340,7 @@ export function ImageTool({
                   </span>
                 )}
               </div>
-              <div className="checkerboard flex min-h-[300px] max-h-[560px] items-center justify-center overflow-auto p-3">
+              <div className="checkerboard flex min-h-[160px] max-h-[40dvh] sm:min-h-[300px] sm:max-h-[560px] items-center justify-center overflow-auto p-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={showResult && resultUrl ? resultUrl : preview}
@@ -250,7 +349,7 @@ export function ImageTool({
                       ? "Processed image preview"
                       : "Original image preview"
                   }
-                  className="max-h-[530px] w-auto max-w-full rounded-lg object-contain shadow-sm ring-1 ring-ink/10"
+                  className="max-h-[36dvh] sm:max-h-[530px] w-auto max-w-full rounded-lg object-contain shadow-sm ring-1 ring-ink/10"
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 text-[10px] text-muted">
@@ -290,11 +389,12 @@ export function ImageTool({
               </p>
             </div>
             <button
+              disabled={loading}
               onClick={() =>
                 result.blob &&
                 downloadBlob(result.blob, result.filename ?? "download")
               }
-              className="rounded-lg bg-ink px-3 py-2 text-[11px] font-medium text-paper hover:bg-ink-soft"
+              className="rounded-lg bg-ink px-3 py-2 text-[11px] font-medium text-paper hover:bg-ink-soft disabled:cursor-wait disabled:opacity-50"
             >
               Download
             </button>
