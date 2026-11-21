@@ -348,15 +348,6 @@ input[type="color"]::-webkit-color-swatch {
   background-size: 22px 22px;
 }
 
-:where(a, button, input, textarea, select, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
-}
-
-.bg-ink :where(a, button, input, textarea, select, [tabindex]):focus-visible {
-  outline-color: var(--color-lime);
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
