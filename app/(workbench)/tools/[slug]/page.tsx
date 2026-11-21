@@ -478,12 +478,12 @@ export default async function ToolPage({
               Compare and choose
             </h2>
           </div>
-          <ul className="collapsed-grid list-none grid-cols-1 sm:grid-cols-2">
+          <ul className="grid list-none grid-cols-1 gap-3 px-5 pb-6 sm:grid-cols-2 sm:gap-4 sm:px-8 lg:px-10">
             {guideLinks.map((guide) => (
               <li key={guide.href} className="min-w-0">
                 <Link
                   href={guide.href}
-                  className="depth-card group flex h-full flex-col rounded-2xl border border-ink/10 bg-card p-4 transition hover:border-ink/25"
+                  className="depth-card group flex h-full flex-col rounded-xl border border-ink/10 bg-card p-4 transition-colors hover:border-ink/25 hover:bg-paper-2/40 sm:p-5"
                 >
                   <span className="flex items-start justify-between gap-2">
                     <span className="text-[13px] font-medium">
@@ -491,7 +491,7 @@ export default async function ToolPage({
                     </span>
                     <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted/40 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
                   </span>
-                  <span className="mt-1 line-clamp-3 text-[11.5px] leading-relaxed text-muted">
+                  <span className="mt-2 line-clamp-3 text-xs leading-relaxed text-muted">
                     {guide.description}
                   </span>
                 </Link>

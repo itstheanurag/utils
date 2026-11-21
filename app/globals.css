@@ -816,6 +816,7 @@ body:has([data-studio-variant="page"]) {
 .code-image-width-handle:active span {
   background: var(--color-ink);
 }
+
 /* Shared light workbench for Coding and JSON tools. */
 .coding-dialog {
   position: fixed;
