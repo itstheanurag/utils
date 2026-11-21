@@ -1,5 +1,7 @@
 "use client";
 
+import { developer } from "@/lib/registry/rows/developer";
+import { CodingTool } from "./workspace/tools/developer/coding-tool";
 import { CodeImageTool } from "./workspace/tools/design/code-image-tool";
 import type { Tool } from "@/lib/registry";
 import { TextTool } from "./workspace/tools/text/text-tool";
@@ -29,6 +31,7 @@ import { InvoiceBuilder } from "./workspace/tools/business/invoice-builder";
 
 // Capture tools still use the dedicated recorder UI; slideshows have their own composer.
 // Every file-based video operation runs inside the shared video studio.
+const CODING_OPS = new Set(developer.map((row) => row[4]));
 const CAPTURE_OPS = new Set(["record", "screen-record"]);
 // These image tools are not single-asset edits: colour picking needs a live
 // sampler, Base64 input starts without a file, and collage composes many files.
@@ -44,6 +47,11 @@ const PDF_LEGACY_OPS = new Set(["images-to-pdf", "text-to-pdf", "from-base64"]);
 
 export function SingleToolWorkspace({ tool }: { tool: Tool }) {
   if (tool.op === "code-to-image") return <CodeImageTool />;
+  if (
+    CODING_OPS.has(tool.op) ||
+    (tool.category === "json" && tool.ui === "text")
+  )
+    return <CodingTool key={tool.slug} tool={tool} />;
   if (tool.op === "invoice") return <InvoiceBuilder />;
   switch (tool.ui) {
     case "image":
@@ -68,6 +76,11 @@ export function SingleToolWorkspace({ tool }: { tool: Tool }) {
 
 export function ToolWorkspace({ tool }: { tool: Tool }) {
   if (tool.op === "code-to-image") return <CodeImageTool />;
+  if (
+    CODING_OPS.has(tool.op) ||
+    (tool.category === "json" && tool.ui === "text")
+  )
+    return <CodingTool key={tool.slug} tool={tool} />;
   if (tool.op === "invoice") return <InvoiceBuilder />;
   switch (tool.ui) {
     case "text":
