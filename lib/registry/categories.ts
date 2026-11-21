@@ -56,6 +56,15 @@ export const categories: ToolCategory[] = [
     accent: "#ffd37a",
   },
   {
+    slug: "files",
+    name: "Files",
+    tagline: "Zip, inspect, convert",
+    description:
+      "Everyday file plumbing in your browser: create and open ZIP archives, inspect bytes, split, join, rename, compare and preview CSV, JSON, Excel, Markdown and font files.",
+    icon: "Files",
+    accent: "#a5b4fc",
+  },
+  {
     slug: "docs",
     name: "Documents",
     tagline: "Write, format, export",

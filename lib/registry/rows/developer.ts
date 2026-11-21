@@ -2,6 +2,24 @@ import type { Row } from "../types";
 
 export const developer: Row[] = [
   [
+    "code-to-image",
+    "Code to Image",
+    "Turn code into a syntax-highlighted image. Preserve indentation, customize the frame and download a PNG locally.",
+    "text",
+    "code-to-image",
+    {
+      badge: "new",
+      keywords: [
+        "code screenshot",
+        "snippet",
+        "syntax highlighting",
+        "code image",
+        "carbon",
+        "raycast",
+      ],
+    },
+  ],
+  [
     "json-formatter-dev",
     "JSON Formatter",
     "Prettify JSON with configurable indentation.",

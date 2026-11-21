@@ -228,4 +228,8 @@ export const jsonOperations = {
   "json-remove-null": ({ text }) => {
     return JSON.stringify(removeNulls(JSON.parse(text)), null, 2);
   },
+  "toml-to-json": async ({ text }) => {
+    const { parse } = await import("smol-toml");
+    return JSON.stringify(parse(text), null, 2);
+  },
 } satisfies Record<string, TextOperation>;

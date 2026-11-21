@@ -1,13 +1,18 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { ChevronRight, LayoutGrid, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, LayoutGrid, X } from "lucide-react";
 import { CategoryIcon } from "./icon";
 import { cn } from "@/lib/utils";
-import type { ToolCategory, Tool } from "@/lib/registry";
-import type { CategoryTheme } from "@/lib/site/category-theme";
+import {
+  categories,
+  toolsInCategory,
+  type ToolCategory,
+  type Tool,
+} from "@/lib/registry";
+import { categoryTheme, type CategoryTheme } from "@/lib/site/category-theme";
 
 const tileGradient = (tile: string) =>
   `linear-gradient(145deg, color-mix(in srgb, white 18%, ${tile}) 0%, ${tile} 55%, color-mix(in srgb, black 8%, ${tile}) 100%)`;
@@ -31,7 +36,26 @@ export function ToolsSidebar({
   onClose?: () => void;
 }) {
   const activeItemRef = useRef<HTMLLIElement>(null);
+  const shelfMenuRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+  const [shelfMenuOpen, setShelfMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!shelfMenuOpen) return;
+    const closeOnPointer = (event: PointerEvent) => {
+      if (!shelfMenuRef.current?.contains(event.target as Node))
+        setShelfMenuOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setShelfMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnPointer);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnPointer);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [shelfMenuOpen]);
 
   useEffect(() => {
     activeItemRef.current?.scrollIntoView({ block: "nearest" });
@@ -40,7 +64,7 @@ export function ToolsSidebar({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Category header */}
-      <div className="relative shrink-0 overflow-hidden border-b border-dashed border-ink/20">
+      <div className="relative shrink-0 border-b border-dashed border-ink/20">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-80"
@@ -82,14 +106,79 @@ export function ToolsSidebar({
                 <X className="h-3.5 w-3.5" />
               </button>
             ) : (
-              <Link
-                href="/"
-                className="rounded-md p-1.5 text-muted transition hover:bg-paper-2 hover:text-ink"
-                aria-label="Browse shelves on the homepage"
-                title="Browse shelves"
-              >
-                <LayoutGrid className="h-3.5 w-3.5" />
-              </Link>
+              <div ref={shelfMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setShelfMenuOpen((value) => !value)}
+                  className="flex items-center gap-0.5 rounded-md p-1.5 text-muted transition hover:bg-paper-2 hover:text-ink"
+                  aria-label="Switch shelf"
+                  aria-haspopup="menu"
+                  aria-expanded={shelfMenuOpen}
+                  title="Switch shelf"
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" />
+                  <ChevronDown
+                    className={
+                      "h-2.5 w-2.5 transition-transform " +
+                      (shelfMenuOpen ? "rotate-180" : "")
+                    }
+                  />
+                </button>
+
+                {shelfMenuOpen && (
+                  <div
+                    role="menu"
+                    aria-label="Switch shelf"
+                    className="absolute right-0 top-[calc(100%+8px)] z-[80] w-[252px] overflow-hidden rounded-xl border border-ink/10 bg-white p-1.5 shadow-[0_24px_60px_-24px_rgba(28,24,19,0.45)]"
+                  >
+                    <p className="px-2 pb-1.5 pt-1 font-mono text-[9px] uppercase tracking-[0.12em] text-muted/60">
+                      Switch shelf
+                    </p>
+                    <div className="max-h-[420px] overflow-y-auto">
+                      {categories.map((item) => {
+                        const itemTheme = categoryTheme(item.slug);
+                        const active = item.slug === category.slug;
+                        return (
+                          <Link
+                            key={item.slug}
+                            href={`/category/${item.slug}`}
+                            role="menuitem"
+                            onClick={() => setShelfMenuOpen(false)}
+                            className={
+                              "flex items-center gap-2 rounded-lg px-2 py-1.5 text-[12px] transition " +
+                              (active
+                                ? "bg-paper-2 font-medium text-ink"
+                                : "text-muted hover:bg-paper hover:text-ink")
+                            }
+                          >
+                            <span
+                              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white"
+                              style={{
+                                background: tileGradient(itemTheme.tile),
+                                boxShadow: tileShadow(itemTheme.shadow),
+                              }}
+                            >
+                              <CategoryIcon
+                                name={item.icon}
+                                className="h-3 w-3"
+                              />
+                            </span>
+                            <span className="min-w-0 flex-1 truncate">
+                              {item.name}
+                            </span>
+                            <span className="font-mono text-[9px] text-muted/50">
+                              {toolsInCategory(item.slug).length}
+                            </span>
+                            {active && (
+                              <Check className="h-3 w-3 shrink-0 text-brand" />
+                            )}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
           </div>
 

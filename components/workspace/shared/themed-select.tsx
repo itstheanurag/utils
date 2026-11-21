@@ -14,6 +14,7 @@ export function ThemedSelect({
   ariaLabel,
   className,
   placeholder = "Choose an option",
+  side = "bottom",
 }: {
   value: string;
   options: SelectOption[];
@@ -22,6 +23,7 @@ export function ThemedSelect({
   ariaLabel?: string;
   className?: string;
   placeholder?: string;
+  side?: "top" | "bottom";
 }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -51,10 +53,13 @@ export function ThemedSelect({
   }
 
   function onKeyDown(event: React.KeyboardEvent) {
-    if (event.key === "Escape") {
+    if (event.key === "Escape" && open) {
+      event.preventDefault();
+      event.stopPropagation();
       setOpen(false);
       return;
     }
+    if (event.key === "Tab") setOpen(false);
     if (
       !open &&
       (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ")
@@ -112,7 +117,10 @@ export function ThemedSelect({
         <div
           role="listbox"
           aria-label={ariaLabel}
-          className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-64 overflow-auto rounded-xl border border-ink/15 bg-card p-1.5 shadow-[0_18px_45px_-18px_rgba(20,21,15,0.45)]"
+          className={cn(
+            "absolute left-0 right-0 z-50 max-h-64 overflow-auto rounded-xl border border-ink/15 bg-card p-1.5 shadow-[0_18px_45px_-18px_rgba(20,21,15,0.45)]",
+            side === "top" ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]",
+          )}
         >
           {options.map((option, index) => {
             const isSelected = option.value === value;

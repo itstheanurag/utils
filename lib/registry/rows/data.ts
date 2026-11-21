@@ -228,4 +228,49 @@ export const data: Row[] = [
     "data",
     "json-to-sql",
   ],
+  [
+    "xlsx-to-csv",
+    "XLSX to CSV",
+    "Export a worksheet from an Excel workbook as CSV.",
+    "files",
+    "xlsx-to-csv",
+    {
+      accept:
+        ".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    },
+  ],
+  [
+    "csv-to-xlsx",
+    "CSV to XLSX",
+    "Create a real Excel workbook from a CSV file.",
+    "files",
+    "csv-to-xlsx",
+    { accept: ".csv,text/csv,text/plain" },
+  ],
+  [
+    "xlsx-to-json",
+    "XLSX to JSON",
+    "Convert worksheet rows into an array of JSON objects.",
+    "files",
+    "xlsx-to-json",
+    {
+      accept:
+        ".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    },
+  ],
+  [
+    "json-to-xlsx",
+    "JSON to XLSX",
+    "Turn JSON records into an Excel workbook.",
+    "files",
+    "json-to-xlsx",
+    { accept: ".json,application/json,text/plain" },
+  ],
+  [
+    "toml-to-json",
+    "TOML to JSON",
+    "Parse TOML configuration and output formatted JSON.",
+    "text",
+    "toml-to-json",
+  ],
 ];

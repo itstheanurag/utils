@@ -1,6 +1,6 @@
 import type { Values, MockupOutput } from "./types";
-import { loadImage, canvasToBlob } from "../../utils";
-import { canvasOf, ctx, paintScene, W, H } from "./canvas";
+import { loadImage, canvasToBlob, toNumber } from "../../utils";
+import { canvasOf, ctx, paintScene, setArtworkTransform, W, H } from "./canvas";
 import { drawBrowser } from "./browser";
 import { drawLaptop } from "./laptop";
 import { drawPhone } from "./phone";
@@ -25,8 +25,11 @@ export async function renderMockup(
 ): Promise<MockupOutput> {
   if (!file) throw new Error("Choose an image first.");
   const image = await loadImage(file);
-  const canvas = canvasOf(1600, 1200);
-  const context = ctx(canvas);
+  const exportScale = Math.min(3, Math.max(1, toNumber(values.exportScale, 1)));
+  setArtworkTransform(values);
+  const design = canvasOf(W * exportScale, H * exportScale);
+  const context = ctx(design);
+  context.scale(exportScale, exportScale);
   // Some scenes paint their own background.
   if (!["billboard", "business-card"].includes(op))
     paintScene(context, W, H, values);
@@ -96,6 +99,39 @@ export async function renderMockup(
       throw new Error("This mockup is not implemented yet.");
   }
 
+  const target = outputDimensions(image, values);
+  let canvas = design;
+  const designWidth = W * exportScale;
+  const designHeight = H * exportScale;
+  let outputWidth = target.width * exportScale;
+  let outputHeight = target.height * exportScale;
+
+  const longest = Math.max(outputWidth, outputHeight);
+  if (longest > 8192) {
+    const ratio = 8192 / longest;
+    outputWidth = Math.round(outputWidth * ratio);
+    outputHeight = Math.round(outputHeight * ratio);
+  }
+
+  if (outputWidth !== designWidth || outputHeight !== designHeight) {
+    canvas = canvasOf(outputWidth, outputHeight);
+    const output = ctx(canvas);
+    paintScene(output, outputWidth, outputHeight, values);
+    const scale =
+      String(values.fit ?? "contain") === "fill"
+        ? Math.max(outputWidth / designWidth, outputHeight / designHeight)
+        : Math.min(outputWidth / designWidth, outputHeight / designHeight);
+    const width = designWidth * scale;
+    const height = designHeight * scale;
+    output.drawImage(
+      design,
+      (outputWidth - width) / 2,
+      (outputHeight - height) / 2,
+      width,
+      height,
+    );
+  }
+
   const blob = await canvasToBlob(canvas, "image/png");
   return {
     blob,
@@ -103,4 +139,36 @@ export async function renderMockup(
     previewUrl: URL.createObjectURL(blob),
     meta: `${canvas.width}×${canvas.height}px`,
   };
+}
+
+function outputDimensions(image: HTMLImageElement, values: Values) {
+  const mode = String(values.outputSize ?? "artwork");
+  let width = W;
+  let height = H;
+
+  if (mode === "artwork") {
+    width = image.naturalWidth;
+    height = image.naturalHeight;
+  } else if (mode === "square") {
+    width = 1200;
+    height = 1200;
+  } else if (mode === "custom") {
+    width = Math.max(
+      1,
+      Math.round(toNumber(values.outputWidth, image.naturalWidth)),
+    );
+    height = Math.max(
+      1,
+      Math.round(toNumber(values.outputHeight, image.naturalHeight)),
+    );
+  }
+
+  const longest = Math.max(width, height);
+  if (longest > 4096) {
+    const ratio = 4096 / longest;
+    width = Math.round(width * ratio);
+    height = Math.round(height * ratio);
+  }
+
+  return { width, height };
 }

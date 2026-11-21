@@ -545,6 +545,32 @@ export const optionFields: Record<string, Field[]> = {
       defaultValue: "password",
     },
   ],
+  "caption-format": [
+    {
+      key: "style",
+      label: "Caption shape",
+      type: "select",
+      defaultValue: "hook",
+      options: [
+        { value: "clean", label: "Clean paragraphs" },
+        { value: "hook", label: "Hook + body" },
+        { value: "list", label: "Bulleted lines" },
+      ],
+    },
+    {
+      key: "emoji",
+      label: "Add a closing emoji",
+      type: "checkbox",
+      defaultValue: false,
+    },
+    {
+      key: "hashtags",
+      label: "Hashtags",
+      type: "text",
+      placeholder: "design, tools, buildinpublic",
+      help: "Comma or space separated. The # is added automatically.",
+    },
+  ],
 };
 
 export const formSchemas: Record<string, FormSchema> = {

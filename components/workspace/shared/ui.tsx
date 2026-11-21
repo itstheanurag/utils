@@ -187,7 +187,7 @@ export function FileDrop({
             addFiles(event.dataTransfer.files);
           }}
           className={cn(
-            "depth-inset tool-panel relative flex flex-col items-center justify-center rounded-xl border border-dashed text-center transition",
+            "depth-inset relative flex flex-col items-center justify-center rounded-2xl border border-dashed text-center transition",
             compact ? "px-4 py-5" : "px-5 py-10",
             dragging
               ? "border-ink bg-lime/20"

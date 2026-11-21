@@ -7,7 +7,7 @@ import { geometryOperations } from "./geometry";
 import { annotationsOperations } from "./annotations";
 import { processEffects } from "./effects";
 import { baseName, formatFromOption } from "./canvas";
-import { loadImage, clamp, toNumber } from "../../utils";
+import { loadImage, clamp, toNumber, formatBytes } from "../../utils";
 import type { ImageOptions, ImageOutput, ImageOperation } from "./types";
 
 export { imageFields } from "./fields";
@@ -49,6 +49,23 @@ export async function processImage(
   }
   if (!files.length) throw new Error("Choose an image first.");
   const file = files[0];
+
+  if (op === "from-heic") {
+    const heic2any = (await import("heic2any")).default;
+    const converted = await heic2any({
+      blob: file,
+      toType: "image/png",
+      quality: 1,
+    });
+    const blob = Array.isArray(converted) ? converted[0] : converted;
+    return {
+      blob,
+      filename: `${baseName(file)}.png`,
+      previewUrl: URL.createObjectURL(blob),
+      meta: `${formatBytes(file.size)} HEIC → ${formatBytes(blob.size)} PNG`,
+    };
+  }
+
   const image = await loadImage(file);
   const name = baseName(file);
   const format = formatFromOption(

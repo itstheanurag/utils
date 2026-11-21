@@ -63,13 +63,6 @@ const studios = [
     href: "/studio/data",
   },
   {
-    name: "Code Studio",
-    description: "Write code and export polished, syntax-highlighted images.",
-    icon: "Code2",
-    category: "json",
-    href: "/studio/code",
-  },
-  {
     name: "Subtitle Studio",
     description: "Edit SRT and VTT captions against your video or audio.",
     icon: "Captions",
@@ -172,7 +165,6 @@ const STUDIO_TAGLINES: Record<string, string> = {
   "Presentation Studio": "Build, edit, present",
   "Social Studio": "Posts, carousels, captions",
   "Data Studio": "Import, clean, generate, chart",
-  "Code Studio": "Write code, export images",
   "Subtitle Studio": "Edit SRT and VTT captions",
   "Mockup Studio": "Frame screenshots in scenes",
   "Batch Studio": "Process many images at once",

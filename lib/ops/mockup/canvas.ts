@@ -1,4 +1,17 @@
 import type { Values } from "./types";
+import { toNumber } from "../../utils";
+
+let artwork = { zoom: 1, x: 0, y: 0, fit: "cover" as "cover" | "contain" };
+
+export function setArtworkTransform(values: Values) {
+  artwork = {
+    zoom: Math.min(4, Math.max(1, toNumber(values.zoom, 1))),
+    x: Math.min(1, Math.max(-1, toNumber(values.offsetX, 0))),
+    y: Math.min(1, Math.max(-1, toNumber(values.offsetY, 0))),
+    fit:
+      String(values.artworkFit ?? "cover") === "contain" ? "contain" : "cover",
+  };
+}
 
 export const W = 1600;
 
@@ -70,23 +83,32 @@ export function drawCover(
   width: number,
   height: number,
 ) {
-  const scale = Math.max(
-    width / image.naturalWidth,
-    height / image.naturalHeight,
-  );
+  if (artwork.fit === "contain") {
+    const scale =
+      Math.min(width / image.naturalWidth, height / image.naturalHeight) *
+      artwork.zoom;
+    const w = image.naturalWidth * scale;
+    const h = image.naturalHeight * scale;
+    context.drawImage(
+      image,
+      x + (width - w) / 2 + artwork.x * width * 0.35,
+      y + (height - h) / 2 + artwork.y * height * 0.35,
+      w,
+      h,
+    );
+    return;
+  }
+
+  const scale =
+    Math.max(width / image.naturalWidth, height / image.naturalHeight) *
+    artwork.zoom;
   const sw = width / scale;
   const sh = height / scale;
-  context.drawImage(
-    image,
-    (image.naturalWidth - sw) / 2,
-    (image.naturalHeight - sh) / 2,
-    sw,
-    sh,
-    x,
-    y,
-    width,
-    height,
-  );
+  const maxX = Math.max(0, image.naturalWidth - sw);
+  const maxY = Math.max(0, image.naturalHeight - sh);
+  const sx = Math.min(maxX, Math.max(0, maxX / 2 + (artwork.x * maxX) / 2));
+  const sy = Math.min(maxY, Math.max(0, maxY / 2 + (artwork.y * maxY) / 2));
+  context.drawImage(image, sx, sy, sw, sh, x, y, width, height);
 }
 
 export function drawContain(
@@ -97,13 +119,14 @@ export function drawContain(
   width: number,
   height: number,
 ) {
-  const scale = Math.min(
-    width / image.naturalWidth,
-    height / image.naturalHeight,
-  );
+  const scale =
+    Math.min(width / image.naturalWidth, height / image.naturalHeight) *
+    artwork.zoom;
   const w = image.naturalWidth * scale;
   const h = image.naturalHeight * scale;
-  context.drawImage(image, x + (width - w) / 2, y + (height - h) / 2, w, h);
+  const dx = x + (width - w) / 2 + artwork.x * width * 0.35;
+  const dy = y + (height - h) / 2 + artwork.y * height * 0.35;
+  context.drawImage(image, dx, dy, w, h);
 }
 
 export function deviceShadow(

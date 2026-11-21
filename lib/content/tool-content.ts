@@ -133,6 +133,8 @@ const PROCESSING: Record<ToolUI, string> = {
   qr: "QR codes are encoded with a local QR library and rendered as an image, SVG or data URL in the browser.",
   mockup:
     "Mockups are composed on a canvas from your artwork and the selected device or scene. The final image is rendered locally.",
+  files:
+    "Files are read with the browser's File API and processed as bytes or text in memory — zipped, split, decoded, compared or previewed. Nothing is uploaded.",
   text: "Text is processed in the browser with JavaScript and downloaded from a local blob. Nothing is uploaded.",
   special:
     "This utility runs entirely in your browser and does not depend on a backend service for its result.",
@@ -166,6 +168,7 @@ const ENGINE: Record<ToolUI, string> = {
   generator: "JavaScript and Canvas",
   qr: "a local QR encoder",
   mockup: "Canvas composition",
+  files: "the File API, JavaScript and JSZip",
   text: "JavaScript",
   special: "browser APIs",
 };
@@ -182,6 +185,8 @@ const INPUT_FORMATS: Record<ToolUI, string> = {
   generator: "Text prompts and the options shown on this page",
   qr: "Text, URLs or contact fields",
   mockup: "Image files and the selected device or scene",
+  files:
+    "Any file type, including ZIP archives, text, CSV, JSON, XLSX, Markdown and font files",
   text: "Plain text, code, markup or JSON",
   special: "Depends on the tool; usually browser input or a file",
 };
@@ -198,6 +203,8 @@ const OUTPUT_FORMATS: Record<ToolUI, string> = {
   generator: "Generated text, a list or an image",
   qr: "A PNG, SVG or data-URL QR code",
   mockup: "A rendered mockup image",
+  files:
+    "A ZIP archive, converted file, report or rendered preview, depending on the operation",
   text: "A downloadable text or code file",
   special: "A result shown in the page or downloaded as a file",
 };
@@ -258,6 +265,12 @@ const USE_CASES: Record<ToolUI, string[]> = {
     "Create a presentation image for a design portfolio.",
     "Export a mockup without opening a full design suite.",
   ],
+  files: [
+    "Bundle files into a ZIP or look inside an archive.",
+    "Inspect a mystery file’s real type, bytes and checksum.",
+    "Split, join or bulk-rename files without a desktop app.",
+    "Preview CSV, JSON, XLSX, Markdown and font files before opening them.",
+  ],
   text: [
     "Clean, transform or compare text before using it elsewhere.",
     "Convert markup, JSON or structured text between formats.",
@@ -289,12 +302,68 @@ const LIMITATIONS: Record<ToolUI, string> = {
   qr: "Test-scan QR codes before printing, especially at small sizes or on low-contrast materials.",
   mockup:
     "Output resolution is limited by the source image and the browser's maximum canvas size.",
+  files:
+    "Very large files are limited by the device's available memory. Binary viewers load a page at a time, and legacy or encrypted archives may not open.",
   text: "Very large inputs may be limited by the browser's available memory.",
   special:
     "Capabilities depend on the browser APIs available on the current device.",
 };
 
 export function buildToolContent(tool: Tool): ToolContent {
+  if (tool.op === "code-to-image")
+    return {
+      categoryName: "Coding",
+      what: "Code to Image turns source code into a styled screenshot without uploading it. Open the editor, paste your snippet, choose a preset and export the image.",
+      how: "Syntax tokens are colored in your browser and drawn onto a canvas. Indentation, blank lines and spacing are preserved in the exported image.",
+      inputs: [
+        {
+          label: "Code",
+          help: "Paste code, preserving its existing indentation and line breaks.",
+        },
+        {
+          label: "Screenshot theme",
+          help: "Choose a code theme and background. Drag either image edge to adjust the width.",
+        },
+      ],
+      steps: [
+        "Click Create code image to open the editor.",
+        "Paste your code and choose its language and screenshot theme.",
+        "Choose an image format and resolution, then export.",
+      ],
+      faqs: [
+        {
+          question: "Does Code to Image preserve formatting?",
+          answer:
+            "Yes. Your original code and indentation are preserved. Narrowing the image wraps long lines visually without changing the source code.",
+        },
+        {
+          question: "Which image formats can I export?",
+          answer:
+            "PNG, WebP, JPG and JPEG are available. AVIF is offered when your browser can encode it.",
+        },
+        {
+          question: "Is my code uploaded?",
+          answer:
+            "No. Editing, syntax coloring and image export happen locally in your browser.",
+        },
+        {
+          question: "Can I use it on my phone?",
+          answer: "Yes. The modal and toolbar adapt to smaller screens.",
+        },
+      ],
+      engine: "the Canvas API",
+      quickAnswer:
+        "Create a syntax-highlighted image from code with preset themes, light and dark modes, and local PNG, WebP or JPEG export.",
+      inputFormats: "Source code and plain text",
+      outputFormats: "PNG, WebP, JPG/JPEG, and AVIF in compatible browsers",
+      useCases: [
+        "Share code in documentation and tutorials.",
+        "Create readable snippets for social posts and presentations.",
+      ],
+      limitations:
+        "Very large snippets can exceed browser canvas limits. Syntax colors use lightweight language tokenization. AVIF encoding depends on your browser.",
+    };
+
   const category = categoryBySlug.get(tool.category);
   const categoryName = category?.name ?? "Utility";
   const fields = fieldsForTool(tool);
@@ -345,6 +414,8 @@ export function buildToolContent(tool: Tool): ToolContent {
     qr: "It generates a QR code as a downloadable image, SVG or data URL.",
     mockup:
       "It accepts image files and renders a composed mockup as a downloadable image.",
+    files:
+      "It accepts any file type, reads it locally, and returns a ZIP, converted file, report or in-page preview depending on the operation.",
     text: "It works with plain text, code, markup and structured text, and returns a downloadable text file.",
     special:
       "It uses the browser APIs available for that task and returns the result directly in the page.",

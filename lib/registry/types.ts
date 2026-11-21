@@ -11,6 +11,7 @@ export type ToolUI =
   | "generator"
   | "qr"
   | "mockup"
+  | "files"
   | "special";
 
 export type ToolCategory = {
