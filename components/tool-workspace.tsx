@@ -24,6 +24,7 @@ import { QrTool } from "./workspace/tools/data/qr-tool";
 import { MockupTool } from "./workspace/tools/media/mockup-tool";
 import { MockupFileTool } from "./workspace/tools/media/mockup-file-tool";
 import { SpecialTool } from "./workspace/tools/special/special-tool";
+import { FilesTool } from "./workspace/tools/files/files-tool";
 import { InvoiceBuilder } from "./workspace/tools/business/invoice-builder";
 
 // Capture tools still use the dedicated recorder UI; slideshows have their own composer.
@@ -31,7 +32,12 @@ import { InvoiceBuilder } from "./workspace/tools/business/invoice-builder";
 const CAPTURE_OPS = new Set(["record", "screen-record"]);
 // These image tools are not single-asset edits: colour picking needs a live
 // sampler, Base64 input starts without a file, and collage composes many files.
-const IMAGE_LEGACY_OPS = new Set(["color-picker", "from-base64", "collage"]);
+const IMAGE_LEGACY_OPS = new Set([
+  "color-picker",
+  "from-base64",
+  "from-heic",
+  "collage",
+]);
 // PDF creation tools start from text, Base64 or images instead of an existing
 // PDF, so they keep the dedicated input UI.
 const PDF_LEGACY_OPS = new Set(["images-to-pdf", "text-to-pdf", "from-base64"]);
@@ -43,7 +49,8 @@ export function SingleToolWorkspace({ tool }: { tool: Tool }) {
     case "image":
       // File-based image tools use the same single-tool flow as video: upload,
       // open a focused editor modal, preview the change, then download.
-      if (tool.op === "from-base64") return <ImageTool tool={tool} />;
+      if (tool.op === "from-base64" || tool.op === "from-heic")
+        return <ImageTool tool={tool} />;
       return <ImageFileTool tool={tool} />;
     case "pdf":
       if (tool.op === "redact") return <PdfRedactor />;
@@ -94,6 +101,8 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
       return <QrTool tool={tool} />;
     case "mockup":
       return <MockupTool tool={tool} />;
+    case "files":
+      return <FilesTool tool={tool} />;
     case "special":
       return <SpecialTool tool={tool} />;
     default:

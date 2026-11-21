@@ -173,6 +173,136 @@ const handleUsername: TextOperation = ({ text }) => {
   return usernameIdeas(text);
 };
 
+const UPSIDE_DOWN: Record<string, string> = {
+  a: "ɐ",
+  b: "q",
+  c: "ɔ",
+  d: "p",
+  e: "ǝ",
+  f: "ɟ",
+  g: "ƃ",
+  h: "ɥ",
+  i: "ᴉ",
+  j: "ɾ",
+  k: "ʞ",
+  l: "ʅ",
+  m: "ɯ",
+  n: "u",
+  o: "o",
+  p: "d",
+  q: "b",
+  r: "ɹ",
+  s: "s",
+  t: "ʇ",
+  u: "n",
+  v: "ʌ",
+  w: "ʍ",
+  x: "x",
+  y: "ʎ",
+  z: "z",
+  A: "∀",
+  B: "ꓭ",
+  C: "Ɔ",
+  D: "ᗡ",
+  E: "Ǝ",
+  F: "Ⅎ",
+  G: "⅁",
+  H: "H",
+  I: "I",
+  J: "ſ",
+  K: "ʞ",
+  L: "˥",
+  M: "W",
+  N: "N",
+  O: "O",
+  P: "Ԁ",
+  Q: "Q",
+  R: "ᴚ",
+  S: "S",
+  T: "┴",
+  U: "∩",
+  V: "Λ",
+  W: "M",
+  X: "X",
+  Y: "⅄",
+  Z: "Z",
+  "0": "0",
+  "1": "Ɩ",
+  "2": "ᄅ",
+  "3": "Ɛ",
+  "4": "ㄣ",
+  "5": "ϛ",
+  "6": "9",
+  "7": "ㄥ",
+  "8": "8",
+  "9": "6",
+  ".": "˙",
+  ",": "'",
+  "'": ",",
+  '"': "„",
+  "?": "¿",
+  "!": "¡",
+  "(": ")",
+  ")": "(",
+  "[": "]",
+  "]": "[",
+  "{": "}",
+  "}": "{",
+  "<": ">",
+  ">": "<",
+  "&": "⅋",
+  _: "‾",
+  ";": "؛",
+  "‿": "⁀",
+};
+
+function upsideDown(text: string): string {
+  return Array.from(text)
+    .map((character) => UPSIDE_DOWN[character] ?? character)
+    .reverse()
+    .join("");
+}
+
+function formatCaption(
+  text: string,
+  options: { style?: unknown; emoji?: unknown; hashtags?: unknown },
+): string {
+  const clean = text
+    .replace(/\r\n?/g, "\n")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  if (!clean) return "";
+
+  const style = String(options.style ?? "hook");
+  const sentences = clean
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
+  let body = clean;
+
+  if (style === "hook" && sentences.length > 1) {
+    body = `${sentences[0]}\n\n${sentences.slice(1).join(" ")}`;
+  } else if (style === "list") {
+    const items = clean
+      .split(/\n+|(?<=[.!?])\s+/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+    body = items.map((item) => `• ${item}`).join("\n");
+  }
+
+  const tags = String(options.hashtags ?? "")
+    .split(/[\s,]+/)
+    .map((tag) => tag.replace(/^#+/, "").replace(/[^\p{L}\p{N}_]/gu, ""))
+    .filter(Boolean)
+    .slice(0, 12)
+    .map((tag) => `#${tag}`);
+
+  const closing = Boolean(options.emoji) ? "\n\n👉 Save this for later." : "";
+  const tagLine = tags.length ? `\n\n${tags.join(" ")}` : "";
+  return `${body}${closing}${tagLine}`;
+}
+
 export const socialOperations = {
   "limit-instagram": ({ text }) => {
     return `Characters: ${text.length} / 2,200\nRemaining: ${Math.max(0, 2200 - text.length)}\nCaption length: ${text.length <= 125 ? "Mostly visible before “more”." : "Truncated after ~125 characters in feed."}\nHashtags: ${(text.match(/#[\p{L}\p{N}_]+/gu) ?? []).length}`;
@@ -288,6 +418,12 @@ export const socialOperations = {
     return `${emojiFor(text)} ${text} ${emojiFor(text)}`
       .replace(/\s+/g, " ")
       .trim();
+  },
+  "upside-down": ({ text }) => {
+    return upsideDown(text);
+  },
+  "caption-format": ({ text, options }) => {
+    return formatCaption(text, options);
   },
   "social-clean": ({ text }) => {
     return text

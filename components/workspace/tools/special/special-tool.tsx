@@ -2,6 +2,7 @@
 
 import type { Tool } from "@/lib/registry";
 import { CryptoDispatcher } from "./crypto-tools";
+import { SocialExtras } from "../social/social-extras";
 import {
   CountdownTimer,
   PomodoroTimer,
@@ -17,6 +18,17 @@ import {
   TextToSpeech,
 } from "./utility-special";
 
+const socialOps = new Set([
+  "x-payout",
+  "invisible",
+  "instagram-grid",
+  "whatsapp-link",
+  "share-links",
+  "youtube-thumbnail",
+  "youtube-timestamp",
+  "youtube-embed",
+]);
+
 const cryptoOps = new Set([
   "regex",
   "hash",
@@ -31,6 +43,7 @@ const cryptoOps = new Set([
 ]);
 
 export function SpecialTool({ tool }: { tool: Tool }) {
+  if (socialOps.has(tool.op)) return <SocialExtras tool={tool} />;
   if (cryptoOps.has(tool.op)) return <CryptoDispatcher tool={tool} />;
   switch (tool.op) {
     case "pomodoro":

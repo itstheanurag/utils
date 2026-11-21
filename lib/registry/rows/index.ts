@@ -5,6 +5,7 @@ import { video } from "./video";
 import { audio } from "./audio";
 import { subtitle } from "./subtitle";
 import { pdf } from "./pdf";
+import { files } from "./files";
 import { docs } from "./docs";
 import { business } from "./business";
 import { text } from "./text";
@@ -37,6 +38,7 @@ export const rows: Record<string, Row[]> = {
   audio,
   subtitle,
   pdf,
+  files,
   docs,
   business,
   text,

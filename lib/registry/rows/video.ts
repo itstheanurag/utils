@@ -137,4 +137,12 @@ export const video: Row[] = [
     "slideshow",
     { multiple: true },
   ],
+  [
+    "mov-to-gif",
+    "MOV to GIF",
+    "Turn a QuickTime MOV clip into an animated GIF.",
+    "video",
+    "gif",
+    { accept: ".mov,video/quicktime" },
+  ],
 ];

@@ -101,14 +101,6 @@ export const docs: Row[] = [
     "diff",
   ],
   [
-    "merge-text-files",
-    "Merge Text Files",
-    "Combine multiple text files into one document.",
-    "text",
-    "merge",
-    { multiple: true },
-  ],
-  [
     "split-text",
     "Text Splitter",
     "Split long text into chunks by words or characters.",
@@ -121,5 +113,59 @@ export const docs: Row[] = [
     "Clean repeated paragraphs while preserving order.",
     "text",
     "dedupe-paragraphs",
+  ],
+  [
+    "docx-to-html",
+    "DOCX to HTML",
+    "Convert a Word document into clean, semantic HTML.",
+    "files",
+    "docx-to-html",
+    {
+      accept:
+        ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    },
+  ],
+  [
+    "docx-to-text",
+    "DOCX to Text",
+    "Extract the plain text from a Word document.",
+    "files",
+    "docx-to-text",
+    {
+      accept:
+        ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    },
+  ],
+  [
+    "docx-to-markdown",
+    "DOCX to Markdown",
+    "Turn a Word document into editable Markdown.",
+    "files",
+    "docx-to-markdown",
+    {
+      accept:
+        ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    },
+  ],
+  [
+    "html-to-text",
+    "HTML to Text",
+    "Strip tags, scripts and styles to leave readable text.",
+    "text",
+    "html-to-text",
+  ],
+  [
+    "text-to-docx",
+    "Text to DOCX",
+    "Create a Word document from plain text.",
+    "files",
+    "text-to-docx",
+  ],
+  [
+    "markdown-to-docx",
+    "Markdown to DOCX",
+    "Create a Word document from Markdown headings and paragraphs.",
+    "files",
+    "markdown-to-docx",
   ],
 ];

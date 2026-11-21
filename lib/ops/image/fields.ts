@@ -79,6 +79,56 @@ export const imageFields: Record<string, Field[]> = {
       step: 0.01,
     },
   ],
+  "to-jpg": [
+    {
+      key: "quality",
+      label: "JPEG quality",
+      type: "range",
+      defaultValue: 0.92,
+      min: 0.3,
+      max: 1,
+      step: 0.01,
+    },
+    {
+      key: "maxWidth",
+      label: "Max width (optional)",
+      type: "number",
+      defaultValue: 0,
+      min: 0,
+      suffix: "px",
+    },
+  ],
+  "to-png": [
+    {
+      key: "maxWidth",
+      label: "Max width (optional)",
+      type: "number",
+      defaultValue: 0,
+      min: 0,
+      suffix: "px",
+    },
+  ],
+  "to-webp": [
+    {
+      key: "quality",
+      label: "WebP quality",
+      type: "range",
+      defaultValue: 0.9,
+      min: 0.3,
+      max: 1,
+      step: 0.01,
+    },
+    {
+      key: "maxWidth",
+      label: "Max width (optional)",
+      type: "number",
+      defaultValue: 0,
+      min: 0,
+      suffix: "px",
+    },
+  ],
+  "to-ico": [],
+  "from-heic": [],
   crop: [],
   rotate: [
     {

@@ -41,6 +41,51 @@ const handleExport4: ImageOperation = async ({
   };
 };
 
+const forcedFormat =
+  (value: "jpeg" | "png" | "webp"): ImageOperation =>
+  (context) =>
+    handleExport4({ ...context, format: formatFromOption(value) });
+
+const handleIco: ImageOperation = async ({ image, name, file }) => {
+  const size = 256;
+  const iconCanvas = canvas(size, size);
+  const context = ctxOf(iconCanvas);
+  const scale = Math.min(size / image.naturalWidth, size / image.naturalHeight);
+  const width = image.naturalWidth * scale;
+  const height = image.naturalHeight * scale;
+  context.drawImage(
+    image,
+    (size - width) / 2,
+    (size - height) / 2,
+    width,
+    height,
+  );
+  const png = await canvasToBlob(iconCanvas, "image/png");
+  const pngBytes = new Uint8Array(await png.arrayBuffer());
+  const headerSize = 22;
+  const ico = new Uint8Array(headerSize + pngBytes.length);
+  const view = new DataView(ico.buffer);
+  view.setUint16(0, 0, true);
+  view.setUint16(2, 1, true);
+  view.setUint16(4, 1, true);
+  ico[6] = 0;
+  ico[7] = 0;
+  ico[8] = 0;
+  ico[9] = 0;
+  view.setUint16(10, 1, true);
+  view.setUint16(12, 32, true);
+  view.setUint32(14, pngBytes.length, true);
+  view.setUint32(18, headerSize, true);
+  ico.set(pngBytes, headerSize);
+  const blob = new Blob([ico], { type: "image/x-icon" });
+  return {
+    blob,
+    filename: `${name}.ico`,
+    previewUrl: URL.createObjectURL(blob),
+    meta: `256×256 PNG-compressed ICO · ${formatBytes(file.size)} → ${formatBytes(blob.size)}`,
+  };
+};
+
 export const exportOperations = {
   "to-pdf": async ({ files }) => {
     const pdf = await PDFDocument.create();
@@ -178,4 +223,8 @@ export const exportOperations = {
   convert: handleExport4,
   webp: handleExport4,
   compress: handleExport4,
+  "to-jpg": forcedFormat("jpeg"),
+  "to-png": forcedFormat("png"),
+  "to-webp": forcedFormat("webp"),
+  "to-ico": handleIco,
 } satisfies Record<string, ImageOperation>;

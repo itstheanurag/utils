@@ -125,6 +125,20 @@ export const audioFields: Record<string, Field[]> = {
   mono: [],
   reverse: [],
   wav: [],
+  mp3: [
+    {
+      key: "bitrate",
+      label: "MP3 bitrate",
+      type: "select",
+      defaultValue: "192",
+      options: [
+        { value: "128", label: "128 kbps" },
+        { value: "192", label: "192 kbps" },
+        { value: "256", label: "256 kbps" },
+        { value: "320", label: "320 kbps" },
+      ],
+    },
+  ],
   join: [],
   "trim-silence": [
     {
@@ -781,6 +795,17 @@ export async function processAudio(
     };
   }
 
+  if (op === "mp3") {
+    const bitrate = clamp(Math.round(toNumber(options.bitrate, 192)), 64, 320);
+    const blob = await encodeMp3(buffer, bitrate);
+    return {
+      blob,
+      filename: `${file.name.replace(/\.[^.]+$/, "")}.mp3`,
+      previewUrl: URL.createObjectURL(blob),
+      meta: `${buffer.duration.toFixed(1)} sec · ${bitrate} kbps`,
+    };
+  }
+
   // Default: decode and re-encode as WAV.
   const output = await render(buffer, (context, source) =>
     source.connect(context.destination),
@@ -792,6 +817,39 @@ export async function processAudio(
     previewUrl: URL.createObjectURL(blob),
     meta: `${buffer.duration.toFixed(1)} sec`,
   };
+}
+
+async function encodeMp3(buffer: AudioBuffer, bitrate: number): Promise<Blob> {
+  const { Mp3Encoder } = await import("@breezystack/lamejs");
+  const channels = Math.min(2, Math.max(1, buffer.numberOfChannels));
+  const encoder = new Mp3Encoder(channels, buffer.sampleRate, bitrate);
+  const left = buffer.getChannelData(0);
+  const right =
+    channels > 1 ? buffer.getChannelData(1) : buffer.getChannelData(0);
+  const blockSize = 1152;
+  const chunks: Uint8Array[] = [];
+
+  for (let offset = 0; offset < buffer.length; offset += blockSize) {
+    const length = Math.min(blockSize, buffer.length - offset);
+    const leftBlock = new Int16Array(length);
+    const rightBlock = channels > 1 ? new Int16Array(length) : undefined;
+    for (let index = 0; index < length; index++) {
+      const l = Math.max(-1, Math.min(1, left[offset + index]));
+      leftBlock[index] = l < 0 ? l * 0x8000 : l * 0x7fff;
+      if (rightBlock) {
+        const r = Math.max(-1, Math.min(1, right[offset + index]));
+        rightBlock[index] = r < 0 ? r * 0x8000 : r * 0x7fff;
+      }
+    }
+    const encoded = rightBlock
+      ? encoder.encodeBuffer(leftBlock, rightBlock)
+      : encoder.encodeBuffer(leftBlock);
+    if (encoded.length) chunks.push(new Uint8Array(encoded));
+  }
+
+  const tail = encoder.flush();
+  if (tail.length) chunks.push(new Uint8Array(tail));
+  return new Blob(chunks as BlobPart[], { type: "audio/mpeg" });
 }
 
 export function audioBufferToWav(buffer: AudioBuffer): Blob {

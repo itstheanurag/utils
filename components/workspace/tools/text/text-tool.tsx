@@ -124,6 +124,8 @@ function sampleFor(tool: Tool): string {
     op.includes("robots")
   )
     return SAMPLE_PARAGRAPH;
+  if (op === "toml-to-json")
+    return `title = "utils"\nversion = 1\n\n[owner]\nname = "Alex Morgan"\nactive = true\ntags = ["browser", "tools"]\n`;
   if (op === "diff") return "";
   if (category === "writing" || category === "docs" || category === "text")
     return SAMPLE_PARAGRAPH;
