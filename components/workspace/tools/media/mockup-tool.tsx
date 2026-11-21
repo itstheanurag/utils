@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Download, Image as ImageIcon, Layers, Loader2 } from "lucide-react";
+import {
+  Download,
+  Image as ImageIcon,
+  Layers,
+  Loader2,
+  Move,
+} from "lucide-react";
 import type { Tool } from "@/lib/registry";
 import {
   mockupFields,
@@ -10,7 +16,7 @@ import {
 } from "@/lib/ops/mockup-ops";
 import { defaultValues } from "@/lib/ops/forms";
 import { FileDrop, FieldInput, RunButton, StatusLine } from "../../shared/ui";
-import { downloadBlob } from "@/lib/utils";
+import { clamp, downloadBlob } from "@/lib/utils";
 
 export function MockupTool({
   tool,
@@ -33,6 +39,12 @@ export function MockupTool({
   const [error, setError] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const firstRun = useRef(true);
+  const dragRef = useRef<{
+    x: number;
+    y: number;
+    offsetX: number;
+    offsetY: number;
+  } | null>(null);
 
   useEffect(() => {
     if (initialFile) {
@@ -73,6 +85,34 @@ export function MockupTool({
 
   function update(key: string, value: string | number | boolean) {
     setValues((current) => ({ ...current, [key]: value }));
+  }
+
+  function startDrag(event: React.PointerEvent<HTMLDivElement>) {
+    if (!result) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = {
+      x: event.clientX,
+      y: event.clientY,
+      offsetX: Number(values.offsetX) || 0,
+      offsetY: Number(values.offsetY) || 0,
+    };
+  }
+
+  function dragArtwork(event: React.PointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current;
+    if (!drag) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const dx = (event.clientX - drag.x) / (rect.width / 2);
+    const dy = (event.clientY - drag.y) / (rect.height / 2);
+    setValues((current) => ({
+      ...current,
+      offsetX: clamp(drag.offsetX - dx, -1, 1),
+      offsetY: clamp(drag.offsetY - dy, -1, 1),
+    }));
+  }
+
+  function endDrag() {
+    dragRef.current = null;
   }
 
   return (
@@ -119,9 +159,9 @@ export function MockupTool({
         <div className="flex items-start gap-2 rounded-xl border border-line bg-paper/40 p-3 text-[11px] leading-relaxed text-muted">
           <Layers className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <p>
-            These are stylised canvas scenes rather than stock photography. Your
-            uploaded artwork is placed with cover or contain fitting, and the
-            final PNG is generated on this device.
+            These are stylised canvas scenes rather than stock photography. Drag
+            the preview to position the artwork, use the zoom slider to scale
+            it, and choose 1×, 2× or 3× for the download quality.
           </p>
         </div>
       </div>
@@ -130,20 +170,48 @@ export function MockupTool({
         <div className="overflow-hidden rounded-xl border border-ink/10 bg-card">
           <div className="flex items-center justify-between border-b border-line bg-paper/60 px-3 py-2">
             <span className="mono-label text-muted">Mockup preview</span>
-            {result?.meta && (
-              <span className="rounded-full bg-lime/60 px-2 py-0.5 font-mono text-[9px]">
-                {result.meta}
-              </span>
-            )}
+            <div className="flex items-center gap-2">
+              {result?.meta && (
+                <span className="rounded-full bg-lime/60 px-2 py-0.5 font-mono text-[9px]">
+                  {result.meta}
+                </span>
+              )}
+              {result && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    update("zoom", 1);
+                    update("offsetX", 0);
+                    update("offsetY", 0);
+                    update("artworkFit", "contain");
+                  }}
+                  className="text-[10px] text-muted underline decoration-line underline-offset-2 hover:text-ink"
+                >
+                  Fit artwork
+                </button>
+              )}
+            </div>
           </div>
-          <div className="dot-grid flex min-h-[340px] items-center justify-center bg-paper/50 p-3">
+          <div className="dot-grid relative flex min-h-[340px] items-center justify-center bg-paper/50 p-3">
             {result?.previewUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={result.previewUrl}
-                alt="Rendered mockup"
-                className="max-h-[560px] w-full rounded-lg object-contain shadow-sm"
-              />
+              <div
+                className="relative w-full cursor-grab touch-none active:cursor-grabbing"
+                onPointerDown={startDrag}
+                onPointerMove={dragArtwork}
+                onPointerUp={endDrag}
+                onPointerCancel={endDrag}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={result.previewUrl}
+                  alt="Rendered mockup"
+                  className="max-h-[560px] w-full rounded-lg object-contain shadow-sm"
+                  draggable={false}
+                />
+                <span className="pointer-events-none absolute left-2 top-2 inline-flex items-center gap-1.5 rounded-full bg-ink/75 px-2.5 py-1 text-[9px] font-medium text-paper backdrop-blur-sm">
+                  <Move className="h-3 w-3" /> Drag to position
+                </span>
+              </div>
             ) : (
               <div className="text-center">
                 <ImageIcon className="mx-auto h-8 w-8 text-muted/40" />

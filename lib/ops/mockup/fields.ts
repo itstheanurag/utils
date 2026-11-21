@@ -37,10 +37,74 @@ const check = (key: string, label: string, defaultValue = false): Field => ({
   defaultValue,
 });
 
-const scene = [
+const scene: Field[] = [
   color("background", "Scene colour", "#e9e4d6"),
   color("background2", "Scene gradient", "#cfc8b8"),
   range("shadow", "Ambient shadow", 0.5),
+  range("zoom", "Artwork zoom", 1, 1, 4, 0.01),
+  range("offsetX", "Horizontal position", 0, -1, 1, 0.01),
+  range("offsetY", "Vertical position", 0, -1, 1, 0.01),
+  {
+    key: "artworkFit",
+    label: "Artwork fit",
+    type: "select",
+    defaultValue: "cover",
+    options: [
+      { value: "cover", label: "Cover — fill the frame" },
+      { value: "contain", label: "Contain — show the whole image" },
+    ],
+    help: "Choose Contain when the image is being cropped.",
+  },
+  {
+    key: "exportScale",
+    label: "Download quality",
+    type: "select",
+    defaultValue: "1",
+    options: [
+      { value: "1", label: "1× — standard" },
+      { value: "2", label: "2× — high quality" },
+      { value: "3", label: "3× — print" },
+    ],
+  },
+  {
+    key: "outputSize",
+    label: "Output size",
+    type: "select",
+    defaultValue: "artwork",
+    options: [
+      { value: "artwork", label: "Match artwork — original size" },
+      { value: "template", label: "Scene — 1600×1200" },
+      { value: "square", label: "Square — 1200×1200" },
+      { value: "custom", label: "Custom size" },
+    ],
+    help: "Match artwork keeps the uploaded image's width and height.",
+  },
+  {
+    key: "outputWidth",
+    label: "Custom width",
+    type: "number",
+    defaultValue: 0,
+    min: 0,
+    suffix: "px",
+  },
+  {
+    key: "outputHeight",
+    label: "Custom height",
+    type: "number",
+    defaultValue: 0,
+    min: 0,
+    suffix: "px",
+  },
+  {
+    key: "fit",
+    label: "Scene fit",
+    type: "select",
+    defaultValue: "contain",
+    options: [
+      { value: "contain", label: "Contain — show the whole scene" },
+      { value: "fill", label: "Fill — crop scene edges" },
+    ],
+  },
 ];
 
 const social = [
