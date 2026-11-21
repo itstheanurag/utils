@@ -6,10 +6,10 @@ import { CategoryIcon } from "@/components/icon";
 import { GridFillers } from "@/components/grid-fillers";
 import { categories, categoryBySlug, toolsInCategory } from "@/lib/registry";
 import { categoryTheme } from "@/lib/site/category-theme";
-import { toolCardBackground } from "@/lib/site/tool-tint";
 import { canonicalToolSlug } from "@/lib/seo/seo-canonical";
 import { guidesForCategory } from "@/lib/seo/seo-pages";
 import { CategoryToolChooser } from "@/components/category-tool-chooser";
+import { FaqGrid } from "@/components/editorial/tables";
 
 type Params = { slug: string };
 
@@ -240,15 +240,12 @@ export default async function CategoryPage({
           </div>
         </div>
 
-        <ul className="collapsed-grid list-none grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((tool, index) => (
+        <ul className="collapsed-grid list-none grid-cols-1 border-x border-dashed border-line sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((tool) => (
             <li key={tool.slug} className="min-w-0">
               <Link
                 href={`/tools/${canonicalToolSlug(tool.slug)}`}
                 className="group flex h-full w-full flex-col bg-white p-4 text-left transition-colors hover:bg-paper-2/50"
-                style={{
-                  backgroundImage: toolCardBackground(theme, index),
-                }}
               >
                 <span className="flex w-full items-start justify-between gap-2">
                   <span
@@ -409,25 +406,7 @@ export default async function CategoryPage({
         </div>
       </section>
 
-      <section id="faq" aria-labelledby="faq-heading">
-        <div className="px-5 py-6 sm:px-8 lg:px-10">
-          <h2 id="faq-heading" className="serif text-3xl tracking-[-0.03em]">
-            {category.name} tool questions
-          </h2>
-        </div>
-        <ul className="collapsed-grid list-none grid-cols-1 border-x border-dashed border-ink/20 sm:grid-cols-2">
-          {faqs.map((faq) => (
-            <li key={faq.question} className="min-w-0">
-              <div className="h-full bg-white p-4">
-                <h3 className="text-[12.5px] font-medium">{faq.question}</h3>
-                <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">
-                  {faq.answer}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <FaqGrid faqs={faqs} title={`${category.name} tool questions`} />
 
       <section className="px-5 py-6 sm:px-8 lg:px-10">
         <h2 className="serif text-2xl tracking-[-0.03em]">Keep wandering</h2>
