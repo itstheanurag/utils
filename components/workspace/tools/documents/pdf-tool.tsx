@@ -20,6 +20,7 @@ import {
   RunButton,
   StatusLine,
 } from "../../shared/ui";
+import { ToolEditorModal } from "../../shared/tool-editor-modal";
 import { downloadBlob, formatBytes } from "@/lib/utils";
 import { PdfPreview } from "./pdf-preview";
 
@@ -364,69 +365,33 @@ export function PdfTool({ tool }: { tool: Tool }) {
         </p>
       </div>
 
-      {typeof document !== "undefined" &&
-        createPortal(
-          editorOpen && files.length > 0 ? (
-            <div className="fixed inset-0 z-[95] flex items-center justify-center p-3 sm:p-6">
-              <button
-                type="button"
-                aria-label="Close editor"
-                onClick={() => setEditorOpen(false)}
-                className="absolute inset-0 bg-ink/45 backdrop-blur-[3px]"
-              />
+      <ToolEditorModal
+        open={editorOpen && files.length > 0}
+        onClose={() => setEditorOpen(false)}
+        title={tool.name}
+        titleId="pdf-editor-title"
+        subtitle={files.map((file) => file.name).join(" · ")}
+        icon={<FileText className="h-4 w-4" aria-hidden="true" />}
+        maxWidthClass="sm:w-[min(92vw,1440px)]"
+        bodyClassName="grid grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_380px] lg:overflow-hidden"
+      >
+        <div className="flex min-h-[42dvh] flex-col border-b border-line lg:min-h-0 lg:border-b-0 lg:border-r">
+          {isImages ? (
+            <ImagePreview files={files} />
+          ) : (
+            <PdfPreview
+              sources={(tool.op === "sign"
+                ? files.filter(isPdfFile)
+                : files
+              ).map((file) => ({
+                file,
+                label: file.name,
+              }))}
+            />
+          )}
+        </div>
 
-              <div
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="pdf-editor-title"
-                className="tool-dialog relative flex h-[calc(100dvh-1.5rem)] w-full min-w-0 flex-col rounded-2xl overflow-hidden border border-ink/15 bg-paper shadow-[0_40px_120px_-30px_rgba(20,21,15,0.6)] sm:h-[min(88vh,940px)] sm:w-[min(92vw,1440px)] sm:rounded-2xl"
-              >
-                <header className="flex shrink-0 items-center justify-between gap-3 border-b border-ink/15 bg-card/80 px-3 py-2.5 sm:px-5">
-                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink text-lime">
-                      <FileText className="h-4 w-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <h2
-                        id="pdf-editor-title"
-                        className="truncate text-[13px] font-medium"
-                      >
-                        {tool.name}
-                      </h2>
-                      <p className="truncate font-mono text-[10px] text-muted">
-                        {files.map((file) => file.name).join(" · ")}
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    ref={closeRef}
-                    type="button"
-                    onClick={() => setEditorOpen(false)}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-muted transition hover:bg-paper-2 hover:text-ink"
-                    aria-label="Close editor"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </header>
-
-                <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_380px] lg:overflow-hidden">
-                  <div className="flex min-h-[45vh] flex-col border-b border-line lg:min-h-0 lg:border-b-0 lg:border-r">
-                    {isImages ? (
-                      <ImagePreview files={files} />
-                    ) : (
-                      <PdfPreview
-                        sources={(tool.op === "sign"
-                          ? files.filter(isPdfFile)
-                          : files
-                        ).map((file) => ({
-                          file,
-                          label: file.name,
-                        }))}
-                      />
-                    )}
-                  </div>
-
-                  <aside className="hide-scrollbar min-h-0 space-y-4 overflow-y-auto p-4">
+        <aside className="hide-scrollbar min-h-0 space-y-4 overscroll-contain overflow-y-auto p-4">
                     <div className="space-y-2">
                       <p className="mono-label text-muted">
                         {tool.op === "sign"
@@ -531,12 +496,7 @@ export function PdfTool({ tool }: { tool: Tool }) {
                       Processed on this device. Nothing is uploaded.
                     </p>
                   </aside>
-                </div>
-              </div>
-            </div>
-          ) : null,
-          document.body,
-        )}
+      </ToolEditorModal>
     </>
   );
 }

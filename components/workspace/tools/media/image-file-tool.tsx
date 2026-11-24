@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Download,
   Image as ImageIcon,
@@ -15,6 +13,7 @@ import {
 import type { Tool } from "@/lib/registry";
 import type { ImageOutput } from "@/lib/ops/image-ops";
 import { FileDrop } from "@/components/workspace/shared/ui";
+import { ToolEditorModal } from "@/components/workspace/shared/tool-editor-modal";
 import { StudioOutputCard } from "@/components/studio/studio-output";
 import { formatBytes, loadImage } from "@/lib/utils";
 import { ImageTool } from "./image-tool";
@@ -30,8 +29,6 @@ export function ImageFileTool({ tool }: { tool: Tool }) {
   const [meta, setMeta] = useState<ImageMeta | null>(null);
   const [preview, setPreview] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const reduce = useReducedMotion();
 
   const multiple = Boolean(tool.multiple);
   const first = files[0];
@@ -76,28 +73,6 @@ export function ImageFileTool({ tool }: { tool: Tool }) {
       URL.revokeObjectURL(url);
     };
   }, [first]);
-
-  useEffect(() => {
-    if (!open) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  function chooseFile(next: File | undefined) {
-    if (next) {
-      setFiles([next]);
-      setResult(null);
-    }
-  }
 
   function clear() {
     setFiles([]);
@@ -155,7 +130,7 @@ export function ImageFileTool({ tool }: { tool: Tool }) {
               : "PNG, JPG, WebP or GIF · nothing is uploaded"
           }
         />
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="hidden gap-2 sm:grid sm:grid-cols-3">
           {[
             {
               icon: ImagePlus,
@@ -244,117 +219,42 @@ export function ImageFileTool({ tool }: { tool: Tool }) {
 
       {!open && result && <StudioOutputCard output={result} />}
 
-      {typeof document !== "undefined" &&
-        createPortal(
-          <AnimatePresence>
-            {open && (
-              <motion.div
-                key="image-editor-modal"
-                className="fixed inset-0 z-[95] flex items-center justify-center p-3 sm:p-6"
-                initial={reduce ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={reduce ? undefined : { opacity: 0 }}
-                transition={{ duration: reduce ? 0 : 0.18 }}
-              >
-                <motion.button
-                  type="button"
-                  aria-label="Close editor"
-                  onClick={() => setOpen(false)}
-                  initial={reduce ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={reduce ? undefined : { opacity: 0 }}
-                  className="absolute inset-0 bg-ink/45 backdrop-blur-[3px]"
-                />
-
-                <motion.div
-                  role="dialog"
-                  aria-modal="true"
-                  aria-labelledby="image-editor-title"
-                  initial={reduce ? false : { opacity: 0, scale: 0.975, y: 10 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={reduce ? undefined : { opacity: 0, scale: 0.985, y: 6 }}
-                  transition={
-                    reduce
-                      ? { duration: 0 }
-                      : {
-                          type: "spring",
-                          stiffness: 360,
-                          damping: 34,
-                          mass: 0.8,
-                        }
-                  }
-                  className="tool-dialog relative flex max-h-[calc(100dvh-1.5rem)] w-full min-w-0 flex-col rounded-2xl overflow-hidden border border-ink/15 bg-paper shadow-[0_40px_120px_-30px_rgba(20,21,15,0.6)] sm:max-h-[min(88dvh,920px)] sm:w-[min(92vw,1280px)] sm:rounded-2xl"
-                >
-                  <header className="flex shrink-0 items-center justify-between gap-3 border-b border-ink/15 bg-card/80 px-3 py-2.5 sm:px-5">
-                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink text-lime">
-                        <ImageIcon className="h-4 w-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <h2
-                          id="image-editor-title"
-                          className="truncate text-[13px] font-medium"
-                        >
-                          {tool.name}
-                        </h2>
-                        <p className="truncate font-mono text-[10px] text-muted">
-                          {first.name} · {detail}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => inputRef.current?.click()}
-                        aria-label="Replace image"
-                        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border border-line bg-card px-2.5 py-1.5 text-[10px] font-medium text-muted transition hover:border-ink/30 hover:text-ink"
-                      >
-                        <RefreshCw className="h-3 w-3" />
-                        <span className="hidden sm:inline">Replace</span>
-                      </button>
-                      <button
-                        ref={closeRef}
-                        type="button"
-                        onClick={() => setOpen(false)}
-                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-muted transition hover:bg-paper-2 hover:text-ink"
-                        aria-label="Close editor"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </header>
-
-                  <div className="hide-scrollbar min-h-0 overflow-y-auto p-3 sm:p-5">
-                    {tool.op === "crop" ? (
-                      <ImageCropTool
-                        tool={tool}
-                        initialFile={first}
-                        hideUpload
-                        onResult={setResult}
-                      />
-                    ) : tool.op === "resize" ? (
-                      <ImageResizeTool
-                        tool={tool}
-                        initialFile={first}
-                        hideUpload
-                        onResult={setResult}
-                      />
-                    ) : (
-                      <ImageTool
-                        tool={tool}
-                        initialFiles={files}
-                        hideUpload
-                        onResult={setResult}
-                      />
-                    )}
-                  </div>
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>,
-          document.body,
+      <ToolEditorModal
+        open={open}
+        onClose={() => setOpen(false)}
+        title={tool.name}
+        titleId="image-editor-title"
+        subtitle={detail ? `${first.name} · ${detail}` : first.name}
+        icon={<ImageIcon className="h-4 w-4" aria-hidden="true" />}
+        onReplace={() => inputRef.current?.click()}
+        replaceLabel="Replace"
+        fitContent
+        maxWidthClass="sm:w-[min(92vw,1280px)]"
+        bodyClassName="overflow-y-auto p-3 sm:p-5"
+      >
+        {tool.op === "crop" ? (
+          <ImageCropTool
+            tool={tool}
+            initialFile={first}
+            hideUpload
+            onResult={setResult}
+          />
+        ) : tool.op === "resize" ? (
+          <ImageResizeTool
+            tool={tool}
+            initialFile={first}
+            hideUpload
+            onResult={setResult}
+          />
+        ) : (
+          <ImageTool
+            tool={tool}
+            initialFiles={files}
+            hideUpload
+            onResult={setResult}
+          />
         )}
+      </ToolEditorModal>
 
       <p className="flex items-center gap-1.5 text-[10px] text-muted">
         <Sparkles className="h-3 w-3 text-lime-deep" />
