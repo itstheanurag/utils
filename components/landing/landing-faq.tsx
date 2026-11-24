@@ -15,27 +15,27 @@ export function LandingFaq() {
     <section
       id="faq"
       aria-labelledby="landing-faq-heading"
-      className="scroll-mt-4 border-b border-dashed border-ink/20 px-5 py-10 sm:px-8 lg:px-10"
+      className="scroll-mt-16 border-b border-dashed border-ink/20 px-5 py-10 sm:px-8 lg:scroll-mt-4 lg:px-10"
     >
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+      <div className="grid gap-7 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
         <div>
           <p className="mono-label text-brand">Questions</p>
           <h2
             id="landing-faq-heading"
-            className="serif mt-2 text-3xl leading-none tracking-[-0.03em] sm:text-4xl"
+            className="serif mt-2 text-balance text-3xl leading-none tracking-[-0.03em] sm:text-4xl"
           >
             The short answers
           </h2>
-          <p className="mt-4 max-w-sm text-[12.5px] leading-relaxed text-muted">
+          <p className="mt-4 max-w-sm text-[13.5px] leading-relaxed text-muted sm:text-[12.5px]">
             The important things about pricing, privacy and where the work
             happens. The full FAQ covers formats, browsers and limits.
           </p>
           <Link
             href="/faq"
-            className="mt-5 inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink transition hover:text-brand"
+            className="mt-4 inline-flex min-h-[40px] items-center gap-1.5 text-[12.5px] font-semibold text-ink transition-colors hover:text-brand sm:mt-5 sm:min-h-0 sm:text-[12px]"
           >
             Read the full FAQ
-            <ArrowUpRight className="h-3.5 w-3.5" />
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
 
@@ -53,14 +53,14 @@ export function LandingFaq() {
                     onClick={() => setOpen(isOpen ? null : index)}
                     aria-expanded={isOpen}
                     aria-controls={`landing-faq-panel-${index}`}
-                    className="flex w-full items-center justify-between gap-5 py-4 text-left transition-colors hover:text-brand"
+                    className="flex w-full items-center justify-between gap-4 py-4 text-left transition-colors hover:text-brand active:opacity-75 sm:gap-5"
                   >
-                    <span className="text-[13px] font-medium leading-relaxed">
+                    <span className="text-[14px] font-medium leading-relaxed sm:text-[13.5px]">
                       {faq.question}
                     </span>
                     <span
                       className={cn(
-                        "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition",
+                        "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-150 sm:h-7 sm:w-7",
                         isOpen
                           ? "border-ink bg-ink text-paper"
                           : "border-line bg-white text-muted",
@@ -85,12 +85,12 @@ export function LandingFaq() {
                       }
                       exit={reduce ? undefined : { height: 0, opacity: 0 }}
                       transition={{
-                        duration: reduce ? 0 : 0.24,
-                        ease: [0.2, 0.8, 0.2, 1],
+                        duration: reduce ? 0 : 0.22,
+                        ease: [0.23, 1, 0.32, 1],
                       }}
                       className="overflow-hidden"
                     >
-                      <p className="pb-4 pr-12 text-[12.5px] leading-relaxed text-muted">
+                      <p className="pb-4 pr-2 text-[13.5px] leading-relaxed text-muted sm:pr-12 sm:text-[13px]">
                         {faq.answer}
                       </p>
                     </motion.div>
