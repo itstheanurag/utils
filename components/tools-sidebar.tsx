@@ -1,9 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { Check, ChevronDown, ChevronRight, LayoutGrid, X } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  ChevronRight,
+  LayoutGrid,
+  Search,
+  X,
+} from "lucide-react";
 import { CategoryIcon } from "./icon";
 import { cn } from "@/lib/utils";
 import {
@@ -39,6 +46,17 @@ export function ToolsSidebar({
   const shelfMenuRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const [shelfMenuOpen, setShelfMenuOpen] = useState(false);
+  const [filter, setFilter] = useState("");
+
+  const visibleTools = useMemo(() => {
+    const q = filter.trim().toLowerCase();
+    if (!q) return tools;
+    return tools.filter(
+      (tool) =>
+        tool.name.toLowerCase().includes(q) ||
+        tool.description.toLowerCase().includes(q),
+    );
+  }, [filter, tools]);
 
   useEffect(() => {
     if (!shelfMenuOpen) return;
@@ -134,7 +152,7 @@ export function ToolsSidebar({
                     <p className="px-2 pb-1.5 pt-1 font-mono text-[9px] uppercase tracking-[0.12em] text-muted/60">
                       Switch shelf
                     </p>
-                    <div className="max-h-[420px] overflow-y-auto">
+                    <div className="max-h-[420px] overscroll-contain overflow-y-auto">
                       {categories.map((item) => {
                         const itemTheme = categoryTheme(item.slug);
                         const active = item.slug === category.slug;
@@ -193,27 +211,51 @@ export function ToolsSidebar({
       {/* Tool list */}
       <nav
         aria-label={`${category.name} tools`}
-        className="hide-scrollbar min-h-0 flex-1 overflow-y-auto px-2.5 pb-2.5 pt-1.5"
+        className="hide-scrollbar min-h-0 flex-1 overscroll-contain overflow-y-auto px-2.5 pb-2.5 pt-1.5"
       >
+        {tools.length > 8 && (
+          <div className="mb-2 px-1 pt-1">
+            <div className="flex items-center gap-2 rounded-lg border border-line bg-white px-2.5 py-1.5">
+              <Search className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
+              <input
+                type="search"
+                value={filter}
+                onChange={(event) => setFilter(event.target.value)}
+                placeholder={`Filter ${category.name.toLowerCase()}…`}
+                aria-label={`Filter ${category.name} tools`}
+                className="w-full bg-transparent text-[13px] placeholder:text-muted/60 sm:text-[11.5px]"
+              />
+              {filter && (
+                <button
+                  type="button"
+                  onClick={() => setFilter("")}
+                  aria-label="Clear filter"
+                  className="rounded p-0.5 text-muted hover:text-ink"
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         <div className="flex items-center justify-between px-1.5 pb-1 pt-1">
-          <span className="mono-label text-[9px] text-muted/60">Tools</span>
-          <span className="font-mono text-[9px] text-muted/50">
-            {tools.length}
+          <span className="mono-label text-[9px] text-muted">Tools</span>
+          <span className="font-mono text-[9.5px] tabular-nums text-muted">
+            {visibleTools.length}
           </span>
         </div>
 
         <ul className="mt-1 space-y-0.5">
-          {tools.map((tool, index) => {
+          {visibleTools.map((tool, index) => {
             const active = tool.slug === activeToolSlug;
-            const href = active
-              ? `/category/${category.slug}`
-              : `/tools/${tool.slug}`;
 
             return (
               <li key={tool.slug} ref={active ? activeItemRef : undefined}>
                 <MotionLink
-                  href={href}
-                  aria-current={active ? "true" : undefined}
+                  href={`/tools/${tool.slug}`}
+                  onClick={() => onClose?.()}
+                  aria-current={active ? "page" : undefined}
                   initial={false}
                   whileHover={reduce ? undefined : { x: 2 }}
                   transition={
@@ -227,7 +269,7 @@ export function ToolsSidebar({
                         }
                   }
                   className={cn(
-                    "group relative flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-paper-2/60",
+                    "group relative flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-paper-2/60 sm:py-2",
                     active ? "text-ink" : "text-muted hover:text-ink",
                   )}
                 >
@@ -254,10 +296,10 @@ export function ToolsSidebar({
 
                   <span
                     className={cn(
-                      "relative flex h-5 w-5 shrink-0 items-center justify-center rounded-md border font-mono text-[9px] transition-colors",
+                      "relative flex h-5 w-5 shrink-0 items-center justify-center rounded-md border font-mono text-[9px] tabular-nums transition-colors",
                       active
                         ? "border-transparent text-white"
-                        : "border-ink/10 bg-white/50 text-muted/55 group-hover:border-ink/20 group-hover:text-muted",
+                        : "border-ink/10 bg-white/50 text-muted/65 group-hover:border-ink/20 group-hover:text-muted",
                     )}
                     style={
                       active

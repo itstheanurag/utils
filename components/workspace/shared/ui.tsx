@@ -37,7 +37,7 @@ export function FieldInput({
           </span>
         )}
         {field.type === "range" && (
-          <span className="font-mono text-[10px] text-muted">
+          <span className="font-mono text-[10px] tabular-nums text-muted">
             {String(value ?? field.defaultValue)}
             {field.suffix ? ` ${field.suffix}` : ""}
           </span>
@@ -176,6 +176,15 @@ export function FileDrop({
       />
       {!(hideDropZone && files.length > 0) && (
         <div
+          role="button"
+          tabIndex={0}
+          onClick={() => inputRef.current?.click()}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              inputRef.current?.click();
+            }
+          }}
           onDragOver={(event) => {
             event.preventDefault();
             setDragging(true);
@@ -187,30 +196,26 @@ export function FileDrop({
             addFiles(event.dataTransfer.files);
           }}
           className={cn(
-            "depth-inset relative flex flex-col items-center justify-center rounded-2xl border border-dashed text-center transition",
-            compact ? "px-4 py-5" : "px-5 py-10",
+            "depth-inset relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed text-center transition-[border-color,background-color,transform] duration-150 active:scale-[0.995]",
+            compact ? "px-4 py-5" : "px-5 py-8 sm:py-10",
             dragging
               ? "border-ink bg-lime/20"
               : "border-ink/20 bg-paper/60 hover:border-ink/40 hover:bg-paper",
           )}
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/10 bg-card">
-            <Upload className="h-4 w-4" />
+            <Upload className="h-4 w-4" aria-hidden="true" />
           </span>
           <p className="mt-3 text-sm font-medium">{label}</p>
-          <p className="mt-1 text-[11px] text-muted">
-            or{" "}
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              className="underline decoration-lime decoration-2 underline-offset-2 hover:text-ink"
-            >
+          <p className="mt-1 text-[12px] text-muted sm:text-[11px]">
+            Tap to{" "}
+            <span className="font-medium text-ink underline decoration-lime decoration-2 underline-offset-2">
               browse files
-            </button>
+            </span>
             {hint ? ` · ${hint}` : ""}
           </p>
           {multiple && (
-            <p className="mt-1 text-[10px] text-muted">
+            <p className="mt-1 text-[10.5px] text-muted">
               You can add more than one.
             </p>
           )}
@@ -223,35 +228,37 @@ export function FileDrop({
               key={`${file.name}-${index}`}
               className="flex items-center gap-2 rounded-lg border border-line bg-card px-3 py-2 text-xs"
             >
-              <FileUp className="h-3.5 w-3.5 shrink-0 text-muted" />
+              <FileUp className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate">{file.name}</span>
-              <span className="shrink-0 font-mono text-[10px] text-muted">
+              <span className="shrink-0 font-mono text-[10px] tabular-nums text-muted">
                 {formatBytes(file.size)}
               </span>
               {hideDropZone && (
                 <button
                   type="button"
                   onClick={() => inputRef.current?.click()}
-                  className="shrink-0 text-[10px] text-muted underline decoration-line underline-offset-2 hover:text-ink"
+                  className="shrink-0 px-1 py-1 text-[11px] text-muted underline decoration-line underline-offset-2 hover:text-ink"
                 >
                   Replace
                 </button>
               )}
               <button
+                type="button"
                 onClick={() =>
                   onFiles(files.filter((_, itemIndex) => itemIndex !== index))
                 }
-                className="rounded p-0.5 text-muted hover:text-ink"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-paper-2 hover:text-ink"
                 aria-label={`Remove ${file.name}`}
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
           ))}
           {multiple && (
             <button
+              type="button"
               onClick={() => onFiles([])}
-              className="text-[10px] text-muted underline decoration-line underline-offset-2 hover:text-ink"
+              className="py-1 text-[11px] text-muted underline decoration-line underline-offset-2 hover:text-ink"
             >
               Clear all
             </button>
@@ -272,6 +279,7 @@ export function CopyButton({
   const [copied, setCopied] = useState(false);
   return (
     <button
+      type="button"
       onClick={async () => {
         const ok = await copyText(text);
         if (ok) {
@@ -279,10 +287,14 @@ export function CopyButton({
           setTimeout(() => setCopied(false), 1600);
         }
       }}
-      className="depth-raised inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-[11px] font-medium transition hover:border-ink/30 disabled:opacity-50"
+      className="depth-raised inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-[11.5px] font-medium transition-[border-color,transform] duration-150 hover:border-ink/30 active:scale-[0.96] disabled:opacity-50 sm:min-h-0 sm:px-2.5 sm:text-[11px]"
       disabled={!text}
     >
-      {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+      {copied ? (
+        <Check className="h-3.5 w-3.5 sm:h-3 sm:w-3" aria-hidden="true" />
+      ) : (
+        <Copy className="h-3.5 w-3.5 sm:h-3 sm:w-3" aria-hidden="true" />
+      )}
       {copied ? "Copied" : label}
     </button>
   );
@@ -299,11 +311,12 @@ export function DownloadTextButton({
 }) {
   return (
     <button
+      type="button"
       onClick={() => downloadText(text, filename, mime)}
       disabled={!text}
-      className="depth-raised inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-[11px] font-medium transition hover:border-ink/30 disabled:opacity-50"
+      className="depth-raised inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-[11.5px] font-medium transition-[border-color,transform] duration-150 hover:border-ink/30 active:scale-[0.96] disabled:opacity-50 sm:min-h-0 sm:px-2.5 sm:text-[11px]"
     >
-      <Download className="h-3 w-3" /> Download
+      <Download className="h-3.5 w-3.5 sm:h-3 sm:w-3" aria-hidden="true" /> Download
     </button>
   );
 }
@@ -393,6 +406,8 @@ export function StatusLine({
   if (!loading && !error && !success) return null;
   return (
     <div
+      role={error ? "alert" : "status"}
+      aria-live="polite"
       className={cn(
         "flex items-start gap-2 rounded-lg border px-3 py-2.5 text-xs leading-relaxed",
         error
@@ -401,9 +416,10 @@ export function StatusLine({
       )}
     >
       {loading ? (
-        <Loader2 className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin" />
+        <Loader2 className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
       ) : (
         <span
+          aria-hidden="true"
           className={cn(
             "mt-1 h-1.5 w-1.5 shrink-0 rounded-full",
             error ? "bg-coral" : "bg-lime-deep",
@@ -434,7 +450,7 @@ export function RunButton({
       type="button"
       onClick={onClick}
       disabled={loading || disabled}
-      className="depth-ink relative inline-flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-ink px-5 text-sm font-medium text-paper hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-50"
+      className="depth-ink relative inline-flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-ink px-5 text-sm font-medium text-paper transition-[background-color,transform] duration-150 hover:bg-ink-soft active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
     >
       {bar !== null && bar > 0 && (
         <span
@@ -444,7 +460,7 @@ export function RunButton({
         />
       )}
       <span className="relative flex items-center justify-center gap-2">
-        {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+        {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
         {children}
       </span>
     </button>
