@@ -117,7 +117,7 @@ export function ImageFilterGallery({
 }) {
   return (
     <div
-      className="grid grid-cols-2 gap-3 [&_button]:min-w-0 [&_button]:rounded-lg [&_button]:border [&_button]:border-line [&_button]:bg-card [&_button]:p-1 [&_button]:text-left [&_button]:text-muted [&_button[aria-pressed=true]]:border-brand [&_button[aria-pressed=true]]:bg-brand-soft [&_button[aria-pressed=true]]:text-brand [&_img]:h-[72px] [&_img]:w-full [&_img]:rounded [&_img]:bg-paper-2 [&_img]:object-cover [&_span]:block [&_span]:px-1 [&_span]:pt-2 [&_span]:pb-1 [&_span]:text-[11px]"
+      className="grid grid-cols-2 gap-3 [&_button]:min-w-0 [&_button]:rounded-lg [&_button]:border [&_button]:border-line [&_button]:bg-card [&_button]:p-1 [&_button]:text-left [&_button]:text-muted [&_button]:transition-[border-color,transform] [&_button]:duration-150 [&_button]:active:scale-[0.97] [&_button[aria-pressed=true]]:border-brand [&_button[aria-pressed=true]]:bg-brand-soft [&_button[aria-pressed=true]]:text-brand [&_img]:h-[72px] [&_img]:w-full [&_img]:rounded [&_img]:bg-paper-2 [&_img]:object-cover [&_span]:block [&_span]:px-1 [&_span]:pt-2 [&_span]:pb-1 [&_span]:text-[11px]"
       aria-label="Photo filters"
     >
       {IMAGE_FILTERS.map((filter) => (
@@ -149,14 +149,17 @@ export function ImageBorderPreview({
   useEffect(() => {
     const target = ref.current;
     if (!target) return;
-    const rendered = renderImageBorder(
-      image,
-      { borderWidth, borderRadius, borderStyle, color, color2 },
-      1400,
-    );
-    target.width = rendered.width;
-    target.height = rendered.height;
-    target.getContext("2d")?.drawImage(rendered, 0, 0);
+    const frame = requestAnimationFrame(() => {
+      const rendered = renderImageBorder(
+        image,
+        { borderWidth, borderRadius, borderStyle, color, color2 },
+        1200,
+      );
+      target.width = rendered.width;
+      target.height = rendered.height;
+      target.getContext("2d")?.drawImage(rendered, 0, 0);
+    });
+    return () => cancelAnimationFrame(frame);
   }, [image, borderWidth, borderRadius, borderStyle, color, color2]);
   return (
     <canvas

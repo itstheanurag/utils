@@ -26,7 +26,7 @@ export function BackgroundPicker({
     const selected = findBackgroundPreset(value ?? "");
     return selected?.kind === "wallpaper"
       ? backgroundFamily(selected)
-      : "Ribbons";
+      : "Studio";
   });
   return (
     <section aria-label="Background presets" className="space-y-3">
@@ -67,14 +67,14 @@ export function BackgroundPicker({
           aria-label="Wallpaper style"
           className="flex flex-wrap gap-1"
         >
-          {["Ribbons", "Aurora", "Mesh", "Landscape"].map((f) => (
+          {["Studio", "Ribbons", "Aurora", "Mesh", "Landscape"].map((f) => (
             <button
               type="button"
               key={f}
               aria-pressed={family === f}
               onClick={() => setFamily(f)}
               className={cn(
-                "rounded-full border px-2 py-1 text-[10px]",
+                "rounded-full border px-2.5 py-1 text-[10px] transition-colors active:scale-[0.96]",
                 family === f
                   ? "border-brand/30 bg-brand-soft text-brand"
                   : "border-line text-muted hover:text-ink",
@@ -88,9 +88,12 @@ export function BackgroundPicker({
       {tab === "color" ? (
         <div className="flex flex-wrap gap-2">
           {[
+            "#141311",
+            "#1c212b",
+            "#172521",
+            "#2a1c17",
             "#f4ede4",
             "#ffffff",
-            "#202020",
             "#e7b6c7",
             "#b8d6cf",
             "#c8cff4",
@@ -100,7 +103,10 @@ export function BackgroundPicker({
               type="button"
               aria-label={`Background ${c}`}
               onClick={() => onColor?.(c)}
-              className="size-8 rounded-full border border-line"
+              className={cn(
+                "size-8 rounded-full border border-line transition-transform duration-150 active:scale-[0.94]",
+                color?.toLowerCase() === c && "ring-2 ring-brand ring-offset-2 ring-offset-paper",
+              )}
               style={{ background: c }}
             />
           ))}
@@ -130,7 +136,7 @@ export function BackgroundPicker({
               aria-pressed={value === p.id}
               onClick={() => onChange(p.id)}
               className={cn(
-                "relative aspect-square rounded-lg border border-ink/10 bg-cover transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+                "relative aspect-square rounded-lg border border-ink/10 bg-cover transition-transform duration-150 hover:scale-105 active:scale-[0.95]",
                 value === p.id &&
                   "ring-2 ring-brand ring-offset-2 ring-offset-paper",
               )}

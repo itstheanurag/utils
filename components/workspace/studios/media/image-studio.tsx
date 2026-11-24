@@ -814,7 +814,9 @@ export function ImageStudio({
             : action === "adjust"
               ? ["brightness", "contrast", "saturation"].some(
                   (key) => Number(activeValues[key] ?? 100) !== 100,
-                )
+                ) ||
+                Number(activeValues.warmth ?? 0) !== 0 ||
+                Number(activeValues.hue ?? 0) !== 0
               : [
                   "filter",
                   "filter-vintage",

@@ -43,7 +43,28 @@ const extra: typeof wallpapers = [
   ["oasis", "Oasis", ["#cdf8ff", "#a3e9ef", "#b2f1e1", "#edffdc"]],
   ["copper", "Copper", ["#ffeadc", "#f7cfbb", "#f4d4c9", "#fff3e0"]],
 ];
+const studioWallpapers: [string, string, [string, string, string, string]][] = [
+  ["obsidian", "Obsidian", ["#0d1017", "#1e293b", "#38bdf8", "#6366f1"]],
+  ["midnight-ember", "Midnight ember", ["#140d0b", "#361812", "#c2410c", "#f59e0b"]],
+  ["carbon-sage", "Carbon sage", ["#0d1614", "#1b332c", "#10b981", "#6ee7b7"]],
+  ["velvet-noir", "Velvet noir", ["#130e1c", "#321f4d", "#a855f7", "#f472b6"]],
+  ["slate-ocean", "Slate ocean", ["#0b1523", "#163556", "#0ea5e9", "#67e8f9"]],
+  ["espresso", "Espresso", ["#17110d", "#3a271c", "#d97706", "#fde68a"]],
+  ["nordic-dusk", "Nordic dusk", ["#171c28", "#2d374e", "#818cf8", "#c7d2fe"]],
+  ["forest-mist", "Forest mist", ["#0f1a15", "#1f3d30", "#34d399", "#a7f3d0"]],
+  ["terracotta-clay", "Terracotta clay", ["#241410", "#6c2c1b", "#ea580c", "#fdba74"]],
+  ["rose-noir", "Rose noir", ["#1d1018", "#4d1d36", "#ec4899", "#f9a8d4"]],
+  ["graphite", "Graphite", ["#141417", "#27272c", "#52525b", "#a1a1aa"]],
+  ["warm-paper", "Warm paper", ["#f7f1e8", "#eee2d2", "#e2ccb2", "#fbf8f3"]],
+];
 export const BACKGROUND_PRESETS: BackgroundPreset[] = [
+  ...studioWallpapers.map(([id, name, colors]) => ({
+    id,
+    name,
+    colors,
+    kind: "wallpaper" as const,
+    variant: 4,
+  })),
   ...[...wallpapers, ...extra].map(([id, name, colors], i) => ({
     id,
     name: i % 4 === 0 ? RIBBON_DESIGNS[Math.floor(i / 4)].name : name,
@@ -60,6 +81,13 @@ export const BACKGROUND_PRESETS: BackgroundPreset[] = [
     design: i + 8,
     colors: [...wallpapers, ...extra][(i * 3 + 1) % 32][2],
   })),
+  ...studioWallpapers.slice(0, 6).map(([id, name, colors]) => ({
+    id: `gradient-${id}`,
+    name: `${name} gradient`,
+    colors,
+    kind: "gradient" as const,
+    variant: 0,
+  })),
   ...[...wallpapers, ...extra].slice(0, 12).map(([id, name, colors]) => ({
     id: `gradient-${id}`,
     name: `${name} gradient`,
@@ -73,7 +101,7 @@ export const findBackgroundPreset = (id: string) =>
 export const backgroundFamily = (p: BackgroundPreset) =>
   p.kind === "gradient"
     ? "Gradients"
-    : ["Ribbons", "Aurora", "Mesh", "Landscape"][p.variant];
+    : ["Ribbons", "Aurora", "Mesh", "Landscape", "Studio"][p.variant];
 type Layer =
   | {
       type: "path";
@@ -165,6 +193,39 @@ function layers(p: BackgroundPreset): Layer[] {
         angle: 0,
         color: c[2],
         opacity: 0.65,
+      },
+    ];
+  if (p.variant === 4)
+    return [
+      {
+        type: "glow",
+        x: 180,
+        y: 120,
+        rx: 640,
+        ry: 480,
+        angle: -0.25,
+        color: c[2],
+        opacity: 0.42,
+      },
+      {
+        type: "glow",
+        x: 840,
+        y: 590,
+        rx: 680,
+        ry: 500,
+        angle: 0.2,
+        color: c[3],
+        opacity: 0.34,
+      },
+      {
+        type: "glow",
+        x: 520,
+        y: 340,
+        rx: 520,
+        ry: 380,
+        angle: 0,
+        color: c[1],
+        opacity: 0.55,
       },
     ];
   return [
