@@ -43,7 +43,7 @@ Site-wide configuration and presentation helpers:
 
 - `category-theme.ts`, `tool-tint.ts`
 - `recent-tools.ts`
-- `studio-access.ts`, `studio-router.ts`
+- `studio-router.ts`
 - `partners.ts`
 
 ## `content/`

@@ -8,7 +8,6 @@ import { CategoryIcon } from "./icon";
 import { GridFillers } from "./grid-fillers";
 import { LandingCatalog, type CatalogItem } from "./landing-catalog";
 import { categoryTheme } from "@/lib/site/category-theme";
-import { STUDIOS_ENABLED } from "@/lib/site/studio-access";
 import { cn, hexToRgba } from "@/lib/utils";
 
 type Mode = "shelves" | "studios";
@@ -197,7 +196,7 @@ export function BrowseShelves({
 }) {
   const [mode, setMode] = useState<Mode>("shelves");
   const reduce = useReducedMotion();
-  const showStudios = STUDIOS_ENABLED && mode === "studios";
+  const showStudios = mode === "studios";
 
   return (
     <section id="shelf" className="scroll-mt-4">
@@ -211,52 +210,50 @@ export function BrowseShelves({
             </h2>
           </div>
 
-          {STUDIOS_ENABLED && (
-            <div
-              className="depth-inset inline-flex w-fit shrink-0 items-center rounded-lg border border-dashed border-ink/25 bg-white p-0.5"
-              role="tablist"
-              aria-label="Catalogue view"
-            >
-              {(
-                [
-                  ["shelves", "Shelves"],
-                  ["studios", "Studios"],
-                ] as const
-              ).map(([value, label]) => {
-                const active = mode === value;
-                return (
-                  <motion.button
-                    key={value}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setMode(value)}
-                    whileHover={reduce ? undefined : { scale: 1.03 }}
-                    whileTap={reduce ? undefined : { scale: 0.97 }}
-                    transition={{ type: "spring", stiffness: 420, damping: 28 }}
-                    className={cn(
-                      "relative rounded-md px-3.5 py-1.5 text-[11px] font-medium transition-colors",
-                      active ? "text-paper" : "text-muted hover:text-ink",
-                    )}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="catalogue-mode"
-                        aria-hidden="true"
-                        className="depth-ink absolute inset-0 rounded-md bg-ink"
-                        transition={
-                          reduce
-                            ? { duration: 0 }
-                            : { type: "spring", stiffness: 420, damping: 38 }
-                        }
-                      />
-                    )}
-                    <span className="relative">{label}</span>
-                  </motion.button>
-                );
-              })}
-            </div>
-          )}
+          <div
+            className="depth-inset inline-flex w-fit shrink-0 items-center rounded-lg border border-dashed border-ink/25 bg-white p-0.5"
+            role="tablist"
+            aria-label="Catalogue view"
+          >
+            {(
+              [
+                ["shelves", "Shelves"],
+                ["studios", "Studios"],
+              ] as const
+            ).map(([value, label]) => {
+              const active = mode === value;
+              return (
+                <motion.button
+                  key={value}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setMode(value)}
+                  whileHover={reduce ? undefined : { scale: 1.03 }}
+                  whileTap={reduce ? undefined : { scale: 0.97 }}
+                  transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                  className={cn(
+                    "relative rounded-md px-3.5 py-1.5 text-[11px] font-medium transition-colors",
+                    active ? "text-paper" : "text-muted hover:text-ink",
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="catalogue-mode"
+                      aria-hidden="true"
+                      className="depth-ink absolute inset-0 rounded-md bg-ink"
+                      transition={
+                        reduce
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 420, damping: 38 }
+                      }
+                    />
+                  )}
+                  <span className="relative">{label}</span>
+                </motion.button>
+              );
+            })}
+          </div>
         </div>
 
         <p className="mt-3 max-w-xl text-[12px] leading-relaxed text-muted">
