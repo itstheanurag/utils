@@ -40,7 +40,7 @@ export function VideoWorkspace({
     <div
       data-video-workspace
       data-layout={variant}
-      className="flex min-h-[700px] flex-col bg-paper text-ink lg:data-[layout=page]:h-dvh lg:data-[layout=page]:min-h-0 lg:data-[layout=page]:overflow-hidden [&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40 [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-brand"
+      className="flex min-h-[700px] flex-col bg-paper text-ink lg:data-[layout=page]:h-dvh lg:data-[layout=page]:min-h-0 lg:data-[layout=page]:overflow-hidden [&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40"
     >
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-dashed border-line px-4 py-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">

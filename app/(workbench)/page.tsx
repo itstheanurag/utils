@@ -9,11 +9,8 @@ import { HomeShowcase } from "@/components/landing/home-showcase";
 import { LandingFaq } from "@/components/landing/landing-faq";
 import { HoneycombIcons } from "@/components/landing/honeycomb-icons";
 import { LandingStudios } from "@/components/landing/landing-studios";
-import { PartnerShelf } from "@/components/partner-shelf";
-import { partners } from "@/lib/site/partners";
 import { categoryTheme } from "@/lib/site/category-theme";
 import { landingFaqs } from "@/lib/site/landing-faqs";
-import { STUDIOS_ENABLED } from "@/lib/site/studio-access";
 
 import {
   TOOL_COUNT,
@@ -77,15 +74,13 @@ export default function HomePage() {
 
       <CategoryWheel shelves={shelves} />
 
-      {STUDIOS_ENABLED && <LandingStudios />}
+      <LandingStudios />
 
       <HomeShowcase
         tools={popular}
         shelves={shelves.slice(0, 9)}
         totalTools={TOOL_COUNT}
       />
-
-      <PartnerShelf partners={partners} />
 
       <LandingFaq />
 
@@ -94,12 +89,12 @@ export default function HomePage() {
           <HoneycombIcons className="absolute right-0 top-0 hidden translate-x-1/2 -translate-y-1/2 lg:block" />
           <div className="relative max-w-2xl">
             <p className="mono-label text-brand">Start anywhere</p>
-            <h2 className="serif mt-2 text-4xl leading-[0.95] tracking-[-0.035em] sm:text-5xl">
+            <h2 className="serif mt-2 text-balance text-4xl leading-[0.95] tracking-[-0.035em] sm:text-5xl">
               One tab.
               <br />
               Every small job.
             </h2>
-            <p className="mt-4 max-w-xl text-[13px] leading-relaxed text-muted">
+            <p className="mt-4 max-w-xl text-[14px] leading-relaxed text-muted sm:text-[13.5px]">
               Open a tool, finish the job and close the tab. No account, no
               upload step and no waiting for a server. If something is missing,
               ask for it.
@@ -107,14 +102,14 @@ export default function HomePage() {
             <div className="mt-6 flex flex-wrap gap-2.5">
               <Link
                 href="/tools"
-                className="depth-ink inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-[12px] font-semibold text-paper transition hover:bg-ink-soft"
+                className="depth-ink inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-[13px] font-semibold text-paper transition-[background-color,transform] duration-150 hover:bg-ink-soft active:scale-[0.97] sm:min-h-0 sm:text-[12px]"
               >
                 Browse all {TOOL_COUNT} tools
-                <ArrowUpRight className="h-3.5 w-3.5" />
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex items-center rounded-xl border border-line bg-white px-4 py-2.5 text-[12px] font-medium text-muted transition hover:border-ink/30 hover:text-ink"
+                className="inline-flex min-h-[44px] items-center rounded-xl border border-line bg-white px-4 py-2.5 text-[13px] font-medium text-muted transition-[border-color,color,transform] duration-150 hover:border-ink/30 hover:text-ink active:scale-[0.97] sm:min-h-0 sm:text-[12px]"
               >
                 Request a tool
               </Link>

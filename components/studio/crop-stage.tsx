@@ -412,7 +412,7 @@ export function CropStage({
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
           onKeyDown={onKeyDown}
-          className="relative touch-none select-none focus-visible:ring-2 focus-visible:ring-ink/30"
+          className="relative touch-none select-none"
           style={{ width: displayW, height: displayH }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}

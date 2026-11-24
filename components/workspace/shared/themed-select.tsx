@@ -38,11 +38,11 @@ export function ThemedSelect({
         options.findIndex((option) => option.value === value),
       ),
     );
-    const close = (event: MouseEvent) => {
+    const close = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
-    window.addEventListener("mousedown", close);
-    return () => window.removeEventListener("mousedown", close);
+    window.addEventListener("pointerdown", close);
+    return () => window.removeEventListener("pointerdown", close);
   }, [open, options, value]);
 
   function choose(index: number) {
@@ -118,7 +118,7 @@ export function ThemedSelect({
           role="listbox"
           aria-label={ariaLabel}
           className={cn(
-            "absolute left-0 right-0 z-50 max-h-64 overflow-auto rounded-xl border border-ink/15 bg-card p-1.5 shadow-[0_18px_45px_-18px_rgba(20,21,15,0.45)]",
+            "absolute left-0 right-0 z-50 max-h-64 overscroll-contain overflow-auto rounded-xl border border-ink/15 bg-card p-1.5 shadow-[0_18px_45px_-18px_rgba(20,21,15,0.45)]",
             side === "top" ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]",
           )}
         >
@@ -133,7 +133,7 @@ export function ThemedSelect({
                 onMouseEnter={() => setActive(index)}
                 onClick={() => choose(index)}
                 className={cn(
-                  "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] transition",
+                  "flex min-h-[40px] w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors sm:min-h-0",
                   active === index
                     ? "bg-ink text-paper"
                     : "text-ink hover:bg-paper-2",

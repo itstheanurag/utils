@@ -74,7 +74,7 @@ export function VideoComparison({
           if (open) pause();
           setOpen(!open);
         }}
-        className="inline-flex items-center gap-2 text-xs font-medium text-ink focus-visible:outline-2 focus-visible:outline-brand"
+        className="inline-flex items-center gap-2 text-xs font-medium text-ink"
       >
         <Columns2 className="size-4 text-brand" />
         {open ? "Hide comparison" : "Compare before / after"}

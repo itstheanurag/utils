@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StudioWorkspace } from "@/components/studio/studio-page";
 import { STUDIO_KINDS, type StudioKind } from "@/lib/site/studio-router";
-import { STUDIOS_ENABLED } from "@/lib/site/studio-access";
 
 type Params = { kind: string };
 
@@ -54,8 +53,7 @@ export default async function StudioPage({
   params: Promise<Params>;
 }) {
   const { kind } = await params;
-  if (!STUDIOS_ENABLED || !STUDIO_KINDS.includes(kind as StudioKind))
-    notFound();
+  if (!STUDIO_KINDS.includes(kind as StudioKind)) notFound();
 
   return <StudioWorkspace kind={kind as StudioKind} />;
 }

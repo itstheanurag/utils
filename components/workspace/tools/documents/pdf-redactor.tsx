@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { FileDrop, RunButton, StatusLine } from "../../shared/ui";
+import { ToolEditorModal } from "../../shared/tool-editor-modal";
 import {
   redactPdf,
   type RedactionMap,
@@ -326,94 +327,59 @@ export function PdfRedactor() {
         </div>
       </div>
 
-      {typeof document !== "undefined" &&
-        createPortal(
-          editorOpen && file ? (
-            <div className="fixed inset-0 z-[95] flex items-center justify-center p-3 sm:p-6">
-              <button
-                type="button"
-                aria-label="Close redactor"
-                onClick={() => setEditorOpen(false)}
-                className="absolute inset-0 bg-ink/45 backdrop-blur-[3px]"
-              />
-
-              <div
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="pdf-redactor-title"
-                className="tool-dialog relative flex h-[calc(100dvh-1.5rem)] w-full min-w-0 flex-col rounded-2xl overflow-hidden border border-ink/15 bg-paper shadow-[0_40px_120px_-30px_rgba(20,21,15,0.6)] sm:h-[min(88vh,940px)] sm:w-[min(92vw,1440px)] sm:rounded-2xl"
-              >
-                <header className="flex shrink-0 items-center justify-between gap-3 border-b border-ink/15 bg-card/80 px-3 py-2.5 sm:px-5">
-                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink text-lime">
-                      <FileText className="h-4 w-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <h2
-                        id="pdf-redactor-title"
-                        className="truncate text-[13px] font-medium"
-                      >
-                        Redact PDF
-                      </h2>
-                      <p className="truncate font-mono text-[10px] text-muted">
-                        {file.name}
-                      </p>
-                    </div>
-                  </div>
+      <ToolEditorModal
+        open={Boolean(editorOpen && file)}
+        onClose={() => setEditorOpen(false)}
+        title="Redact PDF"
+        titleId="pdf-redactor-title"
+        subtitle={file?.name}
+        icon={<FileText className="h-4 w-4" aria-hidden="true" />}
+        maxWidthClass="sm:w-[min(92vw,1440px)]"
+        bodyClassName="overflow-y-auto p-3 sm:p-4"
+      >
+        {file && (
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-card px-3 py-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <FileText className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
+                  <span className="truncate text-[11px] font-medium">
+                    {file.name}
+                  </span>
+                  <span className="shrink-0 font-mono text-[9.5px] tabular-nums text-muted">
+                    {formatBytes(file.size)}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1">
                   <button
-                    ref={closeRef}
                     type="button"
-                    onClick={() => setEditorOpen(false)}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-muted transition hover:bg-paper-2 hover:text-ink"
-                    aria-label="Close redactor"
+                    onClick={() =>
+                      setPageNumber((value) => Math.max(1, value - 1))
+                    }
+                    disabled={pageNumber <= 1}
+                    className="flex h-9 w-9 items-center justify-center rounded-md border border-line text-muted transition-colors hover:text-ink active:scale-[0.95] disabled:opacity-30 sm:h-7 sm:w-7"
+                    aria-label="Previous page"
                   >
-                    <X className="h-4 w-4" />
+                    <ChevronLeft className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                   </button>
-                </header>
-
-                <div className="hide-scrollbar min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
-                  <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-                    <div className="space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-card px-3 py-2">
-                        <div className="flex min-w-0 items-center gap-2">
-                          <FileText className="h-3.5 w-3.5 shrink-0 text-muted" />
-                          <span className="truncate text-[11px] font-medium">
-                            {file.name}
-                          </span>
-                          <span className="shrink-0 font-mono text-[9px] text-muted">
-                            {formatBytes(file.size)}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setPageNumber((value) => Math.max(1, value - 1))
-                            }
-                            disabled={pageNumber <= 1}
-                            className="rounded-md border border-line p-1 text-muted transition hover:text-ink disabled:opacity-30"
-                            aria-label="Previous page"
-                          >
-                            <ChevronLeft className="h-3.5 w-3.5" />
-                          </button>
-                          <span className="min-w-[60px] text-center font-mono text-[10px] text-muted">
-                            {pageNumber} / {pageCount || "…"}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setPageNumber((value) =>
-                                Math.min(pageCount, value + 1),
-                              )
-                            }
-                            disabled={!pageCount || pageNumber >= pageCount}
-                            className="rounded-md border border-line p-1 text-muted transition hover:text-ink disabled:opacity-30"
-                            aria-label="Next page"
-                          >
-                            <ChevronRight className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </div>
+                  <span className="min-w-[60px] text-center font-mono text-[10.5px] tabular-nums text-muted">
+                    {pageNumber} / {pageCount || "…"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPageNumber((value) =>
+                        Math.min(pageCount, value + 1),
+                      )
+                    }
+                    disabled={!pageCount || pageNumber >= pageCount}
+                    className="flex h-9 w-9 items-center justify-center rounded-md border border-line text-muted transition-colors hover:text-ink active:scale-[0.95] disabled:opacity-30 sm:h-7 sm:w-7"
+                    aria-label="Next page"
+                  >
+                    <ChevronRight className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
 
                       <div
                         ref={hostRef}
@@ -587,12 +553,8 @@ export function PdfRedactor() {
                       </p>
                     </div>
                   </div>
-                </div>
-              </div>
-            </div>
-          ) : null,
-          document.body,
         )}
+      </ToolEditorModal>
     </>
   );
 }

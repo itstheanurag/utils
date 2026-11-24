@@ -84,51 +84,59 @@ export function SearchCommand() {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center px-4 pt-[10vh] sm:pt-[14vh]"
+      className="fixed inset-0 z-[100] flex items-start justify-center px-3 pt-[max(env(safe-area-inset-top),1rem)] sm:px-4 sm:pt-[14vh]"
       role="dialog"
       aria-modal="true"
       aria-label="Search all tools"
     >
       <button
+        type="button"
         className="absolute inset-0 bg-ink/35 backdrop-blur-[3px]"
         onClick={() => setOpen(false)}
         aria-label="Close search"
       />
       <div className="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-ink/15 bg-card shadow-[0_40px_100px_-20px_rgba(20,21,15,0.45)]">
-        <div className="flex items-center gap-3 border-b border-line px-4 py-3.5">
-          <Search className="h-4 w-4 shrink-0 text-muted" />
+        <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+          <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
           <input
             ref={inputRef}
+            type="search"
+            name="tool-search"
+            autoComplete="off"
+            spellCheck={false}
+            enterKeyHint="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={`Search ${TOOL_COUNT} tools…`}
-            className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted/70"
+            className="w-full bg-transparent text-base outline-none placeholder:text-muted/70 focus-visible:outline-none sm:text-[15px]"
             aria-label="Search tools"
           />
           <button
+            type="button"
             onClick={() => setOpen(false)}
-            className="rounded-md p-1.5 text-muted hover:bg-paper-2 hover:text-ink"
-            aria-label="Close"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-paper-2 hover:text-ink active:scale-[0.96]"
+            aria-label="Close search"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
         {!query && (
-          <div className="flex flex-wrap gap-2 border-b border-line bg-paper/60 px-4 py-3">
+          <div className="flex flex-wrap items-center gap-2 border-b border-line bg-paper/60 px-4 py-3">
             <span className="mono-label py-1 text-muted">Try</span>
             {QUICK.map((item) => (
               <button
                 key={item}
+                type="button"
                 onClick={() => setQuery(item)}
-                className="rounded-full border border-line bg-card px-2.5 py-1 text-xs text-muted hover:border-ink/30 hover:text-ink"
+                className="rounded-full border border-line bg-card px-3 py-1.5 text-xs text-muted transition-[border-color,color,transform] duration-150 hover:border-ink/30 hover:text-ink active:scale-[0.97]"
               >
                 {item}
               </button>
             ))}
           </div>
         )}
-        <div className="max-h-[52vh] overflow-y-auto p-2">
+        <div className="max-h-[min(52dvh,420px)] overscroll-contain overflow-y-auto p-2">
           {results.length ? (
             results.map((tool, index) => (
               <Link
@@ -137,13 +145,13 @@ export function SearchCommand() {
                 onClick={() => setOpen(false)}
                 onMouseEnter={() => setActive(index)}
                 className={cn(
-                  "relative flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors duration-200",
+                  "relative flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors duration-150 active:bg-paper-2",
                   active === index ? "bg-paper-2" : "hover:bg-paper-2/60",
                 )}
               >
                 <span
                   className={cn(
-                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors duration-200",
+                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150",
                     active === index
                       ? "border-ink/15 bg-white"
                       : "border-line bg-paper",
@@ -160,8 +168,8 @@ export function SearchCommand() {
                   </span>
                   <span
                     className={cn(
-                      "block truncate text-xs transition-colors duration-200",
-                      active === index ? "text-ink/60" : "text-muted",
+                      "block truncate text-xs transition-colors duration-150",
+                      active === index ? "text-ink/70" : "text-muted",
                     )}
                   >
                     {categoryBySlug.get(tool.category)?.name} ·{" "}
@@ -169,15 +177,16 @@ export function SearchCommand() {
                   </span>
                 </span>
                 <ArrowUpRight
+                  aria-hidden="true"
                   className={cn(
-                    "h-4 w-4 shrink-0 transition-colors duration-200",
+                    "h-4 w-4 shrink-0 transition-colors duration-150",
                     active === index ? "text-brand" : "text-muted",
                   )}
                 />
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "absolute inset-y-2 left-0 w-[2px] rounded-full bg-brand transition-opacity duration-200",
+                    "absolute inset-y-2 left-0 w-[2px] rounded-full bg-brand transition-opacity duration-150",
                     active === index ? "opacity-100" : "opacity-0",
                   )}
                 />
@@ -198,7 +207,7 @@ export function SearchCommand() {
           )}
         </div>
         <div className="flex items-center justify-between border-t border-line bg-paper/60 px-4 py-2.5 text-[11px] text-muted">
-          <span>↑↓ to navigate · ↵ to open</span>
+          <span className="hidden sm:inline">↑↓ to navigate · ↵ to open</span>
           <span>{CATEGORY_COUNT} categories · runs in your browser</span>
         </div>
       </div>

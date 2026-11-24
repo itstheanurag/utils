@@ -29,6 +29,7 @@ import {
   FileDrop,
   RunButton,
 } from "@/components/workspace/shared/ui";
+import { ToolEditorModal } from "@/components/workspace/shared/tool-editor-modal";
 import { StudioOutputCard } from "@/components/studio/studio-output";
 import { formatTime, VideoTimeline } from "@/components/studio/video-timeline";
 import { RANGE_OPS } from "@/lib/ops/studio";
@@ -844,93 +845,25 @@ export function VideoFileTool({ tool }: { tool: Tool }) {
 
       {!open && result && <StudioOutputCard output={result} />}
 
-      {typeof document !== "undefined" &&
-        createPortal(
-          <AnimatePresence>
-            {open && src && (
-              <motion.div
-                key="video-editor-modal"
-                className="fixed inset-0 z-[95] flex items-center justify-center p-3 sm:p-6"
-                initial={reduce ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={reduce ? undefined : { opacity: 0 }}
-                transition={{ duration: reduce ? 0 : 0.18 }}
-              >
-                <motion.button
-                  type="button"
-                  aria-label="Close editor"
-                  onClick={closeEditor}
-                  initial={reduce ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={reduce ? undefined : { opacity: 0 }}
-                  className="absolute inset-0 bg-ink/45 backdrop-blur-[3px]"
-                />
-
-                <motion.div
-                  role="dialog"
-                  aria-modal="true"
-                  aria-labelledby="video-editor-title"
-                  initial={reduce ? false : { opacity: 0, scale: 0.975, y: 10 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={reduce ? undefined : { opacity: 0, scale: 0.985, y: 6 }}
-                  transition={
-                    reduce
-                      ? { duration: 0 }
-                      : {
-                          type: "spring",
-                          stiffness: 360,
-                          damping: 34,
-                          mass: 0.8,
-                        }
-                  }
-                  className="tool-dialog relative flex h-[calc(100dvh-1.5rem)] w-full min-w-0 flex-col rounded-2xl overflow-hidden border border-ink/15 bg-paper shadow-[0_40px_120px_-30px_rgba(20,21,15,0.6)] sm:h-[min(85vh,920px)] sm:w-[min(85vw,1360px)] sm:rounded-2xl"
-                >
-                  <header className="flex shrink-0 items-center justify-between gap-3 border-b border-ink/15 bg-card/80 px-3 py-2.5 sm:px-5">
-                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink text-lime">
-                        <Scissors className="h-4 w-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <h2
-                          id="video-editor-title"
-                          className="truncate text-[13px] font-medium"
-                        >
-                          {title}
-                        </h2>
-                        <p className="truncate font-mono text-[10px] text-muted">
-                          {file.name} · {detail}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      <span className="mr-1 hidden rounded-full bg-lime/70 px-2.5 py-1 font-mono text-[10px] text-ink sm:inline">
-                        {rangeMode
-                          ? `${selection.toFixed(1)}s selected`
-                          : formatTime(duration)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => inputRef.current?.click()}
-                        aria-label="Replace video"
-                        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border border-line bg-card px-2.5 py-1.5 text-[10px] font-medium text-muted transition hover:border-ink/30 hover:text-ink"
-                      >
-                        <RefreshCw className="h-3 w-3" />
-                        <span className="hidden sm:inline">Replace</span>
-                      </button>
-                      <button
-                        ref={closeRef}
-                        type="button"
-                        onClick={closeEditor}
-                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-muted transition hover:bg-paper-2 hover:text-ink"
-                        aria-label="Close editor"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </header>
-
-                  <div className="hide-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto p-3 sm:p-4 lg:overflow-hidden lg:p-5">
+      <ToolEditorModal
+        open={Boolean(open && src)}
+        onClose={closeEditor}
+        title={title}
+        titleId="video-editor-title"
+        subtitle={detail ? `${file.name} · ${detail}` : file.name}
+        icon={<Scissors className="h-4 w-4" aria-hidden="true" />}
+        onReplace={() => inputRef.current?.click()}
+        replaceLabel="Replace"
+        headerExtra={
+          <span className="mr-1 hidden rounded-full bg-lime/70 px-2.5 py-1 font-mono text-[10px] tabular-nums text-ink sm:inline">
+            {rangeMode
+              ? `${selection.toFixed(1)}s selected`
+              : formatTime(duration)}
+          </span>
+        }
+        maxWidthClass="sm:w-[min(90vw,1360px)]"
+        bodyClassName="flex flex-col overflow-y-auto p-3 sm:p-4 lg:overflow-hidden lg:p-5"
+      >
                     <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[minmax(0,1fr)_auto]">
                       <div className="order-1 flex min-h-0 flex-col overflow-hidden rounded-2xl border border-ink/10 bg-card lg:col-start-1 lg:row-start-1">
                         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-line bg-paper/60 px-3 py-2">
@@ -1425,13 +1358,7 @@ export function VideoFileTool({ tool }: { tool: Tool }) {
                         </div>
                       </div>
                     </div>
-                  </div>
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>,
-          document.body,
-        )}
+      </ToolEditorModal>
     </div>
   );
 }

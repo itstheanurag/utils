@@ -68,7 +68,7 @@ export function StudioExportDialog({
     Number(quality);
   const qualityPercent = Math.round(qualityValue * 100);
   const choiceClass =
-    "cursor-pointer rounded-xl border text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-wait";
+    "cursor-pointer rounded-xl border text-left transition-colors disabled:cursor-wait";
   const selectedClass =
     "border-brand/60 bg-brand-soft text-ink ring-1 ring-brand/15";
   const idleClass =
@@ -260,7 +260,7 @@ export function StudioExportDialog({
                       ?.id ?? String(value),
                   );
                 }}
-                className="mb-3 h-6 w-full cursor-pointer accent-brand focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
+                className="mb-3 h-6 w-full cursor-pointer accent-brand"
               />
               <div className="flex flex-wrap gap-2">
                 {config.qualities.map((item) => (

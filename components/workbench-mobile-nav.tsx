@@ -91,13 +91,13 @@ export function MobileWorkbenchNav({
                 ? { duration: 0 }
                 : { type: "spring", stiffness: 380, damping: 40, mass: 0.9 }
             }
-            className="absolute inset-y-0 left-0 flex w-[min(88vw,340px)] flex-col border-r border-ink/25 bg-paper pb-[env(safe-area-inset-bottom)] shadow-[24px_0_70px_-40px_rgba(20,21,15,0.55)] outline-none"
+            className="absolute inset-y-0 left-0 flex w-[min(88vw,340px)] flex-col border-r border-ink/25 bg-paper pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-[24px_0_70px_-40px_rgba(20,21,15,0.55)] outline-none"
           >
             {panel === "categories" ? (
               <>
                 <div className="flex shrink-0 items-center justify-between border-b border-dashed border-ink/20 px-4 py-3.5">
                   <div>
-                    <p className="mono-label text-[9px] tracking-[0.16em] text-muted/60">
+                    <p className="mono-label text-[9.5px] tracking-[0.16em] text-muted">
                       Browse
                     </p>
                     <p className="serif mt-1 text-[24px] leading-none tracking-[-0.02em]">
@@ -107,15 +107,18 @@ export function MobileWorkbenchNav({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="rounded-md p-2 text-muted transition hover:bg-paper-2 hover:text-ink"
+                    className="flex h-10 w-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-paper-2 hover:text-ink active:scale-[0.95]"
                     aria-label="Close shelves"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
 
                 {/* Close on tap so the drawer never lingers over the next page. */}
-                <div className="flex min-h-0 flex-1 flex-col" onClick={onClose}>
+                <div
+                  className="flex min-h-0 flex-1 flex-col overscroll-contain"
+                  onClick={onClose}
+                >
                   <SidebarCategories
                     items={catalog}
                     activeSlug={activeCategorySlug}
