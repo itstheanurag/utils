@@ -1,4 +1,5 @@
 import { paintBackgroundPreset } from "../../studio/background-presets";
+import { imageFilterCss } from "../image/filters";
 import { parseSubtitles } from "../subtitle-ops";
 
 export type Composition = {
@@ -6,6 +7,8 @@ export type Composition = {
   frame: string;
   padding: number;
   radius: number;
+  shadow: number;
+  filter: string;
   background: string;
   color: string;
   color2: string;
@@ -31,6 +34,8 @@ export const DEFAULT_COMPOSITION: Composition = {
   frame: "none",
   padding: 8,
   radius: 3,
+  shadow: 45,
+  filter: "original",
   background: "color",
   color: "#f4ede4",
   color2: "#c2410c",
@@ -130,45 +135,95 @@ export function drawComposition(
   ctx.restore();
   const crop = cropRect(video.videoWidth, video.videoHeight, c);
   const framed = c.frame !== "none";
-  const pad = framed ? (Math.min(w, h) * c.padding) / 100 : 0;
+  const hasBackdrop =
+    c.background !== "color" || c.ratio !== "original" || framed;
+  const pad = hasBackdrop ? (Math.min(w, h) * c.padding) / 100 : 0;
   const chrome = c.frame === "browser" ? h * 0.045 : 0;
+  const glass = c.frame === "glass" ? Math.max(8, Math.min(w, h) * 0.016) : 0;
   const scale = Math.min(
-    (w - pad * 2) / crop.width,
-    (h - pad * 2 - chrome) / crop.height,
+    (w - (pad + glass) * 2) / crop.width,
+    (h - (pad + glass) * 2 - chrome) / crop.height,
   );
   const dw = crop.width * scale,
     dh = crop.height * scale,
     x = (w - dw) / 2,
     y = (h - dh - chrome) / 2 + chrome;
-  if (framed) {
+  const cornerRadius = hasBackdrop ? (Math.min(dw, dh) * c.radius) / 100 : 0;
+  const shadowStrength = Math.max(0, Math.min(100, c.shadow ?? 45)) / 100;
+
+  if (c.frame === "glass" && glass > 0) {
     ctx.save();
-    ctx.shadowColor = "#00000066";
-    ctx.shadowBlur = w * 0.025;
-    ctx.shadowOffsetY = h * 0.015;
-    ctx.fillStyle = c.frame === "browser" ? "#ffffff" : "#202020";
+    if (shadowStrength > 0) {
+      ctx.shadowColor = `rgba(0,0,0,${(0.38 * shadowStrength).toFixed(3)})`;
+      ctx.shadowBlur = w * 0.03 * shadowStrength;
+      ctx.shadowOffsetY = h * 0.016 * shadowStrength;
+    }
+    ctx.fillStyle = "rgba(255,255,255,0.22)";
     ctx.beginPath();
     ctx.roundRect(
-      x - 8,
-      y - chrome - 8,
-      dw + 16,
-      dh + chrome + 16,
-      (Math.min(dw, dh) * c.radius) / 100 + 8,
+      x - glass,
+      y - glass,
+      dw + glass * 2,
+      dh + glass * 2,
+      cornerRadius + glass,
+    );
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,0.42)";
+    ctx.lineWidth = Math.max(1.5, w * 0.0015);
+    ctx.beginPath();
+    ctx.roundRect(
+      x - glass,
+      y - glass,
+      dw + glass * 2,
+      dh + glass * 2,
+      cornerRadius + glass,
+    );
+    ctx.stroke();
+    ctx.restore();
+  } else if (framed || (hasBackdrop && shadowStrength > 0)) {
+    ctx.save();
+    if (shadowStrength > 0) {
+      ctx.shadowColor = `rgba(0,0,0,${(0.42 * shadowStrength).toFixed(3)})`;
+      ctx.shadowBlur = w * 0.032 * shadowStrength;
+      ctx.shadowOffsetY = h * 0.018 * shadowStrength;
+    }
+    ctx.fillStyle =
+      c.frame === "browser"
+        ? "#f7f5f0"
+        : c.frame === "device"
+          ? "#18181b"
+          : "rgba(0,0,0,0.01)";
+    const inset = c.frame === "device" ? 8 : c.frame === "browser" ? 0 : 0;
+    ctx.beginPath();
+    ctx.roundRect(
+      x - inset,
+      y - chrome - inset,
+      dw + inset * 2,
+      dh + chrome + inset * 2,
+      cornerRadius + inset,
     );
     ctx.fill();
     ctx.restore();
     if (chrome) {
+      ctx.fillStyle = "rgba(28,24,19,0.08)";
+      ctx.fillRect(x, y - 1, dw, 1);
       ["#ed6a5e", "#f4bf50", "#61c554"].forEach((color, i) => {
         ctx.fillStyle = color;
         ctx.beginPath();
-        ctx.arc(x + 12 + i * 18, y - chrome / 2, 5, 0, Math.PI * 2);
+        ctx.arc(x + 14 + i * 18, y - chrome / 2, 5, 0, Math.PI * 2);
         ctx.fill();
       });
     }
   }
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(x, y, dw, dh, framed ? (Math.min(dw, dh) * c.radius) / 100 : 0);
+  ctx.roundRect(x, y, dw, dh, cornerRadius);
   ctx.clip();
+  const videoFilter = imageFilterCss(c.filter ?? "original");
+  if (videoFilter !== "none") ctx.filter = videoFilter;
   ctx.drawImage(video, crop.x, crop.y, crop.width, crop.height, x, y, dw, dh);
   ctx.restore();
   function text(content: string, y: number, size: number, color: string) {

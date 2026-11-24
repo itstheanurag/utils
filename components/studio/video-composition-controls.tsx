@@ -1,5 +1,6 @@
 "use client";
 import { BackgroundPicker } from "./background-picker";
+import { IMAGE_FILTERS } from "@/lib/ops/image/filters";
 import type { Composition } from "@/lib/ops/video/composition";
 import type { Field } from "@/lib/ops/forms";
 import { FieldInput } from "@/components/workspace/shared/ui";
@@ -114,11 +115,21 @@ export function VideoCompositionControls({
         label: "Frame style",
         type: "select",
         options: [
-          { value: "none", label: "No frame" },
+          { value: "none", label: "Clean" },
           { value: "rounded", label: "Rounded frame" },
+          { value: "glass", label: "Glass bezel" },
           { value: "browser", label: "Browser window" },
           { value: "device", label: "Device bezel" },
         ],
+      },
+      {
+        key: "filter",
+        label: "Colour look",
+        type: "select",
+        options: IMAGE_FILTERS.map(({ id, label }) => ({
+          value: id,
+          label,
+        })),
       },
       {
         key: "padding",
@@ -136,6 +147,15 @@ export function VideoCompositionControls({
         min: 0,
         max: 20,
         step: 1,
+        suffix: "%",
+      },
+      {
+        key: "shadow",
+        label: "Elevation shadow",
+        type: "range",
+        min: 0,
+        max: 100,
+        step: 5,
         suffix: "%",
       },
     ],
@@ -270,6 +290,7 @@ export function VideoCompositionControls({
           }
           onChange={(id) => {
             onChange("background", id ? `preset:${id}` : "color");
+            if (id && value.padding === 0) onChange("padding", 8);
           }}
           color={value.color}
           onColor={(color) => {
