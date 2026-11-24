@@ -21,6 +21,7 @@ import { ToolsSidebar } from "./tools-sidebar";
 import { SiteFooter } from "./site-footer";
 import { CategoryIcon } from "./icon";
 import { MobileWorkbenchNav, type MobilePanel } from "./workbench-mobile-nav";
+import { NavbarSponsors } from "./navbar-sponsors";
 import { openSearch } from "./search";
 import type { CatalogItem } from "./landing-catalog";
 
@@ -114,14 +115,14 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-paper">
-      <div className="relative mx-auto flex w-full max-w-7xl flex-col border-x border-solid border-ink/25 bg-paper lg:h-screen">
+    <div className="min-h-[100dvh] bg-paper">
+      <div className="relative mx-auto flex w-full max-w-7xl flex-col bg-paper lg:h-[100dvh] xl:border-x xl:border-solid xl:border-ink/25">
         {/* Top bar */}
-        <header className="shrink-0 border-b border-solid border-ink/25">
-          <div className="flex w-full items-center gap-4 px-4 py-3 sm:px-6">
+        <header className="sticky top-0 z-40 shrink-0 border-b border-solid border-ink/25 bg-paper/95 pt-[env(safe-area-inset-top)] backdrop-blur-sm lg:static lg:bg-paper lg:backdrop-blur-none">
+          <div className="flex w-full items-center gap-3 px-4 py-2.5 sm:gap-4 sm:px-6 sm:py-3">
             <Link
               href="/"
-              className="group flex shrink-0 items-center gap-2.5"
+              className="group flex shrink-0 items-center gap-2.5 rounded-lg"
               aria-label="utils.sbs home"
             >
               <Image
@@ -130,16 +131,47 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
                 width={40}
                 height={40}
                 priority
-                className="h-9 w-9 object-contain transition duration-200 group-hover:-rotate-3"
+                className="h-9 w-9 object-contain transition-transform duration-200 group-hover:-rotate-3"
               />
               <span className="text-[18px] font-bold tracking-[-0.045em]">
                 utils<span className="text-brand">.sbs</span>
               </span>
             </Link>
-            <div className="ml-auto flex items-center gap-3">
+            <div className="ml-auto flex items-center gap-2 sm:gap-3">
+              {activeCategory && activeTheme && (
+                <button
+                  type="button"
+                  onClick={() => setMobilePanel("tools")}
+                  aria-label={`Browse ${activeCategory.name} tools`}
+                  className="depth-raised inline-flex h-10 max-w-[168px] items-center gap-1.5 rounded-lg border border-dashed border-ink/25 bg-white px-2.5 text-[12px] font-medium text-ink transition-transform duration-150 active:scale-[0.97] lg:hidden"
+                >
+                  <span
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-white"
+                    style={{ background: activeTheme.tile }}
+                  >
+                    <CategoryIcon name={activeCategory.icon} className="h-3 w-3" />
+                  </span>
+                  <span className="truncate">{activeCategory.name}</span>
+                  <span className="shrink-0 font-mono text-[10px] tabular-nums text-muted">
+                    {activeTools.length}
+                  </span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setMobilePanel("categories")}
+                aria-label="Browse tool shelves"
+                className="depth-raised inline-flex h-10 items-center gap-1.5 rounded-lg border border-dashed border-ink/25 bg-white px-2.5 text-[12px] font-medium text-ink transition-transform duration-150 active:scale-[0.97] lg:hidden"
+              >
+                <LayoutGrid className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
+                <span className={activeCategory ? "hidden sm:inline" : undefined}>
+                  Shelves
+                </span>
+              </button>
+              <NavbarSponsors />
               <Link
                 href="/tools"
-                className="hidden text-[11px] text-muted transition hover:text-ink sm:inline"
+                className="hidden text-[12px] font-medium text-muted transition-colors hover:text-ink sm:inline"
               >
                 All {TOOL_COUNT} tools
               </Link>
@@ -148,9 +180,9 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
                 onClick={openSearch}
                 aria-label="Search tools"
                 title="Search tools (⌘K)"
-                className="depth-raised flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-dashed border-ink/25 bg-white text-muted transition hover:border-ink/40 hover:text-ink"
+                className="depth-raised flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-dashed border-ink/25 bg-white text-muted transition-[border-color,color,transform] duration-150 hover:border-ink/40 hover:text-ink active:scale-[0.96] sm:h-8 sm:w-8"
               >
-                <Search className="h-4 w-4" />
+                <Search className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -168,7 +200,7 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
               {/* Rail divider — contained between the header and footer. */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-[284px] hidden w-px border-l border-solid border-ink/25 lg:block"
+                className="pointer-events-none absolute inset-y-0 left-[284px] z-20 hidden w-px border-l border-solid border-ink/25 lg:block"
               />
 
               {/* The selected shelf's tools. Categories are chosen on the

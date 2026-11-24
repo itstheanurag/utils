@@ -22,6 +22,8 @@
   --color-brand-deep: #9a3412;
   --color-brand-soft: #ffedd5;
   --radius-card: 1.25rem;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 * {
@@ -31,6 +33,14 @@
 html {
   scroll-behavior: smooth;
   background: var(--color-paper);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
 }
 
 body {
@@ -50,10 +60,15 @@ body {
 
 button,
 a,
-input,
-textarea,
-select {
-  -webkit-tap-highlight-color: transparent;
+[role="button"],
+summary {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 button:focus,
@@ -69,6 +84,14 @@ textarea:focus-visible,
 select:focus-visible,
 [tabindex]:focus-visible {
   outline: none;
+}
+
+@media (pointer: coarse) {
+  input:not([type="range"]):not([type="checkbox"]):not([type="color"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
 }
 
 .tool-dialog {
@@ -135,14 +158,16 @@ select:focus-visible,
 
 .card-lift {
   transition:
-    transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 200ms ease,
+    transform 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out),
     background-color 200ms ease;
 }
 
-.card-lift:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 40px -24px rgba(20, 21, 15, 0.38);
+@media (hover: hover) and (pointer: fine) {
+  .card-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 40px -24px rgba(20, 21, 15, 0.38);
+  }
 }
 
 /* Subtle physical depth: an inner highlight, an inner shade and a soft
@@ -157,16 +182,18 @@ select:focus-visible,
 
 .depth-raised-hover {
   transition:
-    box-shadow 200ms ease,
+    box-shadow 200ms var(--ease-out),
     background-color 200ms ease;
 }
 
-.depth-raised-hover:hover {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -1px 0 rgba(28, 24, 19, 0.04),
-    0 2px 4px rgba(28, 24, 19, 0.07),
-    0 10px 24px -16px rgba(28, 24, 19, 0.35);
+@media (hover: hover) and (pointer: fine) {
+  .depth-raised-hover:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      inset 0 -1px 0 rgba(28, 24, 19, 0.04),
+      0 2px 4px rgba(28, 24, 19, 0.07),
+      0 10px 24px -16px rgba(28, 24, 19, 0.35);
+  }
 }
 
 .depth-ink {
@@ -176,16 +203,19 @@ select:focus-visible,
     0 1px 1px rgba(28, 24, 19, 0.18),
     0 10px 22px -14px rgba(28, 24, 19, 0.5);
   transition:
-    box-shadow 200ms ease,
-    background-color 200ms ease;
+    box-shadow 200ms var(--ease-out),
+    background-color 200ms ease,
+    transform 150ms var(--ease-out);
 }
 
-.depth-ink:hover {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -2px 5px rgba(0, 0, 0, 0.3),
-    0 2px 3px rgba(28, 24, 19, 0.16),
-    0 14px 28px -16px rgba(28, 24, 19, 0.55);
+@media (hover: hover) and (pointer: fine) {
+  .depth-ink:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      inset 0 -2px 5px rgba(0, 0, 0, 0.3),
+      0 2px 3px rgba(28, 24, 19, 0.16),
+      0 14px 28px -16px rgba(28, 24, 19, 0.55);
+  }
 }
 
 .depth-brand {
@@ -220,16 +250,18 @@ select:focus-visible,
 
 .depth-card-hover {
   transition:
-    box-shadow 220ms ease,
-    transform 220ms ease,
-    background-color 220ms ease;
+    box-shadow 200ms var(--ease-out),
+    transform 160ms var(--ease-out),
+    background-color 200ms ease;
 }
 
-.depth-card-hover:hover {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 2px 4px rgba(28, 24, 19, 0.05),
-    0 16px 32px -24px rgba(28, 24, 19, 0.4);
+@media (hover: hover) and (pointer: fine) {
+  .depth-card-hover:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      0 2px 4px rgba(28, 24, 19, 0.05),
+      0 16px 32px -24px rgba(28, 24, 19, 0.4);
+  }
 }
 
 /* Tool workspaces use the straight border language for fields and results. */
