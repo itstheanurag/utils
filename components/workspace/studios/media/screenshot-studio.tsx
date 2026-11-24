@@ -2299,7 +2299,7 @@ export function ScreenshotStudio({
                   aria-pressed={tool === id}
                   onClick={() => setTool(id)}
                   className={cn(
-                    "rounded-md px-1 py-2 text-[10px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2",
+                    "rounded-md px-1 py-2 text-[10px] font-medium",
                     tool === id
                       ? "bg-ink text-paper"
                       : "text-muted hover:bg-paper-2",
@@ -2709,7 +2709,7 @@ export function ScreenshotStudio({
                         setImageScale(scene.scale);
                       }}
                       className={cn(
-                        "overflow-hidden rounded-lg border text-left transition focus-visible:outline-2 focus-visible:outline-offset-2",
+                        "overflow-hidden rounded-lg border text-left transition",
                         selected
                           ? "border-ink ring-1 ring-ink"
                           : "border-line hover:border-ink/40",

@@ -166,7 +166,7 @@ export function VideoPlayer({
         if (e.key === "ArrowLeft" && videoRef.current)
           videoRef.current.currentTime = Math.max(0, time - 5);
       }}
-      className="flex min-h-[280px] flex-1 basis-0 flex-col overflow-hidden bg-ink text-paper focus-visible:outline-2 focus-visible:outline-brand"
+      className="flex min-h-[280px] flex-1 basis-0 flex-col overflow-hidden bg-ink text-paper"
     >
       <div
         className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden"

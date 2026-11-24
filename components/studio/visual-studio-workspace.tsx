@@ -290,7 +290,7 @@ export function VisualToolGallery({
                   title={item.hint}
                   onClick={() => onSelect(item.id)}
                   className={cn(
-                    "overflow-hidden rounded-lg border text-left transition hover:border-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40",
+                    "overflow-hidden rounded-lg border text-left transition hover:border-ink/40 disabled:cursor-not-allowed disabled:opacity-40",
                     active === item.id
                       ? "border-ink ring-1 ring-ink"
                       : "border-line",
