@@ -3,7 +3,11 @@
 import { useState } from "react";
 import { Captions } from "lucide-react";
 import type { Tool } from "@/lib/registry";
-import { processSubtitle, subtitleFields } from "@/lib/ops/subtitle-ops";
+import {
+  processSubtitle,
+  subtitleFields,
+  subtitleSample,
+} from "@/lib/ops/subtitle-ops";
 import { defaultValues } from "@/lib/ops/forms";
 import {
   FieldInput,
@@ -13,43 +17,10 @@ import {
 } from "../../shared/ui";
 import { readFileAsText } from "@/lib/utils";
 
-const SAMPLE_SRT = `1
-00:00:01,000 --> 00:00:04,200
-A good tool should get out of the way.
-
-2
-00:00:04,400 --> 00:00:08,100
-That is why everything here runs in your browser.
-
-3
-00:00:08,300 --> 00:00:12,000
-No uploads. No accounts. Just the work.`;
-
-const SAMPLE_JSON = `[
-  {
-    "index": 1,
-    "start": 1,
-    "end": 4.2,
-    "text": "A good tool should get out of the way."
-  },
-  {
-    "index": 2,
-    "start": 4.4,
-    "end": 8.1,
-    "text": "That is why everything here runs in your browser."
-  },
-  {
-    "index": 3,
-    "start": 8.3,
-    "end": 12,
-    "text": "No uploads. No accounts. Just the work."
-  }
-]`;
-
 export function SubtitleTool({ tool }: { tool: Tool }) {
   const fields = subtitleFields[tool.op] ?? [];
   const isJsonInput = tool.op === "from-json";
-  const [input, setInput] = useState(isJsonInput ? SAMPLE_JSON : SAMPLE_SRT);
+  const [input, setInput] = useState(() => subtitleSample(tool.op));
   const [second, setSecond] = useState("");
   const [values, setValues] = useState<
     Record<string, string | number | boolean>

@@ -3,6 +3,58 @@ import { toNumber } from "../utils";
 
 export type Cue = { index: number; start: number; end: number; text: string };
 
+export const SAMPLE_SRT = `1
+00:00:01,005 --> 00:00:04,200
+Olá, João!
+こんにちは、世界！
+
+2
+00:00:04,400 --> 00:00:08,100
+That is why everything here runs in your browser.
+
+3
+00:00:08,300 --> 00:00:12,000
+No uploads. No accounts. Just the work.`;
+
+export const SAMPLE_VTT = `WEBVTT
+
+00:00:01.005 --> 00:00:04.200
+Olá, João!
+こんにちは、世界！
+
+00:00:04.400 --> 00:00:08.100
+That is why everything here runs in your browser.
+
+00:00:08.300 --> 00:00:12.000
+No uploads. No accounts. Just the work.`;
+
+export const SAMPLE_SUBTITLE_JSON = `[
+  {
+    "index": 1,
+    "start": 1.005,
+    "end": 4.2,
+    "text": "Olá, João!\\nこんにちは、世界！"
+  },
+  {
+    "index": 2,
+    "start": 4.4,
+    "end": 8.1,
+    "text": "That is why everything here runs in your browser."
+  },
+  {
+    "index": 3,
+    "start": 8.3,
+    "end": 12,
+    "text": "No uploads. No accounts. Just the work."
+  }
+]`;
+
+export function subtitleSample(op: string): string {
+  if (op === "from-json") return SAMPLE_SUBTITLE_JSON;
+  if (op === "vtt-to-srt") return SAMPLE_VTT;
+  return SAMPLE_SRT;
+}
+
 type Options = Record<string, string | number | boolean | undefined>;
 
 export const subtitleFields: Record<string, Field[]> = {

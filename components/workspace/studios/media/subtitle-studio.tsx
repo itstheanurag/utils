@@ -18,6 +18,7 @@ import { StudioPanel, StudioShell } from "@/components/studio/studio-shell";
 import {
   formatSrtTime,
   parseSubtitles,
+  SAMPLE_SRT,
   type Cue,
 } from "@/lib/ops/subtitle-ops";
 import { copyText, downloadBlob } from "@/lib/utils";
@@ -26,17 +27,6 @@ import type { StudioExportSelection } from "@/lib/ops/export-options";
 type CaptionCue = Cue & { id: string };
 
 const STORAGE_KEY = "utils:subtitle-studio-v1";
-const SAMPLE_SRT = `1
-00:00:00,500 --> 00:00:03,800
-A good tool should get out of the way.
-
-2
-00:00:04,000 --> 00:00:07,600
-That is why everything here runs in your browser.
-
-3
-00:00:08,000 --> 00:00:12,000
-No uploads. No accounts. Just the work.`;
 
 function makeId() {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
