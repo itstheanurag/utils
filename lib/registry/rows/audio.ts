@@ -2,6 +2,25 @@ import type { Row } from "../types";
 
 export const audio: Row[] = [
   [
+    "ai-voice-generator",
+    "AI Voice Generator",
+    "Generate natural narration with a local neural voice model that downloads once and then runs in your browser.",
+    "special",
+    "local-tts",
+    {
+      badge: "new",
+      keywords: [
+        "ai voice",
+        "neural tts",
+        "kokoro",
+        "narrator",
+        "voiceover",
+        "text to audio",
+        "offline",
+      ],
+    },
+  ],
+  [
     "audio-trimmer",
     "Audio Trimmer",
     "Cut a precise section from an audio file and download WAV.",

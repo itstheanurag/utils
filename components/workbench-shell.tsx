@@ -22,6 +22,7 @@ import { SiteFooter } from "./site-footer";
 import { CategoryIcon } from "./icon";
 import { MobileWorkbenchNav, type MobilePanel } from "./workbench-mobile-nav";
 import { NavbarSponsors } from "./navbar-sponsors";
+import { GithubStarButton } from "./github-star-button";
 import { openSearch } from "./search";
 import type { CatalogItem } from "./landing-catalog";
 
@@ -143,13 +144,16 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={() => setMobilePanel("tools")}
                   aria-label={`Browse ${activeCategory.name} tools`}
-                  className="depth-raised inline-flex h-10 max-w-[168px] items-center gap-1.5 rounded-lg border border-dashed border-ink/25 bg-white px-2.5 text-[12px] font-medium text-ink transition-transform duration-150 active:scale-[0.97] lg:hidden"
+                  className="depth-raised inline-flex h-10 max-w-[168px] items-center gap-1.5 rounded-lg border border-ink/15 bg-white px-2.5 text-[12px] font-medium text-ink transition-transform duration-150 active:scale-[0.97] lg:hidden"
                 >
                   <span
-                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-white"
+                    className="icon-bezel flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-white"
                     style={{ background: activeTheme.tile }}
                   >
-                    <CategoryIcon name={activeCategory.icon} className="h-3 w-3" />
+                    <CategoryIcon
+                      name={activeCategory.icon}
+                      className="h-3 w-3"
+                    />
                   </span>
                   <span className="truncate">{activeCategory.name}</span>
                   <span className="shrink-0 font-mono text-[10px] tabular-nums text-muted">
@@ -161,26 +165,26 @@ export function WorkbenchShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setMobilePanel("categories")}
                 aria-label="Browse tool shelves"
-                className="depth-raised inline-flex h-10 items-center gap-1.5 rounded-lg border border-dashed border-ink/25 bg-white px-2.5 text-[12px] font-medium text-ink transition-transform duration-150 active:scale-[0.97] lg:hidden"
+                className="depth-raised inline-flex h-10 items-center gap-1.5 rounded-lg border border-ink/15 bg-white px-2.5 text-[12px] font-medium text-ink transition-transform duration-150 active:scale-[0.97] lg:hidden"
               >
-                <LayoutGrid className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
-                <span className={activeCategory ? "hidden sm:inline" : undefined}>
+                <LayoutGrid
+                  className="h-3.5 w-3.5 text-muted"
+                  aria-hidden="true"
+                />
+                <span
+                  className={activeCategory ? "hidden sm:inline" : undefined}
+                >
                   Shelves
                 </span>
               </button>
               <NavbarSponsors />
-              <Link
-                href="/tools"
-                className="hidden text-[12px] font-medium text-muted transition-colors hover:text-ink sm:inline"
-              >
-                All {TOOL_COUNT} tools
-              </Link>
+              <GithubStarButton />
               <button
                 type="button"
                 onClick={openSearch}
                 aria-label="Search tools"
                 title="Search tools (⌘K)"
-                className="depth-raised flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-dashed border-ink/25 bg-white text-muted transition-[border-color,color,transform] duration-150 hover:border-ink/40 hover:text-ink active:scale-[0.96] sm:h-8 sm:w-8"
+                className="depth-raised flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-ink/15 bg-white text-muted transition-[border-color,color,transform] duration-150 hover:border-ink/30 hover:text-ink active:scale-[0.96] sm:h-8 sm:w-8"
               >
                 <Search className="h-4 w-4" aria-hidden="true" />
               </button>

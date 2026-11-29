@@ -40,9 +40,9 @@ export const utility: Row[] = [
   [
     "text-to-speech",
     "Text to Speech",
-    "Read text aloud with your browser’s voices.",
+    "Generate natural speech locally in your browser with neural voices and WAV export.",
     "special",
-    "tts",
+    "local-tts",
   ],
   [
     "speech-to-text",

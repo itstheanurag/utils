@@ -134,7 +134,7 @@ function ShowcaseToolRow({ tool }: { tool: ShowcaseTool }) {
       className="depth-card depth-card-hover group flex items-start gap-3.5 rounded-xl border border-ink/10 bg-white p-3.5 transition-[border-color,background-color,transform] duration-150 hover:border-ink/25 active:scale-[0.99] sm:p-4"
     >
       <span
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white transition-transform duration-150 group-hover:-rotate-3"
+        className="icon-bezel flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white transition-transform duration-150 group-hover:-rotate-3"
         style={{
           background: tileGradient(tool.theme.tile),
           boxShadow: `0 10px 20px -14px ${tool.theme.shadow}, inset 0 1px 0 rgba(255,255,255,0.4)`,
@@ -174,7 +174,7 @@ function ShowcaseShelfCard({ shelf }: { shelf: ShowcaseShelf }) {
       className="depth-card depth-card-hover group flex items-start gap-3.5 rounded-xl border border-ink/10 bg-white p-3.5 transition-[border-color,background-color,transform] duration-150 hover:border-ink/25 active:scale-[0.99] sm:p-4"
     >
       <span
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white transition-transform duration-150 group-hover:-rotate-3"
+        className="icon-bezel flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white transition-transform duration-150 group-hover:-rotate-3"
         style={{
           background: tileGradient(shelf.theme.tile),
           boxShadow: `0 10px 20px -14px ${shelf.theme.shadow}, inset 0 1px 0 rgba(255,255,255,0.4)`,

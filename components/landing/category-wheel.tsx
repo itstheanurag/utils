@@ -288,7 +288,7 @@ export function CategoryWheel({ shelves }: { shelves: WheelShelf[] }) {
             className="depth-raised group absolute left-[calc(60%-18px)] top-1/2 z-30 hidden h-11 -translate-y-1/2 items-center gap-2 rounded-full border border-ink/10 bg-white pl-1.5 pr-3 transition hover:border-ink/25 lg:flex"
           >
             <span
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white"
+              className="icon-bezel flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white"
               style={{
                 background: tileGradient(shelf.theme.tile),
                 boxShadow: tileShadow(shelf.theme.shadow),

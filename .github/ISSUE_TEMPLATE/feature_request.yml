@@ -1,0 +1,23 @@
+name: Feature or new tool request
+description: Suggest a new browser-native tool or an improvement to an existing studio.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What would you like to add or improve?
+      description: Describe the tool, workflow, or improvement clearly.
+    validations:
+      required: true
+  - type: textarea
+    id: browser-native
+    attributes:
+      label: Browser-native approach
+      description: How should this work locally in the browser without uploading user files or requiring API keys?
+      placeholder: "e.g. Canvas, Web Audio, WebAssembly, MediaRecorder, etc."
+  - type: textarea
+    id: mockups
+    attributes:
+      label: Reference video or screenshots (optional)
+      description: Attach a short video or mockup if helpful.

@@ -59,7 +59,7 @@ export function NavbarSponsors() {
             rel="noopener noreferrer"
             aria-label="Sponsor utils.sbs"
             title="Sponsor utils.sbs — feature your logo in the navbar"
-            className="depth-raised flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-dashed border-ink/25 bg-white text-muted transition-[border-color,color,transform] duration-150 hover:border-brand/50 hover:text-brand active:scale-[0.96]"
+            className="depth-raised flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink/15 bg-white text-muted transition-[border-color,color,transform] duration-150 hover:border-brand/50 hover:text-brand active:scale-[0.96]"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
@@ -68,7 +68,7 @@ export function NavbarSponsors() {
             type="button"
             aria-label="Sponsor utils.sbs"
             title="Sponsor utils.sbs — feature your logo here (coming soon)"
-            className="depth-raised flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-dashed border-ink/25 bg-white text-muted transition-[border-color,color,transform] duration-150 hover:border-ink/40 hover:text-ink active:scale-[0.96]"
+            className="depth-raised flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink/15 bg-white text-muted transition-[border-color,color,transform] duration-150 hover:border-ink/30 hover:text-ink active:scale-[0.96]"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           </button>

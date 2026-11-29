@@ -141,6 +141,7 @@ export function SiteFooter() {
                 "No sign-up",
                 "Free forever",
                 "Runs in your browser",
+                "Open source (MIT)",
               ].map((item) => (
                 <li
                   key={item}
@@ -166,8 +167,16 @@ export function SiteFooter() {
               </div>
               <p className="mt-3 text-[12.5px] leading-relaxed text-muted">
                 Made by <span className="font-medium text-ink">Gaurav</span> —
-                one maker, a growing shelf of small tools, and the process
-                shared as it happens.
+                one maker, a growing shelf of small tools, open source under the{" "}
+                <a
+                  href="https://github.com/itstheanurag/utils/blob/main/LICENSE"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-ink underline decoration-ink/30 underline-offset-2 hover:text-brand"
+                >
+                  MIT License
+                </a>
+                .
               </p>
               <ul className="mt-4 flex flex-wrap gap-1.5">
                 {SOCIAL_PROFILES.map((profile) => {
@@ -278,6 +287,18 @@ export function SiteFooter() {
               className="hidden h-1 w-1 rounded-full bg-line sm:block"
             />
             <p>Every file stays on your device.</p>
+            <span
+              aria-hidden="true"
+              className="hidden h-1 w-1 rounded-full bg-line sm:block"
+            />
+            <a
+              href="https://github.com/itstheanurag/utils"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition hover:text-ink"
+            >
+              Open source · MIT License
+            </a>
           </div>
           <nav
             aria-label="Legal and site links"

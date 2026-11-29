@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "@fontsource-variable/instrument-sans";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
@@ -109,14 +110,12 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
-      <head>
-        <script
-          defer
+      <body suppressHydrationWarning>
+        <Script
           src="https://cloud.umami.is/script.js"
           data-website-id="79aa04ff-286b-4b65-810c-16132205e581"
+          strategy="afterInteractive"
         />
-      </head>
-      <body suppressHydrationWarning>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}

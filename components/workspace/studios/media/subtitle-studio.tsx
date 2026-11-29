@@ -9,6 +9,7 @@ import {
   Copy,
   Download,
   Film,
+  Loader2,
   Plus,
   Scissors,
   Trash2,
@@ -21,6 +22,15 @@ import {
   SAMPLE_SRT,
   type Cue,
 } from "@/lib/ops/subtitle-ops";
+import {
+  decodeAudioFileToPcm,
+  getWhisperStatus,
+  preloadWhisperModel,
+  subscribeWhisper,
+  transcribeAudio,
+  type WhisperStatus,
+} from "@/lib/ops/stt/whisper";
+import { whisperChunksToCues } from "@/lib/ops/stt/cues";
 import { copyText, downloadBlob } from "@/lib/utils";
 import type { StudioExportSelection } from "@/lib/ops/export-options";
 
@@ -98,9 +108,17 @@ export function SubtitleStudio({
   const [error, setError] = useState("");
   const [hydrated, setHydrated] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [whisperStatus, setWhisperStatus] = useState<WhisperStatus | null>(() =>
+    getWhisperStatus(),
+  );
+  const [whisperReady, setWhisperReady] = useState(
+    () => getWhisperStatus()?.stage === "ready",
+  );
+  const [transcribing, setTranscribing] = useState(false);
   const mediaRef = useRef<HTMLVideoElement | HTMLAudioElement>(null);
   const mediaInputRef = useRef<HTMLInputElement>(null);
   const subtitleInputRef = useRef<HTMLInputElement>(null);
+  const transcribeInputRef = useRef<HTMLInputElement>(null);
 
   const selected = cues.find((cue) => cue.id === selectedId) ?? null;
   const activeCue = cues.find(
@@ -140,6 +158,15 @@ export function SubtitleStudio({
       if (mediaUrl) URL.revokeObjectURL(mediaUrl);
     };
   }, [mediaUrl]);
+
+  useEffect(() => {
+    const unsubscribe = subscribeWhisper((next) => {
+      setWhisperStatus(next);
+      if (next.stage === "ready") setWhisperReady(true);
+    });
+    if (!whisperReady) preloadWhisperModel();
+    return unsubscribe;
+  }, [whisperReady]);
 
   function updateCue(id: string, patch: Partial<CaptionCue>) {
     setCues((current) =>
@@ -237,6 +264,35 @@ export function SubtitleStudio({
       setError("");
     } catch (err) {
       setError((err as Error).message);
+    }
+  }
+
+  async function transcribeMedia(file: File) {
+    if (transcribing) return;
+    setTranscribing(true);
+    setError("");
+    setNotice("");
+    try {
+      const { pcm, duration: mediaDuration } = await decodeAudioFileToPcm(file);
+      const result = await transcribeAudio(pcm, mediaDuration);
+      const next = whisperChunksToCues(
+        result.chunks,
+        result.text,
+        mediaDuration,
+      ).map((cue) => ({ ...cue, id: makeId() }));
+      if (!next.length) {
+        throw new Error("No speech was detected in this file.");
+      }
+      void loadMedia(file);
+      setCues(next);
+      setSelectedId(next[0].id);
+      setNotice(`${next.length} cues transcribed from ${file.name}.`);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Transcription could not finish.",
+      );
+    } finally {
+      setTranscribing(false);
     }
   }
 
@@ -428,15 +484,67 @@ export function SubtitleStudio({
 
       <StudioPanel eyebrow="Generate" title="Auto captions">
         <p className="text-[10px] leading-relaxed text-muted">
-          Local Whisper generation is not bundled in this build. Import an
-          SRT/VTT file, or use your operating system or editor dictation and
-          paste the result here.
+          Whisper tiny transcribes audio or a video’s audio track on your device
+          and turns it into timed cues you can edit here.
         </p>
-        <div className="mt-2 rounded-lg border border-line bg-paper/40 p-2 text-[9px] leading-relaxed text-muted/80">
-          Planned: WebGPU/WASM Whisper with tiny/base models, progress and
-          cached downloads. Chrome is the best target; Brave works through WASM
-          when WebGPU is unavailable.
-        </div>
+        <input
+          ref={transcribeInputRef}
+          type="file"
+          accept="audio/*,video/*,.mp3,.wav,.m4a,.mp4,.mov,.webm,.ogg,.flac"
+          className="hidden"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (file) void transcribeMedia(file);
+          }}
+        />
+        <button
+          type="button"
+          onClick={() => transcribeInputRef.current?.click()}
+          disabled={!whisperReady || transcribing}
+          className="mt-3 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-ink text-[10px] font-medium text-paper hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {transcribing ? (
+            <Loader2 className="h-3 w-3 animate-spin text-lime" />
+          ) : (
+            <Upload className="h-3 w-3 text-lime" />
+          )}
+          {transcribing ? "Transcribing…" : "Transcribe audio or video"}
+        </button>
+        {!whisperReady && (
+          <div className="mt-2">
+            <p className="text-[9px] leading-relaxed text-muted">
+              {whisperStatus?.message ?? "Preparing the speech model…"}
+            </p>
+            <div
+              role="progressbar"
+              aria-label="Speech model download"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round((whisperStatus?.progress ?? 0) * 100)}
+              className="mt-1.5 h-1 overflow-hidden rounded-full bg-ink/10"
+            >
+              <div
+                className="h-full rounded-full bg-lime-deep transition-[width] duration-300"
+                style={{
+                  width: `${Math.max(
+                    4,
+                    Math.round((whisperStatus?.progress ?? 0) * 100),
+                  )}%`,
+                }}
+              />
+            </div>
+            <p className="mt-1 text-[9px] leading-relaxed text-muted/70">
+              Whisper tiny downloads once (~39 MB) and stays in your browser
+              cache.
+            </p>
+          </div>
+        )}
+        {transcribing && whisperReady && (
+          <p className="mt-1.5 text-[9px] leading-relaxed text-muted/70">
+            Longer clips take a while on CPU. Keep this tab open.
+          </p>
+        )}
       </StudioPanel>
 
       <StudioPanel eyebrow="Export" title="Caption file">

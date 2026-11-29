@@ -93,7 +93,7 @@ export function ToolsSidebar({
         <div className="relative p-3.5">
           <div className="flex items-start gap-2.5">
             <span
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
+              className="icon-bezel flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
               style={{
                 background: tileGradient(theme.tile),
                 boxShadow: tileShadow(theme.shadow),
@@ -217,7 +217,10 @@ export function ToolsSidebar({
         {tools.length > 8 && (
           <div className="mb-2 px-1 pt-1">
             <div className="flex items-center gap-2 rounded-lg border border-line bg-white px-2.5 py-1.5">
-              <Search className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
+              <Search
+                className="h-3.5 w-3.5 shrink-0 text-muted"
+                aria-hidden="true"
+              />
               <input
                 type="search"
                 value={filter}
@@ -300,7 +303,7 @@ export function ToolsSidebar({
                     className={cn(
                       "relative flex h-5 w-5 shrink-0 items-center justify-center rounded-md border font-mono text-[9px] tabular-nums transition-colors",
                       active
-                        ? "border-transparent text-white"
+                        ? "icon-bezel border-transparent text-white"
                         : "border-ink/10 bg-white/50 text-muted/65 group-hover:border-ink/20 group-hover:text-muted",
                     )}
                     style={

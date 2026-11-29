@@ -18,6 +18,7 @@ type Props = Omit<ComponentProps<typeof StudioShell>, "rail" | "visualRail"> & {
   active: string;
   onSelect: (id: string) => void;
   busy?: boolean;
+  exportProgress?: number;
 };
 
 export function VideoWorkspace({
@@ -25,6 +26,7 @@ export function VideoWorkspace({
   active,
   onSelect,
   busy,
+  exportProgress,
   asset,
   onReplace,
   onClear,
@@ -42,9 +44,9 @@ export function VideoWorkspace({
       data-layout={variant}
       className="flex min-h-[700px] flex-col bg-paper text-ink lg:data-[layout=page]:h-dvh lg:data-[layout=page]:min-h-0 lg:data-[layout=page]:overflow-hidden [&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40"
     >
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-dashed border-line px-4 py-4 sm:px-6">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-dashed border-line px-4 py-3 sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="depth-raised flex size-10 shrink-0 items-center justify-center rounded-xl border border-ink/10 bg-lime/30 text-brand">
+          <span className="depth-raised icon-bezel flex size-10 shrink-0 items-center justify-center rounded-xl border border-ink/10 bg-lime/30 text-brand">
             <Clapperboard size={21} />
           </span>
           <div className="min-w-0">
@@ -91,31 +93,44 @@ export function VideoWorkspace({
           )}
         </div>
       </header>
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)_300px] lg:grid-rows-[minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[232px_minmax(0,1fr)_288px] lg:grid-rows-[minmax(0,1fr)]">
         <aside
           aria-label="Video tools"
-          className="min-h-0 overflow-auto border-b border-dashed border-line bg-card lg:border-r lg:border-b-0"
+          className="order-2 min-h-0 overflow-auto border-b border-dashed border-line bg-card lg:order-1 lg:border-r lg:border-b-0"
         >
-          <VisualToolGallery
-            medium="video"
-            actions={actions}
-            active={active}
-            onSelect={onSelect}
-            busy={busy}
-          />
+          <div className="flex flex-wrap gap-1.5 px-3 py-2.5 lg:hidden">
+            {actions.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                disabled={busy || item.disabled}
+                aria-pressed={active === item.id}
+                onClick={() => onSelect(item.id)}
+                className={
+                  "rounded-full border px-2.5 py-1 text-[11px] font-medium transition " +
+                  (active === item.id
+                    ? "border-ink bg-ink text-paper"
+                    : "border-line bg-paper text-ink hover:border-ink/40")
+                }
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <div className="hidden lg:block">
+            <VisualToolGallery
+              medium="video"
+              actions={actions}
+              active={active}
+              onSelect={onSelect}
+              busy={busy}
+            />
+          </div>
         </aside>
         <main
           aria-label="Video canvas"
-          className="flex min-h-[540px] min-w-0 flex-col overflow-hidden p-3 lg:min-h-0 lg:p-5"
+          className="order-1 flex min-w-0 flex-col overflow-hidden lg:order-2 lg:min-h-0"
         >
-          <div className="flex shrink-0 items-center justify-between gap-3 pb-3 text-xs">
-            <span className="font-medium">
-              {actions.find((item) => item.id === active)?.label ?? "Preview"}
-            </span>
-            <span className="truncate font-mono text-[10px] text-muted">
-              {asset?.detail}
-            </span>
-          </div>
           <div className="flex min-h-0 flex-1 flex-col overflow-auto [&>div]:flex-1">
             {stage}
           </div>
@@ -127,7 +142,7 @@ export function VideoWorkspace({
         </main>
         <aside
           aria-label="Video settings"
-          className="min-h-0 overflow-y-auto border-t border-dashed border-line bg-card lg:border-t-0 lg:border-l [&>section]:min-h-full [&>section]:border-0 [&>section]:bg-transparent [&_h2]:font-serif [&_h2]:text-2xl [&_h2]:leading-tight"
+          className="order-3 min-h-0 overflow-y-auto border-t border-dashed border-line bg-card lg:border-t-0 lg:border-l [&>section]:min-h-full [&>section]:border-0 [&>section]:bg-transparent [&_h2]:font-serif [&_h2]:text-2xl [&_h2]:leading-tight"
         >
           {inspector}
         </aside>
@@ -136,6 +151,7 @@ export function VideoWorkspace({
         <StudioExportDialog
           open={exportOpen}
           config={exportConfig}
+          progress={exportProgress}
           onClose={() => setExportOpen(false)}
           onExport={onExport}
         />

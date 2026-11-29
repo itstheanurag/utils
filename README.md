@@ -154,3 +154,13 @@ browsers use [BiRefNet Lite 512](https://huggingface.co/shozebDev/birefnet-lite-
 (MIT) with CPU fallback, and portrait mode uses
 [MODNet](https://huggingface.co/Xenova/modnet) (Apache-2.0). Models download on first
 use and are cached by the browser; image pixels are processed locally.
+
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before
+opening a pull request, and follow our [Code of Conduct](CODE_OF_CONDUCT.md).
+To report a security issue, see [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Gaurav Kumar

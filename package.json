@@ -1,6 +1,17 @@
 {
   "name": "utils",
   "version": "1.0.0",
+  "description": "Browser-native utility tools across 31 categories. No uploads, no accounts, no API keys.",
+  "license": "MIT",
+  "author": "Gaurav Kumar",
+  "homepage": "https://utils.sbs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/itstheanurag/utils.git"
+  },
+  "bugs": {
+    "url": "https://github.com/itstheanurag/utils/issues"
+  },
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -27,9 +38,11 @@
     "mammoth": "^1.13.0",
     "marked": "^18.1.2",
     "motion": "^14.10.1",
+    "mp4-muxer": "^5.2.2",
     "next": "16.4.6",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.4.299",
+    "phonemizer": "^1.2.1",
     "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
