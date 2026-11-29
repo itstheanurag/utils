@@ -1,0 +1,46 @@
+name: Bug report
+description: Report a broken tool, UI issue, or browser compatibility problem.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Every tool runs locally in the browser, so browser & OS details help us reproduce it quickly.
+  - type: input
+    id: tool
+    attributes:
+      label: Affected tool or route
+      description: Which tool or studio page had the issue?
+      placeholder: "e.g. /tools/screen-recorder or /studio/video"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See error ...
+    validations:
+      required: true
+  - type: textarea
+    id: media
+    attributes:
+      label: Screen recording or screenshots (optional)
+      description: Drop a short video or screenshot showing the issue (you can record one locally at https://utils.sbs/tools/screen-recorder).
+  - type: input
+    id: environment
+    attributes:
+      label: Browser & OS
+      placeholder: "e.g. Chrome 131 on Linux / Safari 18 on macOS"
+    validations:
+      required: true
