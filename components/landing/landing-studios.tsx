@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Play } from "lucide-react";
 import { CategoryIcon } from "@/components/icon";
 import { categoryTheme } from "@/lib/site/category-theme";
+import { ALL_STUDIOS } from "@/lib/site/studios-catalog";
 import {
   featuredStudios,
   type StudioPreview,
@@ -128,7 +129,8 @@ function PreviewScene({
       <StageWindow label={name}>
         <div className="flex h-[150px] items-center justify-center gap-[3px] rounded-lg bg-paper/60 px-4">
           {Array.from({ length: 36 }).map((_, index) => {
-            const height = 14 + Math.round(Math.abs(Math.sin(index * 1.45)) * 78);
+            const height =
+              14 + Math.round(Math.abs(Math.sin(index * 1.45)) * 78);
             return (
               <span
                 key={index}
@@ -221,10 +223,10 @@ export function LandingStudios() {
           </p>
         </div>
         <Link
-          href="/tools"
+          href="/studios"
           className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 text-[12.5px] font-semibold text-ink transition-colors hover:text-brand sm:min-h-0 sm:text-[12px]"
         >
-          Prefer single tools? Browse all
+          View all {ALL_STUDIOS.length} studios
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </div>
@@ -244,9 +246,7 @@ export function LandingStudios() {
                 onFocus={() => setSelectedIndex(index)}
                 className={cn(
                   "group relative flex min-h-[68px] items-center gap-3.5 px-2 py-3.5 transition-colors duration-150 active:bg-paper-2/70 sm:px-3",
-                  isSelected
-                    ? "lg:bg-white"
-                    : "hover:bg-paper-2/40",
+                  isSelected ? "lg:bg-white" : "hover:bg-paper-2/40",
                 )}
               >
                 <span
@@ -258,7 +258,7 @@ export function LandingStudios() {
                   style={{ background: theme.tile }}
                 />
                 <span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white transition-transform duration-150 group-hover:-rotate-3"
+                  className="icon-bezel flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white transition-transform duration-150 group-hover:-rotate-3"
                   style={{
                     background: tileGradient(theme.tile),
                     boxShadow: `0 10px 20px -14px ${theme.shadow}, inset 0 1px 0 rgba(255,255,255,0.45)`,
@@ -267,9 +267,14 @@ export function LandingStudios() {
                   <CategoryIcon name={studio.icon} className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-[14.5px] font-semibold tracking-[-0.015em] text-ink">
-                    {studio.name}
-                  </h3>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-[14.5px] font-semibold tracking-[-0.015em] text-ink">
+                      {studio.name}
+                    </h3>
+                    <span className="shrink-0 whitespace-nowrap rounded-full border border-emerald-600/25 bg-emerald-50 px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-emerald-800">
+                      Being perfected...
+                    </span>
+                  </div>
                   <p className="mt-0.5 truncate text-[12.5px] text-muted sm:text-[12px]">
                     {studio.tagline}
                   </p>
@@ -278,7 +283,9 @@ export function LandingStudios() {
                   aria-hidden="true"
                   className={cn(
                     "h-4 w-4 shrink-0 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5",
-                    isSelected ? "text-ink" : "text-muted/60 group-hover:text-ink",
+                    isSelected
+                      ? "text-ink"
+                      : "text-muted/60 group-hover:text-ink",
                   )}
                 />
               </Link>

@@ -118,7 +118,7 @@ export function LandingCatalog({
               }}
             >
               <motion.span
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
+                className="icon-bezel flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
                 style={{
                   background: tileGradient(item.theme.tile),
                   boxShadow: tileShadow(item.theme.shadow),

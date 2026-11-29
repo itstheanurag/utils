@@ -180,6 +180,12 @@ select:focus-visible,
     0 6px 16px -12px rgba(28, 24, 19, 0.28);
 }
 
+/* Crisp 1px outer bezel spaced 1px away from icon tiles. */
+.icon-bezel {
+  outline: 1px solid rgba(28, 24, 19, 0.14);
+  outline-offset: 1px;
+}
+
 .depth-raised-hover {
   transition:
     box-shadow 200ms var(--ease-out),

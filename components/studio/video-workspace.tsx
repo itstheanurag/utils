@@ -44,7 +44,7 @@ export function VideoWorkspace({
     >
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-dashed border-line px-4 py-3 sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="depth-raised flex size-10 shrink-0 items-center justify-center rounded-xl border border-ink/10 bg-lime/30 text-brand">
+          <span className="depth-raised icon-bezel flex size-10 shrink-0 items-center justify-center rounded-xl border border-ink/10 bg-lime/30 text-brand">
             <Clapperboard size={21} />
           </span>
           <div className="min-w-0">

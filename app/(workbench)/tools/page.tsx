@@ -93,7 +93,7 @@ export default function AllToolsPage() {
             <a
               key={category.slug}
               href={`#category-${category.slug}`}
-              className="depth-raised inline-flex min-h-[36px] shrink-0 snap-start items-center gap-1.5 rounded-lg border border-dashed border-ink/20 bg-white px-2.5 py-1.5 text-[11.5px] text-muted transition-[border-color,color,transform] duration-150 hover:border-ink/40 hover:text-ink active:scale-[0.97] sm:min-h-0 sm:text-[11px]"
+              className="depth-raised inline-flex min-h-[36px] shrink-0 snap-start items-center gap-1.5 rounded-lg border border-ink/15 bg-white px-2.5 py-1.5 text-[11.5px] text-muted transition-[border-color,color,transform] duration-150 hover:border-ink/35 hover:text-ink active:scale-[0.97] sm:min-h-0 sm:text-[11px]"
             >
               <CategoryIcon name={category.icon} className="h-3 w-3" />
               {category.name}
@@ -165,10 +165,7 @@ export default function AllToolsPage() {
                         boxShadow: `0 8px 16px -12px ${theme.shadow}`,
                       }}
                     >
-                      <CategoryIcon
-                        name={category.icon}
-                        className="h-4 w-4"
-                      />
+                      <CategoryIcon name={category.icon} className="h-4 w-4" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center justify-between gap-2">

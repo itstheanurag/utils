@@ -310,7 +310,7 @@ export function BrowseShelves({
                       }}
                     >
                       <motion.span
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
+                        className="icon-bezel flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
                         style={{
                           background: tileGradient(theme.tile),
                           boxShadow: tileShadow(theme.shadow),

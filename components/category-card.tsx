@@ -21,7 +21,7 @@ export function CategoryCard({
       style={{ backgroundColor: theme.card }}
     >
       <span
-        className="flex h-12 w-12 items-center justify-center rounded-[0.9rem] text-white"
+        className="icon-bezel flex h-12 w-12 items-center justify-center rounded-[0.9rem] text-white"
         style={{
           background: theme.tile,
           boxShadow: `0 10px 20px -12px ${theme.shadow}`,
