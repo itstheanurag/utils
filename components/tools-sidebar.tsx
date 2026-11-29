@@ -160,6 +160,7 @@ export function ToolsSidebar({
                           <Link
                             key={item.slug}
                             href={`/category/${item.slug}`}
+                            prefetch={false}
                             role="menuitem"
                             onClick={() => setShelfMenuOpen(false)}
                             className={
@@ -254,6 +255,7 @@ export function ToolsSidebar({
               <li key={tool.slug} ref={active ? activeItemRef : undefined}>
                 <MotionLink
                   href={`/tools/${tool.slug}`}
+                  prefetch={false}
                   onClick={() => onClose?.()}
                   aria-current={active ? "page" : undefined}
                   initial={false}

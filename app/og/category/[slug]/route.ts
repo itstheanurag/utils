@@ -2,6 +2,7 @@ import { categoryBySlug, toolsInCategory } from "@/lib/registry";
 import { createSocialImage, ogContentType, ogSize } from "@/lib/og";
 
 export const runtime = "nodejs";
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return [...categoryBySlug.keys()].map((slug) => ({ slug }));

@@ -208,6 +208,7 @@ export function SiteFooter() {
                   <li key={tool.slug}>
                     <Link
                       href={`/tools/${tool.slug}`}
+                      prefetch={false}
                       className="inline-block py-1 text-[13px] text-muted transition-colors hover:text-brand sm:py-0 sm:text-[12.5px]"
                     >
                       {tool.name}
@@ -229,6 +230,7 @@ export function SiteFooter() {
                   <li key={category.slug}>
                     <Link
                       href={`/category/${category.slug}`}
+                      prefetch={false}
                       className="group flex items-center justify-between gap-2 py-1 text-[13px] text-muted transition-colors hover:text-brand sm:py-0 sm:text-[12.5px]"
                     >
                       <span>{category.name}</span>
@@ -256,6 +258,7 @@ export function SiteFooter() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
+                      prefetch={false}
                       className="inline-block py-1 text-[13px] text-muted transition-colors hover:text-brand sm:py-0 sm:text-[12.5px]"
                     >
                       {link.label}
@@ -280,15 +283,19 @@ export function SiteFooter() {
             aria-label="Legal and site links"
             className="flex flex-wrap gap-x-5 gap-y-2"
           >
-            <Link href="/privacy" className="transition hover:text-ink">
+            <Link
+              href="/privacy"
+              prefetch={false}
+              className="transition hover:text-ink"
+            >
               Privacy
             </Link>
-            <Link href="/sitemap.xml" className="transition hover:text-ink">
+            <a href="/sitemap.xml" className="transition hover:text-ink">
               Sitemap
-            </Link>
-            <Link href="/llms.txt" className="transition hover:text-ink">
+            </a>
+            <a href="/llms.txt" className="transition hover:text-ink">
               llms.txt
-            </Link>
+            </a>
             <a
               href="https://github.com/itstheanurag/utils"
               target="_blank"

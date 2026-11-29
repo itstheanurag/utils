@@ -36,6 +36,8 @@ function reviewedLabel(value: string) {
   });
 }
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return formatComparisons.map((page) => ({ slug: page.slug }));
 }

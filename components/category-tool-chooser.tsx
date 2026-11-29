@@ -74,6 +74,7 @@ export function CategoryToolChooser({
                 <li key={tool.slug} className="min-w-0">
                   <Link
                     href={`/tools/${canonicalToolSlug(tool.slug)}`}
+                    prefetch={false}
                     className="depth-card group flex h-full items-start gap-3 rounded-xl border border-ink/10 bg-card p-3 transition hover:border-ink/25"
                   >
                     <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-lime text-ink">

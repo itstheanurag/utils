@@ -15,6 +15,8 @@ type Params = { slug: string };
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return categories.map((category) => ({ slug: category.slug }));
 }

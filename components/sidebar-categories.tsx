@@ -88,6 +88,7 @@ export function SidebarCategories({
                     ? (activeHref ?? `/category/${item.slug}`)
                     : `/category/${item.slug}`
                 }
+                prefetch={false}
                 aria-current={active ? "true" : undefined}
                 initial="rest"
                 animate="rest"

@@ -48,6 +48,8 @@ function GuideSection({
   );
 }
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return tools.map((tool) => ({ slug: tool.slug }));
 }

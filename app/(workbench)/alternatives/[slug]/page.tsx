@@ -67,6 +67,8 @@ function OptionLink({
   );
 }
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return alternativePages.map((page) => ({ slug: page.slug }));
 }

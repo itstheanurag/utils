@@ -109,6 +109,13 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
+      <head>
+        <script
+          defer
+          src="https://cloud.umami.is/script.js"
+          data-website-id="79aa04ff-286b-4b65-810c-16132205e581"
+        />
+      </head>
       <body suppressHydrationWarning>
         <script
           type="application/ld+json"

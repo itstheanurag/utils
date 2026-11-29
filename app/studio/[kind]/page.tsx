@@ -28,6 +28,8 @@ const STUDIO_LABEL: Record<StudioKind, string> = {
   capture: "Capture studio",
 };
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return STUDIO_KINDS.map((kind) => ({ kind }));
 }

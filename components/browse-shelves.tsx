@@ -303,6 +303,7 @@ export function BrowseShelves({
                   >
                     <Link
                       href={studio.href}
+                      prefetch={false}
                       className="group flex h-full w-full items-start gap-3 bg-white p-4 transition-colors duration-200 hover:bg-paper-2/50"
                       style={{
                         backgroundImage: `linear-gradient(135deg, ${hexToRgba(theme.tile, 0.11)} 0%, rgba(255,255,255,0) 54%, ${hexToRgba(theme.tile, 0.05)} 100%)`,
