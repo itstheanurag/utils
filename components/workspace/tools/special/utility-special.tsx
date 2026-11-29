@@ -70,10 +70,14 @@ export function TextToSpeech() {
             <ThemedSelect
               value={voiceName}
               onChange={setVoiceName}
-              options={voices.map((voice) => ({
-                value: voice.name,
-                label: voice.name,
-              }))}
+              options={
+                voices.length
+                  ? voices.map((voice) => ({
+                      value: voice.name,
+                      label: voice.name,
+                    }))
+                  : [{ value: "", label: "System default voice" }]
+              }
               ariaLabel="Speech voice"
               placeholder="System voice"
             />
@@ -124,9 +128,11 @@ export function TextToSpeech() {
           {text.length} characters
         </p>
         <p className="mt-2 max-w-xs text-sm text-paper/70">
-          About {Math.max(1, Math.round(text.split(/\s+/).length / 160))} minute
-          {Math.round(text.split(/\s+/).length / 160) === 1 ? "" : "s"} of
-          listening.
+          {(() => {
+            const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+            const mins = Math.max(1, Math.round(words / 160));
+            return `About ${mins} minute${mins === 1 ? "" : "s"} of listening.`;
+          })()}
         </p>
       </div>
     </div>

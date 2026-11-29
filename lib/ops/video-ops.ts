@@ -306,17 +306,69 @@ function waitForMetadata(video: HTMLVideoElement): Promise<void> {
   });
 }
 
+/**
+ * Chromium MediaRecorder WebM files often report `duration === Infinity` until
+ * seeked to the end. Probes the real duration and rewinds to 0.
+ */
+export async function resolveVideoDuration(
+  video: HTMLVideoElement,
+  fallback = 0,
+): Promise<number> {
+  if (Number.isFinite(video.duration) && video.duration > 0) {
+    return video.duration;
+  }
+  return new Promise<number>((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      video.removeEventListener("timeupdate", onUpdate);
+      video.removeEventListener("seeked", onUpdate);
+      video.removeEventListener("durationchange", onUpdate);
+      const resolved =
+        Number.isFinite(video.duration) && video.duration > 0
+          ? video.duration
+          : fallback;
+      try {
+        video.currentTime = 0;
+      } catch {
+        // Ignore seek reset errors.
+      }
+      resolve(resolved);
+    };
+    const onUpdate = () => {
+      if (Number.isFinite(video.duration) && video.duration > 0) {
+        finish();
+      }
+    };
+    video.addEventListener("timeupdate", onUpdate);
+    video.addEventListener("seeked", onUpdate);
+    video.addEventListener("durationchange", onUpdate);
+    try {
+      video.currentTime = 1e101;
+    } catch {
+      finish();
+    }
+    setTimeout(finish, 1200);
+  });
+}
+
 export async function loadVideoFile(file: File): Promise<HTMLVideoElement> {
   const video = makeVideo();
   video.src = URL.createObjectURL(file);
   video.muted = true;
   await waitForMetadata(video);
+  await resolveVideoDuration(video);
   return video;
 }
 
 function seek(video: HTMLVideoElement, time: number): Promise<void> {
   return new Promise((resolve, reject) => {
-    const target = clamp(time, 0, Math.max(0, video.duration - 0.01));
+    const safeDuration =
+      Number.isFinite(video.duration) && video.duration > 0
+        ? video.duration
+        : 0;
+    const target = clamp(time, 0, Math.max(0, safeDuration - 0.01));
     if (Math.abs(video.currentTime - target) < 0.01 && video.readyState >= 2)
       return resolve();
     const done = () => {
@@ -1260,28 +1312,290 @@ export async function processVideo(
 
 export function recordLiveStream(
   stream: MediaStream,
-  mimeCandidates: string[] = [
-    "video/webm;codecs=vp9,opus",
-    "video/webm;codecs=vp8,opus",
-    "video/webm",
-  ],
+  mimeCandidates?: string[],
 ): { blob: Promise<Blob>; mimeType: string; recorder: MediaRecorder } {
-  const mimeType = supportMime(mimeCandidates);
-  if (!mimeType)
-    throw new Error("MediaRecorder is not supported in this browser.");
-  const recorder = new MediaRecorder(stream, {
-    mimeType,
-    videoBitsPerSecond: 3_000_000,
-  });
+  const hasAudio = stream.getAudioTracks().length > 0;
+  const candidates =
+    mimeCandidates ??
+    (hasAudio
+      ? [
+          "video/webm;codecs=vp8,opus",
+          "video/webm;codecs=vp9,opus",
+          "video/webm",
+          "video/mp4",
+        ]
+      : [
+          "video/webm;codecs=vp8",
+          "video/webm;codecs=vp9",
+          "video/webm",
+          "video/mp4",
+        ]);
+
+  const mimeType = supportMime(candidates);
+  const recorder = mimeType
+    ? new MediaRecorder(stream, {
+        mimeType,
+        videoBitsPerSecond: 16_000_000,
+      })
+    : new MediaRecorder(stream);
+  const resolvedMime = recorder.mimeType || mimeType || "video/webm";
+
   const chunks: BlobPart[] = [];
   recorder.ondataavailable = (event) => {
-    if (event.data.size) chunks.push(event.data);
+    if (event.data && event.data.size > 0) {
+      chunks.push(event.data);
+    }
   };
-  const blob = new Promise<Blob>((resolve) => {
-    recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
+  const blob = new Promise<Blob>((resolve, reject) => {
+    recorder.onstop = () => resolve(new Blob(chunks, { type: resolvedMime }));
+    recorder.onerror = () =>
+      reject(new Error("The browser stopped recording unexpectedly."));
   });
-  recorder.start(200);
-  return { mimeType, blob, recorder };
+  recorder.start(250);
+  return { mimeType: resolvedMime, blob, recorder };
+}
+
+export type DisplaySurfacePreference = "browser" | "window" | "monitor";
+
+export interface NormalizedRegion {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Crops a live MediaStream to a normalized (0..1) sub-rectangle via an
+ * offscreen canvas, preserving audio tracks and using a Worker timer so
+ * capture stays at full frame rate even when another tab is focused.
+ */
+export async function createCroppedVideoStream(
+  sourceStream: MediaStream,
+  region: NormalizedRegion,
+  fps = 30,
+): Promise<{ stream: MediaStream; cleanup: () => void }> {
+  const video = document.createElement("video");
+  video.srcObject = sourceStream;
+  video.muted = true;
+  video.playsInline = true;
+  // Keep the video element attached to the DOM so Chromium continues decoding
+  // frames when drawing to an offscreen canvas.
+  video.style.cssText =
+    "position:fixed;left:-9999px;top:-9999px;width:2px;height:2px;opacity:0;pointer-events:none;";
+  document.body.appendChild(video);
+
+  try {
+    await video.play();
+  } catch {
+    // Some browsers resolve dimensions even if autoplay is deferred.
+  }
+
+  if (video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
+    await new Promise<void>((resolve) => {
+      const done = () => resolve();
+      video.addEventListener("loadeddata", done, { once: true });
+      video.addEventListener("resize", done, { once: true });
+      setTimeout(done, 1200);
+    });
+  }
+
+  const trackSettings = sourceStream.getVideoTracks()[0]?.getSettings();
+  const srcW = video.videoWidth || trackSettings?.width || 1280;
+  const srcH = video.videoHeight || trackSettings?.height || 720;
+
+  const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+  const rx = clamp01(region.x);
+  const ry = clamp01(region.y);
+  const rw = clamp01(Math.min(region.width, 1 - rx));
+  const rh = clamp01(Math.min(region.height, 1 - ry));
+
+  const sx = Math.round(rx * srcW);
+  const sy = Math.round(ry * srcH);
+  // Keep output dimensions even for VP8/VP9/H264 encoders.
+  const rawW = Math.max(64, Math.round(rw * srcW));
+  const rawH = Math.max(64, Math.round(rh * srcH));
+  const sw = rawW % 2 === 0 ? rawW : rawW - 1;
+  const sh = rawH % 2 === 0 ? rawH : rawH - 1;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = sw;
+  canvas.height = sh;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    video.remove();
+    throw new Error("Canvas 2D context is not available.");
+  }
+
+  const canvasStream = canvas.captureStream(fps);
+  const canvasTrack = canvasStream.getVideoTracks()[0] as
+    (MediaStreamTrack & { requestFrame?: () => void }) | undefined;
+
+  const draw = () => {
+    if (video.readyState >= 2 && video.videoWidth > 0) {
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, sw, sh);
+      canvasTrack?.requestFrame?.();
+    }
+  };
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, sw, sh);
+  draw();
+
+  let worker: Worker | null = null;
+  let workerUrl: string | null = null;
+  let fallbackTimer: ReturnType<typeof setInterval> | null = null;
+  const intervalMs = Math.max(16, Math.round(1000 / fps));
+
+  try {
+    const tickerCode = `setInterval(() => postMessage(0), ${intervalMs});`;
+    workerUrl = URL.createObjectURL(
+      new Blob([tickerCode], { type: "application/javascript" }),
+    );
+    worker = new Worker(workerUrl);
+    worker.onmessage = draw;
+  } catch {
+    fallbackTimer = setInterval(draw, intervalMs);
+  }
+
+  const outputStream = new MediaStream([
+    ...canvasStream.getVideoTracks(),
+    ...sourceStream.getAudioTracks(),
+  ]);
+
+  const cleanup = () => {
+    if (worker) {
+      worker.terminate();
+      worker = null;
+    }
+    if (workerUrl) {
+      URL.revokeObjectURL(workerUrl);
+      workerUrl = null;
+    }
+    if (fallbackTimer) {
+      clearInterval(fallbackTimer);
+      fallbackTimer = null;
+    }
+    canvasStream.getTracks().forEach((t) => t.stop());
+    video.pause();
+    video.srcObject = null;
+    video.remove();
+  };
+
+  return { stream: outputStream, cleanup };
+}
+
+interface ChromiumDisplayMediaOptions extends DisplayMediaStreamOptions {
+  surfaceSwitching?: "include" | "exclude";
+  selfBrowserSurface?: "include" | "exclude";
+  systemAudio?: "include" | "exclude";
+  windowAudio?: "exclude" | "window" | "system";
+}
+
+export interface AcquiredScreenStream {
+  stream: MediaStream;
+  micWarning?: string;
+  cleanup: () => void;
+}
+
+/**
+ * Prompts the browser for a tab/window/screen stream and optionally mixes
+ * microphone audio with tab/system audio into a single MediaStream.
+ */
+export async function acquireScreenStream({
+  surface = "browser",
+  includeSystemAudio = true,
+  includeMic = false,
+}: {
+  surface?: DisplaySurfacePreference;
+  includeSystemAudio?: boolean;
+  includeMic?: boolean;
+}): Promise<AcquiredScreenStream> {
+  if (!navigator.mediaDevices?.getDisplayMedia) {
+    throw new Error("Screen capture is not supported in this browser.");
+  }
+
+  let displayStream: MediaStream;
+  const options: ChromiumDisplayMediaOptions = {
+    video: {
+      frameRate: { ideal: 30 },
+      displaySurface: surface,
+    },
+    audio: includeSystemAudio,
+    surfaceSwitching: "include",
+    selfBrowserSurface: "exclude",
+    systemAudio: includeSystemAudio ? "include" : "exclude",
+    windowAudio: includeSystemAudio ? "window" : "exclude",
+  };
+
+  try {
+    displayStream = await navigator.mediaDevices.getDisplayMedia(options);
+  } catch (err) {
+    // Some browsers reject audio or experimental displaySurface hints.
+    if (
+      err instanceof TypeError ||
+      (err as DOMException)?.name === "OverconstrainedError"
+    ) {
+      displayStream = await navigator.mediaDevices.getDisplayMedia({
+        video: true,
+        audio: false,
+      });
+    } else {
+      throw err;
+    }
+  }
+
+  let micStream: MediaStream | null = null;
+  let micWarning: string | undefined;
+  if (includeMic) {
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      micWarning = "Microphone unavailable — recording screen only.";
+    }
+  }
+
+  const displayAudioTracks = displayStream.getAudioTracks();
+  const micAudioTracks = micStream?.getAudioTracks() ?? [];
+  let audioCtx: AudioContext | null = null;
+  let outputStream = displayStream;
+
+  if (displayAudioTracks.length > 0 && micAudioTracks.length > 0) {
+    // MediaRecorder only encodes one audio track reliably; mix both into one.
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext })
+        .webkitAudioContext;
+    audioCtx = new AudioCtx();
+    const destination = audioCtx.createMediaStreamDestination();
+    audioCtx
+      .createMediaStreamSource(new MediaStream(displayAudioTracks))
+      .connect(destination);
+    audioCtx
+      .createMediaStreamSource(new MediaStream(micAudioTracks))
+      .connect(destination);
+    outputStream = new MediaStream([
+      ...displayStream.getVideoTracks(),
+      ...destination.stream.getAudioTracks(),
+    ]);
+  } else if (micAudioTracks.length > 0) {
+    outputStream = new MediaStream([
+      ...displayStream.getVideoTracks(),
+      ...micAudioTracks,
+    ]);
+  }
+
+  const cleanup = () => {
+    displayStream.getTracks().forEach((track) => {
+      track.onended = null;
+      track.stop();
+    });
+    micStream?.getTracks().forEach((track) => track.stop());
+    outputStream.getTracks().forEach((track) => track.stop());
+    if (audioCtx && audioCtx.state !== "closed") {
+      void audioCtx.close().catch(() => undefined);
+    }
+  };
+
+  return { stream: outputStream, micWarning, cleanup };
 }
 
 export { seek as seekVideo };

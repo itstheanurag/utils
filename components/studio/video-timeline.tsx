@@ -94,7 +94,7 @@ export function VideoTimeline({
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         className={
-          "relative h-20 touch-none select-none overflow-hidden rounded-xl border border-ink/15 bg-ink " +
+          "relative h-10 touch-none select-none overflow-hidden rounded-lg border border-ink/15 bg-ink " +
           (disabled ? "opacity-60" : "cursor-pointer")
         }
       >
@@ -175,22 +175,6 @@ export function VideoTimeline({
           className="pointer-events-none absolute inset-y-0 w-0.5 bg-coral"
           style={{ left: `${percent(current)}%` }}
         />
-
-        {thumbs.length === 0 && duration > 0 && (
-          <span className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-[9px] uppercase tracking-[0.2em] text-paper/40">
-            Building filmstrip…
-          </span>
-        )}
-      </div>
-
-      <div className="mt-2 flex items-center justify-between gap-3 font-mono text-[10px] text-muted">
-        <span>{mode === "range" ? formatTime(start) : "0:00.0"}</span>
-        <span className="rounded-full border border-line bg-card px-2 py-0.5 text-ink">
-          {mode === "range"
-            ? `${(end - start).toFixed(1)}s selected`
-            : `${formatTime(current)} / ${formatTime(duration)}`}
-        </span>
-        <span>{formatTime(mode === "range" ? end : duration)}</span>
       </div>
     </div>
   );

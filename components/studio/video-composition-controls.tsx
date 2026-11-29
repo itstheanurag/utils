@@ -1,13 +1,23 @@
 "use client";
+import Link from "next/link";
+import { ExternalLink, Upload } from "lucide-react";
 import { BackgroundPicker } from "./background-picker";
 import { IMAGE_FILTERS } from "@/lib/ops/image/filters";
-import type { Composition } from "@/lib/ops/video/composition";
+import {
+  MAX_BACKGROUND_SIZE,
+  type Composition,
+} from "@/lib/ops/video/composition";
 import type { Field } from "@/lib/ops/forms";
 import { FieldInput } from "@/components/workspace/shared/ui";
 import { parseSubtitles } from "@/lib/ops/subtitle-ops";
 
 export const COMPOSITION_TOOLS = new Set([
+  "trim",
   "crop",
+  "resize",
+  "speed",
+  "mute",
+  "watermark",
   "composition",
   "background",
   "text",
@@ -18,19 +28,54 @@ export const COMPOSITION_DETAILS: Record<
   string,
   { title: string; description: string; run: string; tip: string }
 > = {
+  trim: {
+    title: "Trim to a selection",
+    description:
+      "Drag the in and out handles on the timeline — Export video will only render the selected range.",
+    run: "Export video",
+    tip: "Your trim range stays active across Frame, Background, Crop, and Speed.",
+  },
+  resize: {
+    title: "Resize output",
+    description:
+      "Pick the output resolution for Export video. Live preview stays sharp.",
+    run: "Export video",
+    tip: "Choose Original to keep your recording's exact native pixels.",
+  },
+  mute: {
+    title: "Mute clip audio",
+    description:
+      "Silence the original recording audio in real time — applied when you export.",
+    run: "Export video",
+    tip: "You can still layer a Soundtrack even when original audio is muted.",
+  },
+  watermark: {
+    title: "Live watermark",
+    description:
+      "Add a corner or centered watermark that previews live on the video.",
+    run: "Export video",
+    tip: "Watermarks are burned into the exported video when you click Export video.",
+  },
+  speed: {
+    title: "Playback speed",
+    description:
+      "Preview speed changes live — applied when you export the video.",
+    run: "Export video",
+    tip: "2× plays twice as fast and halves the exported duration.",
+  },
   crop: {
     title: "Crop the picture",
     description:
-      "Choose the visible portion of your clip. The shaded areas are removed from the composition.",
+      "Drag the box directly on the preview or pick an aspect preset.",
     run: "Render composition",
     tip: "Crop and frame settings stay together when you switch tools.",
   },
   composition: {
     title: "Frame your video",
     description:
-      "Fit your clip into a social format, browser window or device frame.",
+      "Preview frame, size, roundness, and shadow live — export only when ready.",
     run: "Render composition",
-    tip: "Padding leaves room for your background. Exports include every composition layer.",
+    tip: "All frame and background changes preview in real time.",
   },
   background: {
     title: "Set the scene",
@@ -78,6 +123,47 @@ export function VideoCompositionControls({
   onMusic: (f?: File) => void;
 }) {
   const fields: Record<string, Field[]> = {
+    watermark: [
+      {
+        key: "watermarkText",
+        label: "Watermark text",
+        type: "text",
+        placeholder: "e.g. Created with utils.sbs",
+      },
+      {
+        key: "watermarkPosition",
+        label: "Position",
+        type: "select",
+        options: [
+          { value: "bottom-right", label: "Bottom right" },
+          { value: "bottom-left", label: "Bottom left" },
+          { value: "top-right", label: "Top right" },
+          { value: "top-left", label: "Top left" },
+          { value: "center", label: "Center" },
+        ],
+      },
+      { key: "watermarkColor", label: "Colour", type: "color" },
+      {
+        key: "watermarkSize",
+        label: "Size",
+        type: "range",
+        min: 14,
+        max: 64,
+        step: 2,
+        suffix: "px",
+      },
+    ],
+    speed: [
+      {
+        key: "speed",
+        label: "Speed",
+        type: "range",
+        min: 0.25,
+        max: 4,
+        step: 0.25,
+        suffix: "×",
+      },
+    ],
     crop: [
       ...["cropX", "cropY"].map((key, i) => ({
         key,
@@ -109,6 +195,15 @@ export function VideoCompositionControls({
             label: value === "original" ? "Original" : value,
           }),
         ),
+      },
+      {
+        key: "outputSize",
+        label: "Background size",
+        type: "range",
+        min: 640,
+        max: MAX_BACKGROUND_SIZE,
+        step: 10,
+        suffix: "px",
       },
       {
         key: "frame",
@@ -147,15 +242,6 @@ export function VideoCompositionControls({
         min: 0,
         max: 20,
         step: 1,
-        suffix: "%",
-      },
-      {
-        key: "shadow",
-        label: "Elevation shadow",
-        type: "range",
-        min: 0,
-        max: 100,
-        step: 5,
         suffix: "%",
       },
     ],
@@ -267,19 +353,322 @@ export function VideoCompositionControls({
   return (
     <div className="mt-4 space-y-4">
       {action === "subtitles" && (
-        <label className="block text-xs text-muted">
-          Import subtitle file
-          <input
-            type="file"
-            accept=".srt,.vtt,text/plain,text/vtt"
-            className="mt-2 block w-full text-xs"
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              if (f) onChange("subtitles", await f.text());
-              e.target.value = "";
-            }}
-          />
-        </label>
+        <div className="space-y-2">
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-ink/25 bg-paper/70 px-3 py-2.5 text-xs font-medium text-ink transition hover:border-ink/50 hover:bg-paper">
+            <Upload className="h-3.5 w-3.5 text-muted" />
+            <span>Import .SRT or .VTT file</span>
+            <input
+              type="file"
+              accept=".srt,.vtt,text/plain,text/vtt"
+              className="sr-only"
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                if (f) onChange("subtitles", await f.text());
+                e.target.value = "";
+              }}
+            />
+          </label>
+          <div className="flex flex-wrap items-center gap-2 text-[11px]">
+            <Link
+              href="/studio/subtitles"
+              className="inline-flex items-center gap-1 font-medium text-brand hover:underline"
+            >
+              Open Subtitle Studio <ExternalLink className="h-3 w-3" />
+            </Link>
+            <span className="text-line">·</span>
+            <Link
+              href="/category/subtitle"
+              className="text-muted hover:text-ink hover:underline"
+            >
+              Subtitle tools
+            </Link>
+          </div>
+        </div>
+      )}
+      {action === "watermark" && (
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="text-muted">Style</span>
+          </div>
+          <div className="grid grid-cols-3 gap-1">
+            {(
+              [
+                ["pill", "Pill badge"],
+                ["clean", "Clean"],
+                ["glass", "Glass"],
+                ["outline", "Outlined"],
+                ["diagonal", "Diagonal"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => onChange("watermarkStyle", id)}
+                className={
+                  "rounded-lg border py-1.5 text-[10px] font-medium transition " +
+                  ((value.watermarkStyle || "pill") === id
+                    ? "border-ink bg-ink text-paper"
+                    : "border-line bg-card text-muted hover:text-ink")
+                }
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {action === "mute" && (
+        <div className="space-y-2">
+          <div className="grid grid-cols-2 gap-1.5">
+            {(
+              [
+                ["Keep audio", 100],
+                ["Muted", 0],
+              ] as const
+            ).map(([label, vol]) => {
+              const active =
+                vol === 0 ? value.sourceVolume === 0 : value.sourceVolume > 0;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => onChange("sourceVolume", vol)}
+                  className={
+                    "rounded-lg border py-2 text-[11px] font-medium transition " +
+                    (active
+                      ? "border-ink bg-ink text-paper"
+                      : "border-line bg-card text-muted hover:text-ink")
+                  }
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      {action === "resize" && (
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="text-muted">Output resolution</span>
+            <span className="font-mono text-[10px] text-ink">
+              {value.outputSize > 0 ? `${value.outputSize}px` : "Original"}
+            </span>
+          </div>
+          <div className="grid grid-cols-4 gap-1">
+            {(
+              [
+                [0, "Orig"],
+                [1280, "720p"],
+                [1920, "1080p"],
+                [2560, "2K"],
+              ] as const
+            ).map(([px, label]) => (
+              <button
+                key={px}
+                type="button"
+                onClick={() => onChange("outputSize", px)}
+                className={
+                  "rounded-lg border py-1.5 font-mono text-[10px] font-medium transition " +
+                  (value.outputSize === px
+                    ? "border-ink bg-ink text-paper"
+                    : "border-line bg-card text-muted hover:text-ink")
+                }
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {action === "speed" && (
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="text-muted">Quick speed</span>
+            <span className="font-mono text-[10px] text-ink">
+              {value.speed}×
+            </span>
+          </div>
+          <div className="grid grid-cols-6 gap-1">
+            {[0.5, 1, 1.25, 1.5, 2, 3].map((rate) => (
+              <button
+                key={rate}
+                type="button"
+                onClick={() => onChange("speed", rate)}
+                className={
+                  "rounded-lg border py-1.5 font-mono text-[10px] font-medium transition " +
+                  (value.speed === rate
+                    ? "border-ink bg-ink text-paper"
+                    : "border-line bg-card text-muted hover:text-ink")
+                }
+              >
+                {rate}×
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {action === "crop" && (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="text-muted">Crop aspect</span>
+            <button
+              type="button"
+              onClick={() => {
+                onChange("cropX", 0);
+                onChange("cropY", 0);
+                onChange("cropWidth", 100);
+                onChange("cropHeight", 100);
+              }}
+              className="text-[10px] font-medium text-brand hover:underline"
+            >
+              Reset crop
+            </button>
+          </div>
+          <div className="grid grid-cols-3 gap-1">
+            {(
+              [
+                ["free", "Free", null],
+                ["16:9", "16:9", 16 / 9],
+                ["9:16", "9:16", 9 / 16],
+                ["1:1", "1:1", 1],
+                ["4:3", "4:3", 4 / 3],
+                ["4:5", "4:5", 4 / 5],
+              ] as const
+            ).map(([id, label, targetAspect]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  if (!targetAspect) {
+                    onChange("cropX", 0);
+                    onChange("cropY", 0);
+                    onChange("cropWidth", 100);
+                    onChange("cropHeight", 100);
+                    return;
+                  }
+                  let w = 100;
+                  let h = 100 / targetAspect;
+                  if (h > 100) {
+                    h = 100;
+                    w = 100 * targetAspect;
+                  }
+                  onChange("cropWidth", Math.round(w));
+                  onChange("cropHeight", Math.round(h));
+                  onChange("cropX", Math.round((100 - w) / 2));
+                  onChange("cropY", Math.round((100 - h) / 2));
+                }}
+                className="rounded-lg border border-line bg-card py-1.5 font-mono text-[10px] font-medium text-ink transition hover:border-ink/40"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {action === "composition" && (
+        <div className="space-y-3">
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="text-muted">Shadow</span>
+              <span className="font-mono text-[10px] text-ink">
+                {value.shadow}%
+              </span>
+            </div>
+            <div className="grid grid-cols-5 gap-1">
+              {(
+                [
+                  ["None", 0],
+                  ["Soft", 20],
+                  ["Med", 45],
+                  ["Deep", 70],
+                  ["Max", 95],
+                ] as const
+              ).map(([label, amount]) => {
+                const active = Math.abs(value.shadow - amount) < 10;
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => onChange("shadow", amount)}
+                    className={
+                      "rounded-lg border py-1.5 text-[10px] font-medium transition " +
+                      (active
+                        ? "border-ink bg-ink text-paper"
+                        : "border-line bg-card text-muted hover:text-ink")
+                    }
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="text-muted">Size preset</span>
+              <span className="font-mono text-[10px] text-ink">
+                {value.outputSize > 0
+                  ? `${value.outputSize}px max`
+                  : "Original"}
+              </span>
+            </div>
+            <div className="grid grid-cols-5 gap-1">
+              {(
+                [
+                  [0, "Orig"],
+                  [1280, "1280"],
+                  [1920, "1920"],
+                  [2560, "2560"],
+                  [3650, "3650"],
+                ] as const
+              ).map(([px, label]) => (
+                <button
+                  key={px}
+                  type="button"
+                  onClick={() => onChange("outputSize", px)}
+                  className={
+                    "rounded-lg border py-1.5 font-mono text-[10px] font-medium transition " +
+                    (value.outputSize === px
+                      ? "border-ink bg-ink text-paper"
+                      : "border-line bg-card text-muted hover:text-ink")
+                  }
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="text-muted">Video space</span>
+              <span className="font-mono text-[10px] text-ink">
+                {Math.max(40, Math.round(100 - value.padding * 2))}%
+              </span>
+            </div>
+            <div className="grid grid-cols-6 gap-1">
+              {[50, 60, 70, 80, 90, 100].map((size) => {
+                const targetPadding = (100 - size) / 2;
+                const active = Math.abs(value.padding - targetPadding) < 0.5;
+                return (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() => onChange("padding", targetPadding)}
+                    className={
+                      "rounded-lg border py-1.5 font-mono text-[10px] font-medium transition " +
+                      (active
+                        ? "border-ink bg-ink text-paper"
+                        : "border-line bg-card text-muted hover:text-ink")
+                    }
+                  >
+                    {size}%
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       )}
       {action === "background" && (
         <BackgroundPicker
@@ -313,9 +702,16 @@ export function VideoCompositionControls({
             key={field.key}
             field={field}
             value={value[field.key as keyof Composition]}
-            onChange={(v) =>
-              onChange(field.key as keyof Composition, v as string | number)
-            }
+            onChange={(v) => {
+              onChange(field.key as keyof Composition, v as string | number);
+              if (
+                field.key === "frame" &&
+                v !== "none" &&
+                value.padding === 0
+              ) {
+                onChange("padding", 8);
+              }
+            }}
           />
         ))}
       {action === "subtitles" && (
@@ -327,43 +723,51 @@ export function VideoCompositionControls({
         </p>
       )}
       {action === "background" && value.background === "media" && (
-        <label className="block text-xs text-muted">
-          Background image or video
-          <input
-            type="file"
-            accept="image/*,video/*"
-            className="mt-2 block w-full text-xs"
-            onChange={(e) => onBackground(e.target.files?.[0])}
-          />
-          <span className="mt-2 block">
-            {background?.name ?? "No background selected"}
+        <div className="space-y-1.5">
+          <span className="block text-[11px] font-medium text-ink/75">
+            Background image or video
           </span>
-        </label>
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-ink/25 bg-paper/70 px-3 py-2.5 text-xs font-medium text-ink transition hover:border-ink/50 hover:bg-paper">
+            <Upload className="h-3.5 w-3.5 text-muted" />
+            <span className="truncate">
+              {background?.name ?? "Choose image or video"}
+            </span>
+            <input
+              type="file"
+              accept="image/*,video/*"
+              className="sr-only"
+              onChange={(e) => onBackground(e.target.files?.[0])}
+            />
+          </label>
+        </div>
       )}
       {action === "sound" && (
-        <>
-          <label className="block text-xs text-muted">
+        <div className="space-y-2">
+          <span className="block text-[11px] font-medium text-ink/75">
             Music or voiceover
+          </span>
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-ink/25 bg-paper/70 px-3 py-2.5 text-xs font-medium text-ink transition hover:border-ink/50 hover:bg-paper">
+            <Upload className="h-3.5 w-3.5 text-muted" />
+            <span className="truncate">
+              {music?.name ?? "Choose audio file"}
+            </span>
             <input
               type="file"
               accept="audio/*"
-              className="mt-2 block w-full text-xs"
+              className="sr-only"
               onChange={(e) => onMusic(e.target.files?.[0])}
             />
-            <span className="mt-2 block">
-              {music?.name ?? "No added audio"}
-            </span>
           </label>
           {music && (
             <button
               type="button"
               onClick={() => onMusic(undefined)}
-              className="text-xs text-brand"
+              className="text-xs text-brand hover:underline"
             >
               Remove added audio
             </button>
           )}
-        </>
+        </div>
       )}
     </div>
   );

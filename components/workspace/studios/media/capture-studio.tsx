@@ -18,6 +18,10 @@ import {
 import { StudioPanel, StudioShell } from "@/components/studio/studio-shell";
 import { downloadBlob, formatBytes } from "@/lib/utils";
 import type { StudioExportSelection } from "@/lib/ops/export-options";
+import {
+  acquireScreenStream,
+  type DisplaySurfacePreference,
+} from "@/lib/ops/video-ops";
 
 type CaptureMode = "screen" | "camera" | "audio";
 type RecordingState = "idle" | "recording" | "paused" | "ready";
@@ -40,6 +44,7 @@ export function CaptureStudio({
   variant?: "embedded" | "page";
 }) {
   const [mode, setMode] = useState<CaptureMode>("screen");
+  const [surface, setSurface] = useState<DisplaySurfacePreference>("browser");
   const [includeMic, setIncludeMic] = useState(true);
   const [includeSystemAudio, setIncludeSystemAudio] = useState(true);
   const [state, setState] = useState<RecordingState>("idle");
@@ -54,6 +59,7 @@ export function CaptureStudio({
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const streamCleanupRef = useRef<(() => void) | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -131,24 +137,16 @@ export function CaptureStudio({
         throw new Error("Media capture is not available in this browser.");
       }
       if (mode === "screen") {
-        const stream = await navigator.mediaDevices.getDisplayMedia({
-          video: true,
-          audio: includeSystemAudio,
+        const acquired = await acquireScreenStream({
+          surface,
+          includeSystemAudio,
+          includeMic,
         });
-        let micWarning = "";
-        if (includeMic) {
-          try {
-            const mic = await navigator.mediaDevices.getUserMedia({
-              audio: true,
-            });
-            mic.getAudioTracks().forEach((track) => stream.addTrack(track));
-          } catch {
-            micWarning = "Microphone unavailable — recording screen only.";
-          }
-        }
-        await attachStream(stream, "video");
+        streamCleanupRef.current = acquired.cleanup;
+        await attachStream(acquired.stream, "video");
         setNotice(
-          micWarning || "Screen ready. Press record when you are ready.",
+          acquired.micWarning ||
+            "Tab or screen ready. Press record when you are ready.",
         );
       } else if (mode === "camera") {
         const stream = await navigator.mediaDevices.getUserMedia({
@@ -171,6 +169,8 @@ export function CaptureStudio({
   }
 
   function stopTracks() {
+    streamCleanupRef.current?.();
+    streamCleanupRef.current = null;
     streamRef.current?.getTracks().forEach((track) => {
       track.onended = null;
       track.stop();
@@ -343,15 +343,43 @@ export function CaptureStudio({
           })}
         </div>
         {mode === "screen" && (
-          <label className="mt-3 flex items-center justify-between text-[10px] font-medium text-ink/70">
-            Include system audio
-            <input
-              type="checkbox"
-              checked={includeSystemAudio}
-              onChange={(event) => setIncludeSystemAudio(event.target.checked)}
-              className="h-4 w-4 accent-[#1c1813]"
-            />
-          </label>
+          <>
+            <div className="mt-3 grid grid-cols-3 gap-1">
+              {(
+                [
+                  ["browser", "Tab"],
+                  ["window", "Window"],
+                  ["monitor", "Screen"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  disabled={recording}
+                  onClick={() => setSurface(id)}
+                  className={
+                    "rounded-md border px-1.5 py-1 text-[9px] font-medium transition disabled:opacity-40 " +
+                    (surface === id
+                      ? "border-ink bg-ink text-paper"
+                      : "border-line bg-card text-muted hover:text-ink")
+                  }
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <label className="mt-3 flex items-center justify-between text-[10px] font-medium text-ink/70">
+              Include tab / system audio
+              <input
+                type="checkbox"
+                checked={includeSystemAudio}
+                onChange={(event) =>
+                  setIncludeSystemAudio(event.target.checked)
+                }
+                className="h-4 w-4 accent-[#1c1813]"
+              />
+            </label>
+          </>
         )}
         {mode !== "audio" && (
           <label className="mt-2 flex items-center justify-between text-[10px] font-medium text-ink/70">

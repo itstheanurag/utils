@@ -19,6 +19,7 @@ export type ExportQualityOption = {
 export type StudioExportConfig = {
   title?: string;
   description?: string;
+  formatLabel?: string;
   formats: ExportFormatOption[];
   sizes?: ExportSizeOption[];
   qualities?: ExportQualityOption[];

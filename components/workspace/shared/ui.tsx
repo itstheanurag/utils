@@ -25,7 +25,12 @@ export function FieldInput({
 }) {
   const id = `field-${field.key}`;
   return (
-    <div className={cn("space-y-1.5", field.full && "sm:col-span-2")}>
+    <div
+      className={cn(
+        "space-y-1.5",
+        (field.full || field.type === "color") && "sm:col-span-2",
+      )}
+    >
       <label
         htmlFor={id}
         className="flex items-center justify-between gap-3 text-[11px] font-medium text-ink/75"
@@ -72,19 +77,45 @@ export function FieldInput({
           On
         </label>
       ) : field.type === "color" ? (
-        <div className="flex h-10 items-center gap-2 rounded-lg border border-line bg-card px-2">
-          <input
-            id={id}
-            type="color"
-            value={String(value ?? "#000000")}
-            onChange={(event) => onChange(event.target.value)}
-            className="h-7 w-9 rounded-md border-0 bg-transparent"
-          />
-          <input
-            value={String(value ?? "")}
-            onChange={(event) => onChange(event.target.value)}
-            className="w-full bg-transparent font-mono text-xs uppercase outline-none"
-          />
+        <div className="space-y-2">
+          <div className="flex h-10 items-center gap-2 rounded-lg border border-line bg-card px-2">
+            <input
+              id={id}
+              type="color"
+              value={String(value ?? "#000000")}
+              onChange={(event) => onChange(event.target.value)}
+              className="h-7 w-9 shrink-0 cursor-pointer rounded-md border-0 bg-transparent"
+            />
+            <input
+              value={String(value ?? "")}
+              onChange={(event) => onChange(event.target.value)}
+              className="w-full bg-transparent font-mono text-xs uppercase outline-none"
+            />
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {[
+              "#ffffff",
+              "#000000",
+              "#c8f04d",
+              "#38bdf8",
+              "#fb7185",
+              "#f59e0b",
+            ].map((swatch) => (
+              <button
+                key={swatch}
+                type="button"
+                aria-label={`Select ${swatch}`}
+                onClick={() => onChange(swatch)}
+                style={{ backgroundColor: swatch }}
+                className={cn(
+                  "h-5 w-5 rounded-full border transition hover:scale-110",
+                  String(value ?? "").toLowerCase() === swatch
+                    ? "border-ink ring-2 ring-ink/30"
+                    : "border-ink/20",
+                )}
+              />
+            ))}
+          </div>
         </div>
       ) : field.type === "range" ? (
         <input
@@ -228,7 +259,10 @@ export function FileDrop({
               key={`${file.name}-${index}`}
               className="flex items-center gap-2 rounded-lg border border-line bg-card px-3 py-2 text-xs"
             >
-              <FileUp className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
+              <FileUp
+                className="h-3.5 w-3.5 shrink-0 text-muted"
+                aria-hidden="true"
+              />
               <span className="min-w-0 flex-1 truncate">{file.name}</span>
               <span className="shrink-0 font-mono text-[10px] tabular-nums text-muted">
                 {formatBytes(file.size)}
@@ -316,7 +350,8 @@ export function DownloadTextButton({
       disabled={!text}
       className="depth-raised inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-[11.5px] font-medium transition-[border-color,transform] duration-150 hover:border-ink/30 active:scale-[0.96] disabled:opacity-50 sm:min-h-0 sm:px-2.5 sm:text-[11px]"
     >
-      <Download className="h-3.5 w-3.5 sm:h-3 sm:w-3" aria-hidden="true" /> Download
+      <Download className="h-3.5 w-3.5 sm:h-3 sm:w-3" aria-hidden="true" />{" "}
+      Download
     </button>
   );
 }
@@ -416,7 +451,10 @@ export function StatusLine({
       )}
     >
       {loading ? (
-        <Loader2 className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
+        <Loader2
+          className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin"
+          aria-hidden="true"
+        />
       ) : (
         <span
           aria-hidden="true"
@@ -460,7 +498,9 @@ export function RunButton({
         />
       )}
       <span className="relative flex items-center justify-center gap-2">
-        {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+        {loading && (
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        )}
         {children}
       </span>
     </button>

@@ -141,14 +141,18 @@ export function StudioExportDialog({
 
         <fieldset
           disabled={busy}
-          className="min-h-0 space-y-6 overflow-y-auto border-0 px-5 py-6 sm:px-8"
+          className="min-h-0 space-y-4 overflow-y-auto border-0 px-5 py-4 sm:px-6"
         >
           <fieldset>
-            <legend className="mb-3 text-sm font-medium">File format</legend>
+            <legend className="mb-2 text-xs font-medium text-ink">
+              {config.formatLabel ?? "File format"}
+            </legend>
             <div
               className={cn(
-                "grid gap-3",
-                config.formats.length > 1 && "grid-cols-2",
+                "grid gap-2",
+                config.formats.length === 3
+                  ? "grid-cols-3"
+                  : config.formats.length > 1 && "grid-cols-2",
               )}
             >
               {config.formats.map((item) => {
@@ -162,36 +166,40 @@ export function StudioExportDialog({
                     onClick={() => setFormat(item.id)}
                     className={cn(
                       choiceClass,
-                      "flex items-center gap-3 px-4 py-4",
+                      "flex items-center gap-2.5 px-3 py-2.5",
                       selected ? selectedClass : idleClass,
                     )}
                   >
-                    <Icon
-                      size={22}
-                      className={
-                        selected ? "shrink-0 text-brand" : "shrink-0 text-muted"
-                      }
-                    />
+                    {!config.formatLabel && (
+                      <Icon
+                        size={17}
+                        className={
+                          selected
+                            ? "shrink-0 text-brand"
+                            : "shrink-0 text-muted"
+                        }
+                      />
+                    )}
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold">
+                      <span className="block text-xs font-semibold">
                         {item.label}
                       </span>
                       {item.detail && (
-                        <span className="mt-1 block text-xs text-muted">
+                        <span className="mt-0.5 block text-[11px] text-muted">
                           {item.detail}
                         </span>
                       )}
                     </span>
                     <span
                       className={cn(
-                        "flex size-5 shrink-0 items-center justify-center rounded-full border",
+                        "flex size-4 shrink-0 items-center justify-center rounded-full border",
                         selected
                           ? "border-brand bg-brand text-white"
                           : "border-line",
                       )}
                       aria-hidden="true"
                     >
-                      {selected && <Check size={13} />}
+                      {selected && <Check size={10} />}
                     </span>
                   </button>
                 );
@@ -201,7 +209,9 @@ export function StudioExportDialog({
 
           {config.sizes?.length ? (
             <fieldset>
-              <legend className="mb-3 text-sm font-medium">Export size</legend>
+              <legend className="mb-2 text-xs font-medium text-ink">
+                Export size
+              </legend>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {config.sizes.map((item) => (
                   <button
@@ -211,15 +221,15 @@ export function StudioExportDialog({
                     onClick={() => setSize(item.id)}
                     className={cn(
                       choiceClass,
-                      "px-3 py-3",
+                      "px-2.5 py-2",
                       size === item.id ? selectedClass : idleClass,
                     )}
                   >
-                    <span className="block text-base font-semibold">
+                    <span className="block text-sm font-semibold">
                       {item.label}
                     </span>
                     {item.detail && (
-                      <span className="mt-1 block text-xs text-muted">
+                      <span className="mt-0.5 block text-[11px] text-muted">
                         {item.detail}
                       </span>
                     )}
@@ -331,7 +341,9 @@ export function StudioExportDialog({
               )}
               {busy
                 ? "Exporting…"
-                : `Export ${selectedFormat?.label ?? "file"}`}
+                : config.formatLabel
+                  ? "Export video"
+                  : `Export ${selectedFormat?.label ?? "file"}`}
             </button>
           </div>
         </footer>

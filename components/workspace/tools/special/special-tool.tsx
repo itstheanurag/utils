@@ -15,8 +15,8 @@ import {
   ScreenRuler,
   SpeechToText,
   SymbolPicker,
-  TextToSpeech,
 } from "./utility-special";
+import { LocalVoice } from "./local-voice";
 
 const socialOps = new Set([
   "x-payout",
@@ -55,7 +55,8 @@ export function SpecialTool({ tool }: { tool: Tool }) {
     case "world-clock":
       return <WorldClock />;
     case "tts":
-      return <TextToSpeech />;
+    case "local-tts":
+      return <LocalVoice />;
     case "stt":
       return <SpeechToText />;
     case "emoji-picker":
