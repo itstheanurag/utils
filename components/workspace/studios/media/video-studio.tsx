@@ -1103,10 +1103,11 @@ export function VideoStudio({
       />
       <VideoWorkspace
         busy={loading}
+        exportProgress={renderProgress}
         exportConfig={{
           title: "Export video",
           description:
-            "Choose frame rate, resolution, and bitrate for your exported WebM.",
+            "Choose frame rate, resolution, and bitrate for your exported video.",
           formatLabel: "Frame rate",
           formats: [
             { id: "24", label: "24 fps", detail: "Cinematic" },

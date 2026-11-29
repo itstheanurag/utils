@@ -18,6 +18,7 @@ type Props = Omit<ComponentProps<typeof StudioShell>, "rail" | "visualRail"> & {
   active: string;
   onSelect: (id: string) => void;
   busy?: boolean;
+  exportProgress?: number;
 };
 
 export function VideoWorkspace({
@@ -25,6 +26,7 @@ export function VideoWorkspace({
   active,
   onSelect,
   busy,
+  exportProgress,
   asset,
   onReplace,
   onClear,
@@ -149,6 +151,7 @@ export function VideoWorkspace({
         <StudioExportDialog
           open={exportOpen}
           config={exportConfig}
+          progress={exportProgress}
           onClose={() => setExportOpen(false)}
           onExport={onExport}
         />

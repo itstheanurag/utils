@@ -12,11 +12,13 @@ import { cn } from "@/lib/utils";
 export function StudioExportDialog({
   open,
   config,
+  progress,
   onClose,
   onExport,
 }: {
   open: boolean;
   config: StudioExportConfig;
+  progress?: number;
   onClose: () => void;
   onExport: (selection: StudioExportSelection) => Promise<void> | void;
 }) {
@@ -340,7 +342,9 @@ export function StudioExportDialog({
                 <Download size={16} className="text-lime" />
               )}
               {busy
-                ? "Exporting…"
+                ? progress !== undefined && progress > 0
+                  ? `Exporting ${Math.round(progress * 100)}%…`
+                  : "Exporting…"
                 : config.formatLabel
                   ? "Export video"
                   : `Export ${selectedFormat?.label ?? "file"}`}
