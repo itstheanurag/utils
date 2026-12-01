@@ -15,7 +15,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && rm -f out/_next/static/media/ort-wasm*.wasm",
     "start": "next start",
     "count": "bun scripts/count-tools.mjs",
     "seo:check": "bun scripts/seo-check.ts",
