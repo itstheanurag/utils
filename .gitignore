@@ -7,3 +7,4 @@ next-env.d.ts
 *.report.html
 .env
 .codegraph
+.wrangler

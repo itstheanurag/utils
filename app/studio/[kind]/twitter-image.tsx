@@ -1,12 +1,17 @@
 import { categoryBySlug } from "@/lib/registry";
 import { categoryTheme } from "@/lib/site/category-theme";
 import { createSocialImage, ogContentType, ogSize } from "@/lib/og";
-import type { StudioKind } from "@/lib/site/studio-router";
+import { STUDIO_KINDS, type StudioKind } from "@/lib/site/studio-router";
 
 export const alt = "utils.sbs studio";
 export const size = ogSize;
 export const contentType = ogContentType;
 export const runtime = "nodejs";
+export const dynamic = "force-static";
+
+export function generateStaticParams() {
+  return STUDIO_KINDS.map((kind) => ({ kind }));
+}
 
 const STUDIOS: Record<
   StudioKind,

@@ -2,6 +2,7 @@ import { categoryBySlug, toolsInCategory } from "@/lib/registry";
 import { createSocialImage, ogContentType, ogSize } from "@/lib/og";
 
 export const runtime = "nodejs";
+export const dynamic = "force-static";
 export const dynamicParams = false;
 
 export function generateStaticParams() {

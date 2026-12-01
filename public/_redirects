@@ -1,0 +1,50 @@
+# Studio & category redirects
+/studio/code /tools/code-to-image 301
+/categories /tools 301
+
+# Reversed format comparison redirects
+/compare/jpg-vs-png /compare/png-vs-jpg 301
+/compare/png-vs-webp /compare/webp-vs-png 301
+/compare/jpg-vs-webp /compare/webp-vs-jpg 301
+/compare/webp-vs-avif /compare/avif-vs-webp 301
+/compare/yaml-vs-json /compare/json-vs-yaml 301
+/compare/xml-vs-json /compare/json-vs-xml 301
+/compare/yaml-vs-xml /compare/xml-vs-yaml 301
+/compare/jpg-vs-pdf /compare/pdf-vs-jpg 301
+/compare/docx-vs-pdf /compare/pdf-vs-docx 301
+/compare/mp4-vs-mov /compare/mov-vs-mp4 301
+/compare/rgb-vs-hex /compare/hex-vs-rgb 301
+/compare/cmyk-vs-rgb /compare/rgb-vs-cmyk 301
+
+# Duplicate tool canonical redirects
+/tools/text-to-pdf-doc /tools/text-to-pdf 301
+/tools/text-summarizer-writing /tools/text-summarizer 301
+/tools/text-splitter-tool /tools/split-text 301
+/tools/json-formatter-dev /tools/json-formatter 301
+/tools/json-minifier-dev /tools/json-minifier 301
+/tools/json-validator-dev /tools/json-validator 301
+/tools/json-to-ts /tools/json-to-typescript 301
+/tools/css-minifier-dev /tools/css-minifier 301
+/tools/html-minifier-dev /tools/html-minifier 301
+/tools/sql-formatter-web /tools/sql-formatter 301
+/tools/url-encoder-dev /tools/url-encoder 301
+/tools/url-decoder-dev /tools/url-decoder 301
+/tools/json-to-yaml /tools/json-to-yaml-converter 301
+/tools/html-beautifier-web /tools/html-beautifier 301
+/tools/json-to-csv-data /tools/json-to-csv 301
+/tools/css-filter-generator-web /tools/css-filter-generator 301
+/tools/basic-calculator-math /tools/basic-calculator 301
+/tools/scientific-calculator-math /tools/scientific-calculator 301
+/tools/percentage-calculator-math /tools/percentage-calculator 301
+/tools/fraction-calculator-math /tools/fraction-calculator 301
+/tools/prime-factorization-math /tools/prime-factorization 301
+/tools/slope-calculator-math /tools/slope-calculator 301
+/tools/distance-calculator-math /tools/distance-calculator 301
+/tools/midpoint-calculator-math /tools/midpoint-calculator 301
+/tools/probability-calculator-math /tools/probability-calculator 301
+/tools/permutation-combination-math /tools/permutation-combination 301
+/tools/pomodoro-timer-utility /tools/pomodoro-timer 301
+/tools/stopwatch-utility /tools/stopwatch 301
+/tools/countdown-timer-utility /tools/countdown-timer 301
+/tools/world-clock-utility /tools/world-clock 301
+/tools/qr-generator-utility /tools/qr-code-generator 301

@@ -1,4 +1,4 @@
-import { alternativeBySlug } from "@/lib/seo/seo-pages";
+import { alternativeBySlug, alternativePages } from "@/lib/seo/seo-pages";
 import { categoryTheme } from "@/lib/site/category-theme";
 import { createSocialImage, ogContentType, ogSize } from "@/lib/og";
 
@@ -6,6 +6,11 @@ export const alt = "utils.sbs alternatives";
 export const size = ogSize;
 export const contentType = ogContentType;
 export const runtime = "nodejs";
+export const dynamic = "force-static";
+
+export function generateStaticParams() {
+  return alternativePages.map((page) => ({ slug: page.slug }));
+}
 
 export default async function Image({
   params,

@@ -1,10 +1,15 @@
-import { categoryBySlug, toolsInCategory } from "@/lib/registry";
+import { categories, categoryBySlug, toolsInCategory } from "@/lib/registry";
 import { createSocialImage, ogContentType, ogSize } from "@/lib/og";
 
 export const alt = "utils.sbs category";
 export const size = ogSize;
 export const contentType = ogContentType;
 export const runtime = "nodejs";
+export const dynamic = "force-static";
+
+export function generateStaticParams() {
+  return categories.map((category) => ({ slug: category.slug }));
+}
 
 export default async function Image({
   params,

@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
 
+export const dynamic = "force-static";
+
 const BLOCKED_SCRAPERS = [
   "Bytespider",
   "meta-externalagent",

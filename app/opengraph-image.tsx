@@ -5,6 +5,7 @@ export const alt = "utils.sbs — tools for the small jobs in between";
 export const size = ogSize;
 export const contentType = ogContentType;
 export const runtime = "nodejs";
+export const dynamic = "force-static";
 
 export default async function Image() {
   return createSocialImage({

@@ -1,10 +1,15 @@
-import { bestBySlug } from "@/lib/seo/seo-pages";
+import { bestBySlug, bestPages } from "@/lib/seo/seo-pages";
 import { createSocialImage, ogContentType, ogSize } from "@/lib/og";
 
 export const alt = "utils.sbs best tools";
 export const size = ogSize;
 export const contentType = ogContentType;
 export const runtime = "nodejs";
+export const dynamic = "force-static";
+
+export function generateStaticParams() {
+  return bestPages.map((page) => ({ slug: page.slug }));
+}
 
 export default async function Image({
   params,
