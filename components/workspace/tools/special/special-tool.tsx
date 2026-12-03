@@ -9,9 +9,9 @@ import {
   Stopwatch,
   WorldClock,
 } from "./time-special";
+import { EmojiSelector } from "./emoji-selector";
 import {
   BrowserInfo,
-  EmojiPicker,
   ScreenRuler,
   SpeechToText,
   SymbolPicker,
@@ -60,7 +60,7 @@ export function SpecialTool({ tool }: { tool: Tool }) {
     case "stt":
       return <SpeechToText />;
     case "emoji-picker":
-      return <EmojiPicker />;
+      return <EmojiSelector />;
     case "symbol-picker":
       return <SymbolPicker />;
     case "browser-info":
