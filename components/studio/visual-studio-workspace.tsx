@@ -86,6 +86,170 @@ function OperationPreview({
     );
   }
   if (medium === "pdf") {
+    const isAnnotate =
+      /select|text|draw|highlight|arrow|rect|ellipse|stamp|sign|whiteout|redact/.test(
+        action,
+      );
+    if (isAnnotate) {
+      return (
+        <svg aria-hidden="true" viewBox="0 0 200 110" className="h-full w-full">
+          <rect
+            x="54"
+            y="10"
+            width="92"
+            height="90"
+            rx="4"
+            fill="var(--color-card, white)"
+            stroke="currentColor"
+            strokeOpacity=".25"
+          />
+          {[24, 34, 44, 54, 64, 74].map((y) => (
+            <path
+              key={y}
+              d={`M68 ${y}H132`}
+              stroke="currentColor"
+              strokeOpacity=".18"
+              strokeWidth="2"
+            />
+          ))}
+          {action === "highlight" && (
+            <rect
+              x="66"
+              y="30"
+              width="68"
+              height="10"
+              rx="2"
+              fill="#facc15"
+              opacity=".65"
+            />
+          )}
+          {action === "redact" && (
+            <rect x="66" y="40" width="66" height="12" rx="1" fill="#111827" />
+          )}
+          {action === "whiteout" && (
+            <rect
+              x="66"
+              y="40"
+              width="66"
+              height="12"
+              rx="1"
+              fill="#ffffff"
+              stroke="currentColor"
+              strokeDasharray="2 2"
+              strokeOpacity=".4"
+            />
+          )}
+          {action === "rect" && (
+            <rect
+              x="68"
+              y="28"
+              width="64"
+              height="38"
+              rx="2"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+            />
+          )}
+          {action === "ellipse" && (
+            <ellipse
+              cx="100"
+              cy="48"
+              rx="32"
+              ry="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+            />
+          )}
+          {action === "arrow" && (
+            <path
+              d="M70 68L128 30M116 28L128 30L125 42"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          )}
+          {action === "draw" && (
+            <path
+              d="M68 62Q84 26 100 50T132 36"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          )}
+          {(action === "text" || action === "edit-text") && (
+            <>
+              {action === "edit-text" && (
+                <rect
+                  x="64"
+                  y="38"
+                  width="72"
+                  height="24"
+                  rx="2"
+                  fill="var(--color-card, white)"
+                  stroke="currentColor"
+                  strokeDasharray="3 2"
+                  strokeWidth="1.5"
+                />
+              )}
+              <text
+                x="100"
+                y="56"
+                textAnchor="middle"
+                fontSize={action === "edit-text" ? "15" : "20"}
+                fontWeight="700"
+                fill="currentColor"
+              >
+                {action === "edit-text" ? "Edit|" : "Aa"}
+              </text>
+            </>
+          )}
+          {action === "sign" && (
+            <path
+              d="M70 74C78 52 88 52 92 70C96 60 106 58 112 70C118 64 126 66 132 68"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+          )}
+          {action === "stamp" && (
+            <g transform="rotate(-10 100 52)">
+              <rect
+                x="68"
+                y="40"
+                width="64"
+                height="24"
+                rx="4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              />
+              <text
+                x="100"
+                y="56"
+                textAnchor="middle"
+                fontSize="10"
+                fontWeight="700"
+                fill="currentColor"
+              >
+                STAMP
+              </text>
+            </g>
+          )}
+          {action === "select" && (
+            <path
+              d="M90 34L90 66L99 58L105 70L110 67L104 56L114 55Z"
+              fill="currentColor"
+            />
+          )}
+        </svg>
+      );
+    }
     return (
       <svg aria-hidden="true" viewBox="0 0 200 110" className="h-full w-full">
         {[0, 1, 2].map((i) => (
@@ -142,19 +306,19 @@ function OperationPreview({
             )}
           </g>
         ))}
-        {/merge|reorder|join/.test(action) && (
+        {/merge|reorder|organize|join/.test(action) && (
           <path d="M46 98H154m-5-4 5 4-5 4" fill="none" stroke="currentColor" />
         )}
-        {/text|watermark|sign|number/.test(action) && (
+        {/watermark|number|header/.test(action) && (
           <text
             x="100"
             y="58"
             textAnchor="middle"
-            fontSize="12"
+            fontSize="11"
             fill="currentColor"
             fontStyle="italic"
           >
-            {/sign/.test(action) ? "Signed" : "Aa"}
+            {/watermark/.test(action) ? "DRAFT" : "1 / 3"}
           </text>
         )}
       </svg>

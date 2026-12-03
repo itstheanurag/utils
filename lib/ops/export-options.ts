@@ -26,12 +26,16 @@ export type StudioExportConfig = {
   defaultFormat?: string;
   defaultSize?: string;
   defaultQuality?: string;
+  supportsPassword?: boolean;
+  defaultProtected?: boolean;
+  defaultPassword?: string;
 };
 
 export type StudioExportSelection = {
   format: string;
   size: string;
   quality: string;
+  password?: string;
 };
 
 export const IMAGE_EXPORT_FORMATS: ExportFormatOption[] = [
