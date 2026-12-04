@@ -2,7 +2,18 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, Download, FileText, Image, Loader2, X } from "lucide-react";
+import {
+  Check,
+  Download,
+  Eye,
+  EyeOff,
+  FileText,
+  Image,
+  Loader2,
+  Lock,
+  LockOpen,
+  X,
+} from "lucide-react";
 import type {
   StudioExportConfig,
   StudioExportSelection,
@@ -34,6 +45,9 @@ export function StudioExportDialog({
   const [quality, setQuality] = useState(
     config.defaultQuality ?? config.qualities?.[0]?.id ?? "0.92",
   );
+  const [protectPdf, setProtectPdf] = useState(Boolean(config.defaultProtected));
+  const [password, setPassword] = useState(config.defaultPassword ?? "");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -42,6 +56,9 @@ export function StudioExportDialog({
     setFormat(config.defaultFormat ?? config.formats[0]?.id ?? "png");
     setSize(config.defaultSize ?? config.sizes?.[0]?.id ?? "1");
     setQuality(config.defaultQuality ?? config.qualities?.[0]?.id ?? "0.92");
+    setProtectPdf(Boolean(config.defaultProtected));
+    setPassword(config.defaultPassword ?? "");
+    setShowPassword(false);
     setError("");
     setBusy(false);
     const element = dialog.current;
@@ -76,12 +93,24 @@ export function StudioExportDialog({
   const idleClass =
     "border-line bg-card text-ink hover:border-ink/30 hover:bg-paper-2/50";
 
+  const isPdfOutput = format === "pdf" || format.startsWith("pdf-");
+  const showPasswordOption = Boolean(config.supportsPassword && isPdfOutput);
+
   async function confirm() {
     if (busy) return;
+    if (showPasswordOption && protectPdf && !password.trim()) {
+      setError("Enter a password to protect this PDF, or choose Without protection.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
-      await onExport({ format, size, quality });
+      await onExport({
+        format,
+        size,
+        quality,
+        password: showPasswordOption && protectPdf ? password : undefined,
+      });
       onClose();
     } catch (err) {
       setError(
@@ -159,7 +188,13 @@ export function StudioExportDialog({
             >
               {config.formats.map((item) => {
                 const selected = format === item.id;
-                const Icon = item.id === "pdf" ? FileText : Image;
+                const Icon =
+                  item.id === "pdf" ||
+                  item.id.startsWith("pdf-") ||
+                  item.id === "split-zip" ||
+                  item.id === "txt"
+                    ? FileText
+                    : Image;
                 return (
                   <button
                     key={item.id}
@@ -301,6 +336,89 @@ export function StudioExportDialog({
               PNG is lossless, so your image exports at full quality.
             </p>
           ) : null}
+          {showPasswordOption && (
+            <fieldset className="space-y-2.5">
+              <legend className="mb-2 text-xs font-medium text-ink">
+                PDF protection
+              </legend>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  aria-pressed={!protectPdf}
+                  onClick={() => {
+                    setProtectPdf(false);
+                    setError("");
+                  }}
+                  className={cn(
+                    choiceClass,
+                    "flex items-center gap-2.5 px-3 py-2.5",
+                    !protectPdf ? selectedClass : idleClass,
+                  )}
+                >
+                  <LockOpen
+                    size={16}
+                    className={!protectPdf ? "shrink-0 text-brand" : "shrink-0 text-muted"}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-semibold">
+                      Without protection
+                    </span>
+                    <span className="mt-0.5 block text-[11px] text-muted">
+                      Open freely, no password
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={protectPdf}
+                  onClick={() => {
+                    setProtectPdf(true);
+                    setError("");
+                  }}
+                  className={cn(
+                    choiceClass,
+                    "flex items-center gap-2.5 px-3 py-2.5",
+                    protectPdf ? selectedClass : idleClass,
+                  )}
+                >
+                  <Lock
+                    size={16}
+                    className={protectPdf ? "shrink-0 text-brand" : "shrink-0 text-muted"}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-semibold">
+                      Password protected
+                    </span>
+                    <span className="mt-0.5 block text-[11px] text-muted">
+                      Encrypt with a password
+                    </span>
+                  </span>
+                </button>
+              </div>
+
+              {protectPdf && (
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter password for the exported PDF"
+                    autoComplete="new-password"
+                    className="w-full rounded-xl border border-line bg-card py-2.5 pr-10 pl-3 text-sm text-ink outline-none focus:border-brand"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-muted hover:text-ink"
+                  >
+                    {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
+              )}
+            </fieldset>
+          )}
+
           {error && (
             <p
               role="alert"

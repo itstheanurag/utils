@@ -1,409 +1,144 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import {
   ArrowUpDown,
-  ChevronDown,
+  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
-  ChevronUp,
-  Code2,
-  Combine,
+  Circle,
+  Copy,
+  Crop,
+  Eraser,
   Expand,
+  Eye,
+  EyeOff,
   FilePlus2,
   FileText,
-  Files,
+  Grid2x2,
   Hash,
-  ImagePlus,
-  Images,
-  Layers,
+  Highlighter,
+  Info,
   ListChecks,
-  ListOrdered,
+  Lock,
   Maximize2,
+  MousePointer2,
+  PanelTop,
+  Pencil,
   PenTool,
   Plus,
   RotateCw,
   Scissors,
+  ShieldAlert,
+  Square,
   Stamp,
+  Tag,
   Trash2,
   Type,
-  X,
-  Zap,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
 import type { Tool } from "@/lib/registry";
-import { pdfFields, processPdf, type PdfOutput } from "@/lib/ops/pdf-ops";
-import { defaultValues } from "@/lib/ops/forms";
-import {
-  FileDrop,
-  FieldInput,
-  RunButton,
-  StatusLine,
-} from "@/components/workspace/shared/ui";
 import type { StudioAction } from "@/components/studio/action-rail";
-import { VisualStudioWorkspace } from "@/components/studio/visual-studio-workspace";
+import { PdfWorkspace } from "@/components/studio/pdf-workspace";
+import { PdfCanvas, type PdfDrawStyle } from "@/components/studio/pdf-canvas";
+import { PdfPageStrip } from "@/components/studio/pdf-page-strip";
+import { PdfInspector } from "@/components/studio/pdf-inspector";
 import { StudioLanding } from "@/components/studio/studio-landing";
-import { StudioHint, StudioPanel } from "@/components/studio/studio-shell";
-import { StudioOutputCard } from "@/components/studio/studio-output";
+import { processPdf } from "@/lib/ops/pdf-ops";
+import {
+  buildVectorPdfBytes,
+  createBlankPdfBytes,
+  exportPdfStudioDocument,
+  inspectPdfBytes,
+  type PdfExportFormat,
+} from "@/lib/ops/pdf/studio-renderer";
+import {
+  DEFAULT_PDF_SETTINGS,
+  createStudioId,
+  resolvePdfStudioTool,
+  type PdfAnnotation,
+  type PdfCropBox,
+  type PdfDetectedTextBlock,
+  type PdfDocumentSettings,
+  type PdfFormFieldInfo,
+  type PdfPageItem,
+  type PdfRotation,
+  type PdfSourceDocument,
+  type PdfStudioSnapshot,
+  type PdfTextEditAnnotation,
+  type PdfToolId,
+} from "@/lib/ops/pdf/studio-types";
 import type { StudioExportSelection } from "@/lib/ops/export-options";
 import { cn, downloadBlob, formatBytes } from "@/lib/utils";
 
-type Values = Record<string, string | number | boolean>;
-type Thumb = { page: number; url: string };
-type DocEntry = { id: string; file: File };
-
-const CREATORS = new Set(["text-to-pdf", "images-to-pdf", "from-base64"]);
-const SELECTION_ACTIONS = new Set(["rotate", "delete", "extract", "split"]);
-
 const ACTIONS: StudioAction[] = [
-  {
-    id: "reorder",
-    label: "Reorder",
-    group: "Organize",
-    icon: ArrowUpDown,
-    hint: "Move pages",
-  },
-  {
-    id: "rotate",
-    label: "Rotate",
-    group: "Organize",
-    icon: RotateCw,
-    hint: "Turn pages",
-  },
-  {
-    id: "delete",
-    label: "Delete",
-    group: "Organize",
-    icon: Trash2,
-    hint: "Remove pages",
-  },
-  {
-    id: "extract",
-    label: "Extract",
-    group: "Organize",
-    icon: Scissors,
-    hint: "Keep selected pages",
-  },
-  {
-    id: "split",
-    label: "Split",
-    group: "Organize",
-    icon: Combine,
-    hint: "Split into parts",
-  },
-  {
-    id: "split-zip",
-    label: "Split to ZIP",
-    group: "Organize",
-    icon: Layers,
-    hint: "One PDF per page",
-  },
-  {
-    id: "text",
-    label: "Add text",
-    group: "Add",
-    icon: Type,
-    hint: "Place text on a page",
-  },
-  {
-    id: "watermark",
-    label: "Watermark",
-    group: "Add",
-    icon: Stamp,
-    hint: "Burn in text",
-  },
-  {
-    id: "page-numbers",
-    label: "Page numbers",
-    group: "Add",
-    icon: Hash,
-    hint: "Number the pages",
-  },
-  {
-    id: "sign",
-    label: "Sign",
-    group: "Add",
-    icon: PenTool,
-    hint: "Place a signature",
-  },
-  {
-    id: "blank",
-    label: "Blank page",
-    group: "Add",
-    icon: FilePlus2,
-    hint: "Append pages",
-  },
-  {
-    id: "metadata",
-    label: "Metadata",
-    group: "Enhance",
-    icon: FileText,
-    hint: "Title and author",
-  },
-  {
-    id: "forms",
-    label: "Form fields",
-    group: "Inspect",
-    icon: ListChecks,
-    hint: "Read form fields",
-  },
-  {
-    id: "page-count",
-    label: "Inspect",
-    group: "Inspect",
-    icon: ListOrdered,
-    hint: "Page count and metadata",
-  },
-  {
-    id: "to-images",
-    label: "To images",
-    group: "Convert",
-    icon: Images,
-    hint: "ZIP of PNGs",
-  },
-  {
-    id: "to-text",
-    label: "To text",
-    group: "Convert",
-    icon: FileText,
-    hint: "Extract selectable text",
-  },
-  {
-    id: "compress",
-    label: "Compress",
-    group: "Convert",
-    icon: Zap,
-    hint: "Optimise structure",
-  },
-  {
-    id: "resize",
-    label: "Resize",
-    group: "Convert",
-    icon: Expand,
-    hint: "A4, Letter or fit",
-  },
-  {
-    id: "to-base64",
-    label: "Base64",
-    group: "Export",
-    icon: Code2,
-    hint: "Data URI",
-  },
-  {
-    id: "merge",
-    label: "Merge PDFs",
-    group: "Create",
-    icon: Combine,
-    hint: "Combine documents",
-  },
-  {
-    id: "images-to-pdf",
-    label: "Images to PDF",
-    group: "Create",
-    icon: ImagePlus,
-    hint: "Build from images",
-  },
-  {
-    id: "text-to-pdf",
-    label: "Text to PDF",
-    group: "Create",
-    icon: FileText,
-    hint: "Build from text",
-  },
-  {
-    id: "from-base64",
-    label: "From Base64",
-    group: "Create",
-    icon: Code2,
-    hint: "Decode a PDF",
-  },
+  // Annotate
+  { id: "edit-text", label: "Edit text", group: "Annotate", icon: Type, hint: "Click existing PDF text to edit in place" },
+  { id: "select", label: "Select", group: "Annotate", icon: MousePointer2, hint: "Move, resize or edit marks" },
+  { id: "text", label: "Add text", group: "Annotate", icon: FilePlus2, hint: "Place a new text box" },
+  { id: "draw", label: "Draw", group: "Annotate", icon: Pencil, hint: "Freehand pen" },
+  { id: "highlight", label: "Highlight", group: "Annotate", icon: Highlighter, hint: "Highlight passages" },
+  { id: "arrow", label: "Arrow", group: "Annotate", icon: ArrowUpRight, hint: "Draw an arrow" },
+  { id: "rect", label: "Rectangle", group: "Annotate", icon: Square, hint: "Draw a box" },
+  { id: "ellipse", label: "Ellipse", group: "Annotate", icon: Circle, hint: "Draw an ellipse" },
+  { id: "stamp", label: "Stamp / Img", group: "Annotate", icon: Stamp, hint: "Add stamp or image" },
+  // Sign & Redact
+  { id: "sign", label: "Sign", group: "Sign & Redact", icon: PenTool, hint: "Draw, type or upload signature" },
+  { id: "whiteout", label: "Whiteout", group: "Sign & Redact", icon: Eraser, hint: "Cover mistakes cleanly" },
+  { id: "redact", label: "Redact", group: "Sign & Redact", icon: ShieldAlert, hint: "Permanently black out" },
+  // Pages
+  { id: "organize", label: "Organize", group: "Pages", icon: ArrowUpDown, hint: "Reorder, rotate, merge, blank" },
+  { id: "crop", label: "Crop", group: "Pages", icon: Crop, hint: "Trim page margins" },
+  { id: "resize", label: "Resize", group: "Pages", icon: Expand, hint: "A4, Letter or Legal" },
+  // Document
+  { id: "watermark", label: "Watermark", group: "Document", icon: Stamp, hint: "Diagonal text watermark" },
+  { id: "page-numbers", label: "Page numbers", group: "Document", icon: Hash, hint: "Number every page" },
+  { id: "header-footer", label: "Header/Footer", group: "Document", icon: PanelTop, hint: "Running headers & footers" },
+  { id: "metadata", label: "Metadata", group: "Document", icon: Tag, hint: "Title, author, keywords" },
+  { id: "forms", label: "Form fields", group: "Document", icon: ListChecks, hint: "Inspect & fill forms" },
+  // Inspect & Create
+  { id: "split", label: "Split / Extract", group: "Inspect & Create", icon: Scissors, hint: "Extract or split to ZIP" },
+  { id: "to-text", label: "Extract text", group: "Inspect & Create", icon: FileText, hint: "Copy selectable text" },
+  { id: "inspect", label: "Inspect", group: "Inspect & Create", icon: Info, hint: "Document info & Base64" },
+  { id: "create", label: "Create new", group: "Inspect & Create", icon: FilePlus2, hint: "Blank, images, text, Base64" },
 ];
 
-const ACTION_DETAILS: Record<
-  string,
-  { title: string; description: string; run: string; tip: string }
-> = {
-  reorder: {
-    title: "Reorder the pages",
-    description:
-      "Use the page rail on the right to move pages, then export the new order.",
-    run: "Save page order",
-    tip: "Every page must appear exactly once. Reset restores the original order.",
-  },
-  rotate: {
-    title: "Rotate pages",
-    description:
-      "Rotate all pages, or select pages in the page rail and rotate only those.",
-    run: "Rotate PDF",
-    tip: "Rotation is applied on top of any existing page rotation.",
-  },
-  delete: {
-    title: "Delete pages",
-    description:
-      "Select pages in the page rail to remove, then export the trimmed PDF.",
-    run: "Delete pages",
-    tip: "You cannot delete every page. Clear the selection to use the range field instead.",
-  },
-  extract: {
-    title: "Keep only some pages",
-    description:
-      "Select pages in the rail to build a new PDF with just those pages.",
-    run: "Extract pages",
-    tip: "The page order follows the order you select, not the original order.",
-  },
-  split: {
-    title: "Split into parts",
-    description:
-      "Split by page ranges. Select pages to split them into one part per selection.",
-    run: "Split PDF",
-    tip: "Each comma-separated range becomes its own PDF inside a ZIP.",
-  },
-  "split-zip": {
-    title: "Explode every page",
-    description:
-      "Turn every page into its own PDF and bundle the results as a ZIP.",
-    run: "Split every page",
-    tip: "Useful for separating scanned documents or forms.",
-  },
-  text: {
-    title: "Place text on the page",
-    description:
-      "Click the page to set the position, then choose the text, size and colour.",
-    run: "Add text",
-    tip: "Positions are measured from the bottom-left in PDF points.",
-  },
-  watermark: {
-    title: "Stamp a watermark",
-    description:
-      "Add diagonal text to every page with size, opacity and angle controls.",
-    run: "Add watermark",
-    tip: "The watermark is baked into the PDF content, not added as a layer.",
-  },
-  "page-numbers": {
-    title: "Number the pages",
-    description:
-      "Stamp sequential page numbers with a chosen position and starting value.",
-    run: "Add page numbers",
-    tip: "The start value lets a cover page stay unnumbered.",
-  },
-  metadata: {
-    title: "Edit document metadata",
-    description:
-      "Change the title, author, subject and keywords stored in the PDF.",
-    run: "Save metadata",
-    tip: "Metadata is visible to search engines and document readers.",
-  },
-  sign: {
-    title: "Place a signature",
-    description: "Add a signature image, then click the page to place it.",
-    run: "Sign PDF",
-    tip: "Use a transparent PNG signature for the cleanest result.",
-  },
-  blank: {
-    title: "Append blank pages",
-    description: "Add one or more blank pages that match the last page size.",
-    run: "Add blank pages",
-    tip: "Useful for notes, printing spreads or inserting scanned pages later.",
-  },
-  forms: {
-    title: "Inspect form fields",
-    description:
-      "Read the interactive form fields, their types and current values.",
-    run: "Read form fields",
-    tip: "This is read-only. Use a dedicated form tool to fill fields.",
-  },
-  "to-images": {
-    title: "Render pages as images",
-    description:
-      "Export every page as a PNG and download them together as a ZIP.",
-    run: "Render pages",
-    tip: "A higher render scale gives sharper images and a larger archive.",
-  },
-  "to-text": {
-    title: "Extract the text",
-    description: "Pull selectable text from every page.",
-    run: "Extract text",
-    tip: "Scanned PDFs without a text layer will produce empty pages.",
-  },
-  compress: {
-    title: "Optimise the PDF",
-    description: "Re-save the document with object streams to reduce its size.",
-    run: "Compress PDF",
-    tip: "Files that are already optimised may not shrink much.",
-  },
-  resize: {
-    title: "Resize the pages",
-    description:
-      "Scale every page onto A4, US Letter, or keep its current size.",
-    run: "Resize pages",
-    tip: "Content is centred on the new page and never cropped.",
-  },
-  "page-count": {
-    title: "Inspect the document",
-    description:
-      "Read the page count, file size and embedded document metadata.",
-    run: "Inspect PDF",
-    tip: "This is read-only. The PDF is not modified.",
-  },
-  "to-base64": {
-    title: "Encode as Base64",
-    description: "Turn the PDF into a Base64 data URI for APIs or embedding.",
-    run: "Encode PDF",
-    tip: "Base64 is larger than the binary file. Copy it as text.",
-  },
-  merge: {
-    title: "Merge documents",
-    description:
-      "Combine every PDF in the document list into one file, in order.",
-    run: "Merge PDFs",
-    tip: "Documents are merged in the order shown in the document list.",
-  },
-  "images-to-pdf": {
-    title: "Build a PDF from images",
-    description: "Add one or more images and combine them into a single PDF.",
-    run: "Create PDF",
-    tip: "Images are added in order, one per page.",
-  },
-  "text-to-pdf": {
-    title: "Build a PDF from text",
-    description:
-      "Write or paste text, choose the type size, and create a paginated PDF.",
-    run: "Create PDF",
-    tip: "Long text flows across pages automatically.",
-  },
-  "from-base64": {
-    title: "Decode a Base64 PDF",
-    description:
-      "Paste a Base64 data URI or raw string and turn it back into a PDF.",
-    run: "Decode PDF",
-    tip: "Both raw Base64 and data:application/pdf strings are accepted.",
-  },
+const DEFAULT_STYLE: PdfDrawStyle = {
+  color: "#1c1813",
+  fillColor: "transparent",
+  strokeWidth: 3,
+  fontSize: 16,
+  fontFamily: "helvetica",
+  bold: false,
+  italic: false,
+  opacity: 1,
+  defaultText: "",
 };
 
-function rangesFromPages(pages: number[]): string {
-  if (!pages.length) return "";
-  const sorted = [...pages].sort((a, b) => a - b);
-  const parts: string[] = [];
-  let start = sorted[0];
-  let previous = sorted[0];
-  for (let index = 1; index < sorted.length; index++) {
-    const page = sorted[index];
-    if (page !== previous + 1) {
-      parts.push(start === previous ? String(start) : `${start}-${previous}`);
-      start = page;
-    }
-    previous = page;
-  }
-  parts.push(start === previous ? String(start) : `${start}-${previous}`);
-  return parts.join(", ");
-}
-
-function makeId() {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+function parseSplitRanges(input: string, pageCount: number): number[][] {
+  const clean = input.trim();
+  if (!clean) return [];
+  return clean
+    .split(",")
+    .map((part) => {
+      const token = part.trim();
+      const rangeMatch = token.match(/^(\d+)\s*-\s*(\d+)$/);
+      if (rangeMatch) {
+        const start = Math.max(1, Number(rangeMatch[1]));
+        const end = Math.min(pageCount, Number(rangeMatch[2]));
+        const out: number[] = [];
+        for (let p = start; p <= end; p++) out.push(p - 1);
+        return out;
+      }
+      const single = Number(token);
+      if (Number.isInteger(single) && single >= 1 && single <= pageCount) {
+        return [single - 1];
+      }
+      return [];
+    })
+    .filter((arr) => arr.length > 0);
 }
 
 export function PdfStudio({
@@ -413,853 +148,1565 @@ export function PdfStudio({
   tool: Tool;
   variant?: "embedded" | "page";
 }) {
-  const initialAction = ACTIONS.some((item) => item.id === tool.op)
-    ? tool.op
-    : "reorder";
-  const [action, setAction] = useState(initialAction);
-  const [docs, setDocs] = useState<DocEntry[]>([]);
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [pdfDoc, setPdfDoc] = useState<PDFDocumentProxy | null>(null);
-  const [pageCount, setPageCount] = useState(0);
-  const [pageNumber, setPageNumber] = useState(1);
-  const [zoom, setZoom] = useState(1);
-  const [thumbnails, setThumbnails] = useState<Thumb[]>([]);
-  const [pagesLoading, setPagesLoading] = useState(false);
-  const [truncated, setTruncated] = useState(false);
-  const [stageDragging, setStageDragging] = useState(false);
-  const [selected, setSelected] = useState<Set<number>>(new Set());
-  const [order, setOrder] = useState<number[]>([]);
-  const [values, setValues] = useState<Record<string, Values>>({});
-  const [signature, setSignature] = useState<File | null>(null);
-  const [createFiles, setCreateFiles] = useState<File[]>([]);
-  const [textInput, setTextInput] = useState("");
-  const [result, setResult] = useState<PdfOutput | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [viewerWidth, setViewerWidth] = useState(720);
-  const [renderScale, setRenderScale] = useState(1);
-  const [pageBase, setPageBase] = useState<{
-    width: number;
-    height: number;
-  } | null>(null);
-  const [marker, setMarker] = useState<{ x: number; y: number } | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const viewerRef = useRef<HTMLDivElement>(null);
-  const docsInputRef = useRef<HTMLInputElement>(null);
-
-  const activeDoc = docs.find((item) => item.id === activeId) ?? null;
-  const isCreator = CREATORS.has(action);
-  const fields = pdfFields[action] ?? [];
-  const activeValues: Values = {
-    ...defaultValues(fields),
-    ...(values[action] ?? {}),
-  };
-  const details = ACTION_DETAILS[action] ?? ACTION_DETAILS.reorder;
-  const selectedPages = [...selected].sort((a, b) => a - b);
-  const selectionRange = rangesFromPages(selectedPages);
-  const thumbnailByPage = new Map(
-    thumbnails.map((item) => [item.page, item.url]),
+  const [activeTool, setActiveTool] = useState<PdfToolId>(() =>
+    resolvePdfStudioTool(tool.op),
   );
-  const supportsSignature = action === "sign";
-  const showMarker = action === "text" || action === "sign";
+  const [sources, setSources] = useState<Map<string, PdfSourceDocument>>(
+    () => new Map(),
+  );
+  const proxiesRef = useRef<Map<string, PDFDocumentProxy>>(new Map());
+  const [proxyTick, setProxyTick] = useState(0);
 
+  const [snapshot, setSnapshot] = useState<PdfStudioSnapshot>({
+    pages: [],
+    settings: { ...DEFAULT_PDF_SETTINGS },
+  });
+  const [past, setPast] = useState<PdfStudioSnapshot[]>([]);
+  const [future, setFuture] = useState<PdfStudioSnapshot[]>([]);
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  const [selectedAnnId, setSelectedAnnId] = useState<string | null>(null);
+  const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const [zoom, setZoom] = useState(1);
+  const [gridView, setGridView] = useState(false);
+  const [style, setStyle] = useState<PdfDrawStyle>(DEFAULT_STYLE);
+  const [activeStamp, setActiveStamp] = useState<{
+    dataUrl: string;
+    name: string;
+    isSignature?: boolean;
+  } | null>(null);
+
+  const [forms, setForms] = useState<PdfFormFieldInfo[]>([]);
+  const [docInfo, setDocInfo] = useState<{
+    creator: string;
+    producer: string;
+    totalBytes: number;
+    pageSizes: Array<{ width: number; height: number }>;
+  }>({ creator: "", producer: "", totalBytes: 0, pageSizes: [] });
+
+  const [extractedText, setExtractedText] = useState("");
+  const [extractingText, setExtractingText] = useState(false);
+  const [detectedBlocks, setDetectedBlocks] = useState<PdfDetectedTextBlock[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [exportProgress, setExportProgress] = useState(0);
+  const [error, setError] = useState("");
+  const [stageDragging, setStageDragging] = useState(false);
+  const [passwordPrompt, setPasswordPrompt] = useState<{
+    files: File[];
+    mode: "replace" | "append";
+    filename: string;
+    incorrect: boolean;
+  } | null>(null);
+  const [unlockInput, setUnlockInput] = useState("");
+  const [showUnlockPassword, setShowUnlockPassword] = useState(false);
+
+  const replaceInputRef = useRef<HTMLInputElement>(null);
+  const appendInputRef = useRef<HTMLInputElement>(null);
+
+  const pages = snapshot.pages;
+  const settings = snapshot.settings;
+  const hasDoc = pages.length > 0;
+  const safeIndex = Math.min(activeIndex, Math.max(0, pages.length - 1));
+  const activePage = pages[safeIndex] ?? null;
+
+  const activeProxy = useMemo(() => {
+    void proxyTick;
+    if (!activePage || activePage.sourceId === "blank") return null;
+    return proxiesRef.current.get(activePage.sourceId) ?? null;
+  }, [activePage, proxyTick]);
+
+  const selectedAnn = useMemo(
+    () =>
+      activePage?.annotations.find((a) => a.id === selectedAnnId) ?? null,
+    [activePage, selectedAnnId],
+  );
+
+  // Clean up pdfjs proxies on unmount
   useEffect(() => {
-    const element = viewerRef.current;
-    if (!element) return;
-    const observer = new ResizeObserver((entries) => {
-      const width = entries[0]?.contentRect.width;
-      if (width) setViewerWidth(width);
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
+    const map = proxiesRef.current;
+    return () => {
+      for (const proxy of map.values()) {
+        void proxy.cleanup();
+      }
+      map.clear();
+    };
   }, []);
 
+  // History helper: commit a new snapshot onto the undo stack
+  const commit = useCallback(
+    (updater: (prev: PdfStudioSnapshot) => PdfStudioSnapshot) => {
+      setSnapshot((prev) => {
+        const next = updater(prev);
+        if (next === prev) return prev;
+        setPast((p) => [...p.slice(-39), prev]);
+        setFuture([]);
+        return next;
+      });
+    },
+    [],
+  );
+
+  const undo = useCallback(() => {
+    setPast((p) => {
+      if (!p.length) return p;
+      const previous = p[p.length - 1];
+      setSnapshot((cur) => {
+        setFuture((f) => [cur, ...f.slice(0, 39)]);
+        return previous;
+      });
+      setSelectedAnnId(null);
+      return p.slice(0, -1);
+    });
+  }, []);
+
+  const redo = useCallback(() => {
+    setFuture((f) => {
+      if (!f.length) return f;
+      const next = f[0];
+      setSnapshot((cur) => {
+        setPast((p) => [...p.slice(-39), cur]);
+        return next;
+      });
+      setSelectedAnnId(null);
+      return f.slice(1);
+    });
+  }, []);
+
+  // Keyboard shortcuts: Ctrl/⌘+Z, Ctrl/⌘+Shift+Z, Delete/Backspace for selected annotation
   useEffect(() => {
-    if (!activeDoc) {
-      setPdfDoc(null);
-      setPageCount(0);
-      setThumbnails([]);
-      setOrder([]);
-      setSelected(new Set());
-      return;
-    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isEditing =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable);
 
-    let cancelled = false;
-    let loaded: PDFDocumentProxy | null = null;
-    setPagesLoading(true);
-    setPdfDoc(null);
-    setPageCount(0);
-    setPageNumber(1);
-    setThumbnails([]);
-    setTruncated(false);
-    setOrder([]);
-    setSelected(new Set());
-    setResult(null);
-    setMarker(null);
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !isEditing) {
+        e.preventDefault();
+        if (e.shiftKey) redo();
+        else undo();
+        return;
+      }
 
-    const run = async () => {
-      try {
-        const pdfjs = await import("pdfjs-dist");
-        pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-        const doc = await pdfjs.getDocument({
-          data: new Uint8Array(await activeDoc.file.arrayBuffer()),
-        }).promise;
-        if (cancelled) {
-          void doc.cleanup();
-          return;
-        }
-        loaded = doc;
-        setPdfDoc(doc);
-        setPageCount(doc.numPages);
-        setOrder(Array.from({ length: doc.numPages }, (_, index) => index + 1));
+      if (
+        (e.key === "Delete" || e.key === "Backspace") &&
+        selectedAnnId &&
+        !isEditing
+      ) {
+        e.preventDefault();
+        commit((prev) => ({
+          ...prev,
+          pages: prev.pages.map((p, idx) =>
+            idx === safeIndex
+              ? {
+                  ...p,
+                  annotations: p.annotations.filter((a) => a.id !== selectedAnnId),
+                }
+              : p,
+          ),
+        }));
+        setSelectedAnnId(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [undo, redo, selectedAnnId, safeIndex, commit]);
 
-        const limit = Math.min(doc.numPages, 40);
-        const items: Thumb[] = [];
-        for (let page = 1; page <= limit; page++) {
-          if (cancelled) return;
-          const pdfPage = await doc.getPage(page);
+  // Render thumbnails asynchronously for a newly loaded source PDF
+  const renderThumbnailsForSource = useCallback(
+    async (sourceId: string, proxy: PDFDocumentProxy) => {
+      const limit = Math.min(proxy.numPages, 48);
+      for (let i = 0; i < limit; i++) {
+        try {
+          const pdfPage = await proxy.getPage(i + 1);
           const base = pdfPage.getViewport({ scale: 1 });
-          const viewport = pdfPage.getViewport({ scale: 120 / base.width });
+          const viewport = pdfPage.getViewport({ scale: 110 / base.width });
           const canvas = document.createElement("canvas");
           canvas.width = Math.ceil(viewport.width);
           canvas.height = Math.ceil(viewport.height);
-          const context = canvas.getContext("2d");
-          if (!context) throw new Error("Canvas unavailable.");
-          await pdfPage.render({ canvas, canvasContext: context, viewport })
-            .promise;
-          items.push({ page, url: canvas.toDataURL("image/jpeg", 0.7) });
-          setThumbnails([...items]);
+          const ctx = canvas.getContext("2d");
+          if (!ctx) continue;
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await pdfPage.render({ canvas, canvasContext: ctx, viewport }).promise;
+          const url = canvas.toDataURL("image/jpeg", 0.72);
+          setThumbs((prev) => ({ ...prev, [`${sourceId}:${i}`]: url }));
+        } catch {
+          // Ignore individual thumbnail failure.
         }
-        if (doc.numPages > limit) setTruncated(true);
-      } catch (err) {
-        if (!cancelled) setError((err as Error).message);
-      } finally {
-        if (!cancelled) setPagesLoading(false);
       }
-    };
-    void run();
-
-    return () => {
-      cancelled = true;
-      if (loaded) void loaded.cleanup();
-    };
-  }, [activeDoc?.id]);
-
-  useEffect(() => {
-    if (!pdfDoc) return;
-    let cancelled = false;
-    const run = async () => {
-      const page = await pdfDoc.getPage(pageNumber);
-      const base = page.getViewport({ scale: 1 });
-      const fit = Math.min(1.5, Math.max(0.2, (viewerWidth - 72) / base.width));
-      const scale = Math.max(0.2, Math.min(3, fit * zoom));
-      const viewport = page.getViewport({ scale });
-      if (cancelled) return;
-      setRenderScale(scale);
-      setPageBase({ width: base.width, height: base.height });
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      canvas.width = Math.ceil(viewport.width);
-      canvas.height = Math.ceil(viewport.height);
-      canvas.style.width = `${Math.ceil(viewport.width)}px`;
-      canvas.style.height = `${Math.ceil(viewport.height)}px`;
-      const context = canvas.getContext("2d");
-      if (!context) throw new Error("Canvas unavailable.");
-      await page.render({ canvas, canvasContext: context, viewport }).promise;
-    };
-    void run().catch((err) => {
-      if (!cancelled) setError((err as Error).message);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [pdfDoc, pageNumber, zoom, viewerWidth]);
-
-  function setValue(key: string, value: string | number | boolean) {
-    setValues((current) => ({
-      ...current,
-      [action]: { ...(current[action] ?? {}), [key]: value },
-    }));
-  }
-
-  function addDocs(list: FileList | File[] | null) {
-    const files = Array.from(list ?? []).filter(
-      (file) => file.type === "application/pdf" || /\.pdf$/i.test(file.name),
-    );
-    if (!files.length) {
-      setError("Choose one or more PDF files.");
-      return;
-    }
-    const entries = files.map((file) => ({ id: makeId(), file }));
-    setDocs((current) => [...current, ...entries]);
-    setActiveId((current) => current ?? entries[0].id);
-    setError("");
-    setResult(null);
-  }
-
-  function removeDoc(id: string) {
-    setDocs((current) => {
-      const next = current.filter((item) => item.id !== id);
-      if (id === activeId) {
-        setActiveId(next[0]?.id ?? null);
-        setPdfDoc(null);
-      }
-      return next;
-    });
-    setResult(null);
-  }
-
-  function clearAll() {
-    setDocs([]);
-    setActiveId(null);
-    setSignature(null);
-    setCreateFiles([]);
-    setTextInput("");
-    setResult(null);
-    setError("");
-  }
-
-  function togglePage(page: number) {
-    setSelected((current) => {
-      const next = new Set(current);
-      if (next.has(page)) next.delete(page);
-      else next.add(page);
-      return next;
-    });
-  }
-
-  function movePage(page: number, direction: -1 | 1) {
-    setOrder((current) => {
-      const index = current.indexOf(page);
-      const target = index + direction;
-      if (index < 0 || target < 0 || target >= current.length) return current;
-      const next = [...current];
-      [next[index], next[target]] = [next[target], next[index]];
-      return next;
-    });
-  }
-
-  function handleCanvasClick(event: React.MouseEvent<HTMLCanvasElement>) {
-    if (!pageBase || !showMarker) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width) * pageBase.width;
-    const top = ((event.clientY - rect.top) / rect.height) * pageBase.height;
-    const y = pageBase.height - top;
-    setMarker({ x, y });
-    setValues((current) => ({
-      ...current,
-      [action]: {
-        ...(current[action] ?? {}),
-        x: Math.round(x),
-        y: Math.round(y),
-        page: pageNumber,
-      },
-    }));
-  }
-
-  async function run() {
-    setError("");
-    setLoading(true);
-    setResult(null);
-    try {
-      const options: Record<string, string | number | boolean | undefined> = {
-        ...activeValues,
-      };
-
-      if (action === "reorder") options.order = order.join(",");
-      if (SELECTION_ACTIONS.has(action) && selectedPages.length > 0) {
-        if (action === "rotate") options.pages = selectionRange;
-        else options.ranges = selectionRange;
-      }
-
-      let output: PdfOutput;
-      if (action === "text-to-pdf" || action === "from-base64") {
-        output = await processPdf(action, [], options, textInput);
-      } else if (action === "images-to-pdf") {
-        output = await processPdf(action, createFiles, options);
-      } else if (action === "merge") {
-        output = await processPdf(
-          "merge",
-          docs.map((item) => item.file),
-          options,
-        );
-      } else if (action === "sign") {
-        if (!activeDoc || !signature)
-          throw new Error("Load a PDF and add a signature image.");
-        output = await processPdf("sign", [activeDoc.file, signature], options);
-      } else {
-        if (!activeDoc) throw new Error("Load a PDF first.");
-        output = await processPdf(action, [activeDoc.file], options);
-      }
-      setResult(output);
-    } catch (err) {
-      setResult(null);
-      setError((err as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function useAsSource(blob: Blob, filename: string) {
-    const file = new File([blob], filename, {
-      type: "application/pdf",
-      lastModified: Date.now(),
-    });
-    const entry = { id: makeId(), file };
-    setDocs([entry]);
-    setActiveId(entry.id);
-    setResult(null);
-  }
-
-  const canRun = (() => {
-    if (action === "text-to-pdf" || action === "from-base64")
-      return Boolean(textInput.trim());
-    if (action === "images-to-pdf") return createFiles.length > 0;
-    if (action === "merge") return docs.length > 1;
-    if (action === "sign") return Boolean(activeDoc && signature);
-    return Boolean(activeDoc);
-  })();
-
-  const activeLabel = activeDoc
-    ? pageCount
-      ? `${pageCount} pages · ${formatBytes(activeDoc.file.size)}`
-      : formatBytes(activeDoc.file.size)
-    : undefined;
-
-  const documentPicker = (
-    <button
-      type="button"
-      onClick={() => docsInputRef.current?.click()}
-      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1 text-[10px] text-muted transition hover:border-ink/30 hover:text-ink"
-    >
-      <Plus className="h-3 w-3" /> Add PDFs
-    </button>
+    },
+    [],
   );
 
-  const viewer = !activeDoc ? (
-    <StudioLanding
-      eyebrow="PDF studio"
-      title="Start with a document"
-      description="One or more PDFs. Reorder, annotate, merge, split and convert — nothing leaves this tab."
-      accept="PDFs"
-      features={[
-        {
-          icon: ArrowUpDown,
-          title: "Organize",
-          copy: "Reorder, rotate, extract, delete, split or merge.",
-        },
-        {
-          icon: Stamp,
-          title: "Enhance",
-          copy: "Add text, watermark, page numbers, forms or signatures.",
-        },
-        {
-          icon: Images,
-          title: "Convert",
-          copy: "Images, text, compressed PDFs and Base64.",
-        },
-      ]}
-      icon={FileText}
-      iconBadge={Plus}
-      chooseLabel="Add PDFs"
-      onChoose={() => docsInputRef.current?.click()}
-      onDrop={(files) => addDocs(files)}
-      dragging={stageDragging}
-      onDraggingChange={setStageDragging}
-      secondary={documentPicker}
-    />
-  ) : (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-ink/10 bg-card">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper/60 px-3 py-2">
-        <div className="flex items-center gap-2">
-          <span className="mono-label text-muted">PDF</span>
-          <span className="font-mono text-[10px] text-muted">
-            {pageNumber} / {pageCount || "…"}
-          </span>
-          {selectedPages.length > 0 && (
-            <span className="rounded-full bg-lime px-2 py-0.5 font-mono text-[9px] text-ink">
-              {selectedPages.length} selected
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-1">
+  // Load one or more PDF files (either replacing session or appending/merging)
+  const loadPdfFiles = useCallback(
+    async (
+      fileList: FileList | File[] | null,
+      mode: "replace" | "append",
+      suppliedPassword?: string,
+    ) => {
+      const files = Array.from(fileList ?? []).filter(
+        (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name),
+      );
+      if (!files.length) {
+        setError("Choose one or more PDF files.");
+        return;
+      }
+
+      setBusy(true);
+      setError("");
+      try {
+        const pdfjs = await import("pdfjs-dist");
+        pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+
+        const nextSources =
+          mode === "replace"
+            ? new Map<string, PdfSourceDocument>()
+            : new Map(sources);
+
+        const newPages: PdfPageItem[] = [];
+        let firstInspection: Awaited<ReturnType<typeof inspectPdfBytes>> | null =
+          null;
+        const collectedForms: PdfFormFieldInfo[] =
+          mode === "replace" ? [] : [...forms];
+        const openedProxies: Array<{ id: string; proxy: PDFDocumentProxy }> = [];
+
+        for (const file of files) {
+          const id = createStudioId();
+          const bytes = new Uint8Array(await file.arrayBuffer());
+
+          let proxy: PDFDocumentProxy;
+          try {
+            proxy = await pdfjs.getDocument({
+              data: bytes.slice(),
+              password: suppliedPassword,
+            }).promise;
+          } catch (openErr) {
+            const pe = openErr as { name?: string; code?: number };
+            if (pe?.name === "PasswordException") {
+              // Clean up any proxies opened earlier in this batch before prompting
+              for (const item of openedProxies) void item.proxy.cleanup();
+              setPasswordPrompt({
+                files,
+                mode,
+                filename: file.name,
+                incorrect: pe.code === 2,
+              });
+              setUnlockInput("");
+              setShowUnlockPassword(false);
+              return;
+            }
+            throw openErr;
+          }
+
+          const wasProtected = Boolean(suppliedPassword);
+          let inspection: Awaited<ReturnType<typeof inspectPdfBytes>>;
+          try {
+            inspection = await inspectPdfBytes(bytes);
+          } catch {
+            // Encrypted PDFs that pdf-lib cannot inspect directly: read metadata via unlocked pdfjs proxy
+            const meta = await proxy.getMetadata().catch(() => null);
+            const infoObj = (meta?.info ?? {}) as Record<string, string | undefined>;
+            const firstPage = await proxy.getPage(1);
+            const vp = firstPage.getViewport({ scale: 1 });
+            inspection = {
+              pageCount: proxy.numPages,
+              metadata: {
+                title: infoObj.Title ?? "",
+                author: infoObj.Author ?? "",
+                subject: infoObj.Subject ?? "",
+                keywords: infoObj.Keywords ?? "",
+              },
+              creator: infoObj.Creator ?? "",
+              producer: infoObj.Producer ?? "",
+              forms: [],
+              pageSizes: [{ width: Math.round(vp.width), height: Math.round(vp.height) }],
+            };
+          }
+
+          if (!firstInspection) firstInspection = inspection;
+          openedProxies.push({ id, proxy });
+
+          const srcDoc: PdfSourceDocument = {
+            id,
+            name: file.name,
+            file,
+            bytes,
+            pageCount: proxy.numPages,
+            wasProtected,
+            password: suppliedPassword,
+          };
+          nextSources.set(id, srcDoc);
+
+          for (let i = 0; i < proxy.numPages; i++) {
+            newPages.push({
+              id: createStudioId(),
+              sourceId: id,
+              sourcePageIndex: i,
+              rotation: 0,
+              annotations: [],
+            });
+          }
+
+          for (const f of inspection.forms) {
+            if (!collectedForms.some((existing) => existing.name === f.name)) {
+              collectedForms.push(f);
+            }
+          }
+        }
+
+        // All files succeeded: commit proxies and thumbnails
+        if (mode === "replace") {
+          for (const oldProxy of proxiesRef.current.values()) {
+            void oldProxy.cleanup();
+          }
+          proxiesRef.current.clear();
+          setThumbs({});
+        }
+        for (const item of openedProxies) {
+          proxiesRef.current.set(item.id, item.proxy);
+          void renderThumbnailsForSource(item.id, item.proxy);
+        }
+
+        setPasswordPrompt(null);
+        setSources(nextSources);
+        setProxyTick((t) => t + 1);
+        setForms(collectedForms);
+
+        const totalBytes = [...nextSources.values()].reduce(
+          (sum, s) => sum + s.file.size,
+          0,
+        );
+
+        if (mode === "replace" && firstInspection) {
+          setDocInfo({
+            creator: firstInspection.creator,
+            producer: firstInspection.producer,
+            totalBytes,
+            pageSizes: firstInspection.pageSizes,
+          });
+          setSnapshot({
+            pages: newPages,
+            settings: {
+              ...DEFAULT_PDF_SETTINGS,
+              metadata: { ...firstInspection.metadata },
+            },
+          });
+          setPast([]);
+          setFuture([]);
+          setActiveIndex(0);
+          setSelectedIds(new Set());
+          setSelectedAnnId(null);
+          setExtractedText("");
+          if (activeTool === "create") setActiveTool("select");
+        } else {
+          setDocInfo((prev) => ({
+            ...prev,
+            totalBytes,
+          }));
+          commit((prev) => ({
+            ...prev,
+            pages: [...prev.pages, ...newPages],
+          }));
+        }
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Could not open that PDF.",
+        );
+      } finally {
+        setBusy(false);
+      }
+    },
+    [sources, forms, commit, renderThumbnailsForSource, activeTool],
+  );
+
+  function clearAll() {
+    for (const proxy of proxiesRef.current.values()) {
+      void proxy.cleanup();
+    }
+    proxiesRef.current.clear();
+    setSources(new Map());
+    setSnapshot({ pages: [], settings: { ...DEFAULT_PDF_SETTINGS } });
+    setPast([]);
+    setFuture([]);
+    setThumbs({});
+    setForms([]);
+    setSelectedIds(new Set());
+    setSelectedAnnId(null);
+    setExtractedText("");
+    setError("");
+    setActiveIndex(0);
+    setGridView(false);
+  }
+
+  // Page operations
+  function movePage(index: number, delta: -1 | 1) {
+    const target = index + delta;
+    if (target < 0 || target >= pages.length) return;
+    commit((prev) => {
+      const next = [...prev.pages];
+      [next[index], next[target]] = [next[target], next[index]];
+      return { ...prev, pages: next };
+    });
+    if (activeIndex === index) setActiveIndex(target);
+    else if (activeIndex === target) setActiveIndex(index);
+  }
+
+  function rotatePage(index: number) {
+    commit((prev) => ({
+      ...prev,
+      pages: prev.pages.map((p, i) =>
+        i === index
+          ? { ...p, rotation: (((p.rotation + 90) % 360) as PdfRotation) }
+          : p,
+      ),
+    }));
+  }
+
+  function rotateSelected() {
+    const targets = selectedIds.size
+      ? selectedIds
+      : activePage
+        ? new Set([activePage.id])
+        : new Set<string>();
+    commit((prev) => ({
+      ...prev,
+      pages: prev.pages.map((p) =>
+        targets.has(p.id)
+          ? { ...p, rotation: (((p.rotation + 90) % 360) as PdfRotation) }
+          : p,
+      ),
+    }));
+  }
+
+  function duplicatePage(index: number) {
+    const orig = pages[index];
+    if (!orig) return;
+    const copy: PdfPageItem = {
+      ...orig,
+      id: createStudioId(),
+      annotations: orig.annotations.map((a) => ({ ...a, id: createStudioId() })),
+    };
+    commit((prev) => {
+      const next = [...prev.pages];
+      next.splice(index + 1, 0, copy);
+      return { ...prev, pages: next };
+    });
+    setActiveIndex(index + 1);
+  }
+
+  function deletePage(index: number) {
+    if (pages.length <= 1) return;
+    const removed = pages[index];
+    commit((prev) => ({
+      ...prev,
+      pages: prev.pages.filter((_, i) => i !== index),
+    }));
+    if (removed) {
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(removed.id);
+        return next;
+      });
+    }
+    setActiveIndex((cur) => Math.max(0, Math.min(cur, pages.length - 2)));
+  }
+
+  function deleteSelected() {
+    if (pages.length <= 1) return;
+    const targets = selectedIds.size
+      ? selectedIds
+      : activePage
+        ? new Set([activePage.id])
+        : new Set<string>();
+    const remaining = pages.filter((p) => !targets.has(p.id));
+    if (!remaining.length) {
+      setError("You cannot delete every page.");
+      return;
+    }
+    commit((prev) => ({
+      ...prev,
+      pages: prev.pages.filter((p) => !targets.has(p.id)),
+    }));
+    setSelectedIds(new Set());
+    setActiveIndex(0);
+  }
+
+  function insertBlankPage(afterIndex = safeIndex) {
+    const blank: PdfPageItem = {
+      id: createStudioId(),
+      sourceId: "blank",
+      sourcePageIndex: 0,
+      rotation: 0,
+      blankSize: { width: 595.28, height: 841.89 },
+      annotations: [],
+    };
+    commit((prev) => {
+      const next = [...prev.pages];
+      const pos = prev.pages.length ? afterIndex + 1 : 0;
+      next.splice(pos, 0, blank);
+      return { ...prev, pages: next };
+    });
+    setActiveIndex(pages.length ? afterIndex + 1 : 0);
+  }
+
+  function togglePageSelect(id: string) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  // Annotation handlers
+  function addAnnotation(ann: PdfAnnotation) {
+    commit((prev) => ({
+      ...prev,
+      pages: prev.pages.map((p, idx) =>
+        idx === safeIndex ? { ...p, annotations: [...p.annotations, ann] } : p,
+      ),
+    }));
+  }
+
+  function updateAnnotation(
+    id: string,
+    updater: (ann: PdfAnnotation) => PdfAnnotation,
+    commitHistory = true,
+  ) {
+    const apply = (prev: PdfStudioSnapshot): PdfStudioSnapshot => ({
+      ...prev,
+      pages: prev.pages.map((p, idx) =>
+        idx === safeIndex
+          ? {
+              ...p,
+              annotations: p.annotations.map((a) => (a.id === id ? updater(a) : a)),
+            }
+          : p,
+      ),
+    });
+    if (commitHistory) commit(apply);
+    else setSnapshot(apply);
+  }
+
+  function deleteAnnotation(id: string) {
+    commit((prev) => ({
+      ...prev,
+      pages: prev.pages.map((p, idx) =>
+        idx === safeIndex
+          ? { ...p, annotations: p.annotations.filter((a) => a.id !== id) }
+          : p,
+      ),
+    }));
+    if (selectedAnnId === id) setSelectedAnnId(null);
+  }
+
+  function handleInsertBlock(
+    kind: "heading" | "callout" | "bullets" | "table" | "divider",
+  ) {
+    const id = createStudioId();
+    const offset = Math.min(0.55, 0.08 + (activePage?.annotations.length ?? 0) * 0.07);
+    let ann: PdfAnnotation;
+
+    if (kind === "heading") {
+      ann = {
+        id,
+        kind: "text",
+        x: 0.08,
+        y: offset,
+        width: 0.84,
+        text: "Document Title",
+        fontSize: 28,
+        color: "#1c1813",
+        fontFamily: "helvetica",
+        bold: true,
+        opacity: 1,
+      };
+    } else if (kind === "bullets") {
+      ann = {
+        id,
+        kind: "text",
+        x: 0.08,
+        y: offset,
+        width: 0.84,
+        text: "First key point\nSecond key point\nThird key point",
+        fontSize: 14,
+        color: "#1c1813",
+        fontFamily: "helvetica",
+        listStyle: "bullet",
+        lineHeight: 1.5,
+        opacity: 1,
+      };
+    } else if (kind === "callout") {
+      ann = {
+        id,
+        kind: "text",
+        x: 0.08,
+        y: offset,
+        width: 0.84,
+        text: "Key Note: Highlight important takeaways, summaries, or next steps here.",
+        fontSize: 13,
+        color: "#1c1813",
+        fontFamily: "helvetica",
+        bgColor: "#f8f4ec",
+        borderColor: "#d6cfc2",
+        lineHeight: 1.45,
+        opacity: 1,
+      };
+    } else if (kind === "table") {
+      ann = {
+        id,
+        kind: "table",
+        x: 0.08,
+        y: offset,
+        width: 0.84,
+        height: 0.18,
+        rows: [
+          ["Item", "Description", "Amount"],
+          ["Design", "UI & layout", "$1,200"],
+          ["Build", "Implementation", "$2,400"],
+        ],
+        headerRow: true,
+        headerBg: "#1c1813",
+        headerColor: "#ffffff",
+        borderColor: "#cbd5e1",
+        textColor: "#1c1813",
+        fontSize: 11,
+        opacity: 1,
+      };
+    } else {
+      ann = {
+        id,
+        kind: "line",
+        x1: 0.08,
+        y1: offset,
+        x2: 0.92,
+        y2: offset,
+        color: "#cbd5e1",
+        strokeWidth: 1.5,
+        opacity: 1,
+      };
+    }
+
+    addAnnotation(ann);
+    setSelectedAnnId(id);
+  }
+
+  function handleFindReplacePage(find: string, replace: string): number {
+    if (!find || !activePage) return 0;
+    let matchCount = 0;
+    const escaped = find.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(escaped, "gi");
+
+    commit((prev) => ({
+      ...prev,
+      pages: prev.pages.map((p, idx) => {
+        if (idx !== safeIndex) return p;
+        const nextAnns = [...p.annotations];
+
+        for (const block of detectedBlocks) {
+          const existingIdx = nextAnns.findIndex(
+            (a): a is PdfTextEditAnnotation =>
+              a.kind === "text-edit" && a.blockKey === block.key,
+          );
+          const currentText =
+            existingIdx >= 0
+              ? (nextAnns[existingIdx] as PdfTextEditAnnotation).text
+              : block.text;
+          if (!regex.test(currentText)) continue;
+          regex.lastIndex = 0;
+          const replaced = currentText.replace(regex, replace);
+          if (replaced === currentText) continue;
+          matchCount++;
+
+          if (existingIdx >= 0) {
+            const existing = nextAnns[existingIdx] as PdfTextEditAnnotation;
+            nextAnns[existingIdx] = { ...existing, text: replaced };
+          } else {
+            nextAnns.push({
+              id: createStudioId(),
+              kind: "text-edit",
+              blockKey: block.key,
+              origX: block.x,
+              origY: block.y,
+              origWidth: block.width,
+              origHeight: block.height,
+              originalText: block.text,
+              x: block.x,
+              y: block.y,
+              width: block.width,
+              height: block.height,
+              text: replaced,
+              fontSize: block.fontSize,
+              color: "#1c1813",
+              bgColor: "#ffffff",
+              fontFamily: block.fontFamily,
+              bold: block.bold,
+              italic: block.italic,
+              opacity: 1,
+            });
+          }
+        }
+        return { ...p, annotations: nextAnns };
+      }),
+    }));
+
+    return matchCount;
+  }
+
+  function updateCrop(crop: PdfCropBox | undefined) {
+    setSnapshot((prev) => ({
+      ...prev,
+      pages: prev.pages.map((p, idx) =>
+        idx === safeIndex ? { ...p, crop } : p,
+      ),
+    }));
+  }
+
+  function applyCropAll() {
+    if (!activePage?.crop) return;
+    const crop = { ...activePage.crop };
+    commit((prev) => ({
+      ...prev,
+      pages: prev.pages.map((p) => ({ ...p, crop: { ...crop } })),
+    }));
+  }
+
+  // Export & Conversion actions
+  const primaryFilename = useMemo(() => {
+    const first = [...sources.values()][0];
+    return first?.name ?? "document.pdf";
+  }, [sources]);
+
+  const protectedSource = useMemo(
+    () => [...sources.values()].find((s) => s.wasProtected) ?? null,
+    [sources],
+  );
+
+  async function handleStudioExport(selection: StudioExportSelection) {
+    if (!hasDoc) throw new Error("Open or create a PDF first.");
+    setBusy(true);
+    setExportProgress(0);
+    setError("");
+    try {
+      const format = (selection.format || "pdf") as PdfExportFormat;
+      const scale = Number(selection.size) || 2;
+      const quality = Number(selection.quality) || 0.92;
+      const result = await exportPdfStudioDocument(snapshot, sources, {
+        format,
+        scale,
+        quality,
+        filename: primaryFilename,
+        password: selection.password,
+        proxies: proxiesRef.current,
+        onProgress: setExportProgress,
+      });
+      downloadBlob(result.blob, result.filename);
+    } finally {
+      setBusy(false);
+      setExportProgress(0);
+    }
+  }
+
+  async function handleExtractSelected() {
+    const indices = pages
+      .map((p, idx) => (selectedIds.has(p.id) ? idx : -1))
+      .filter((idx) => idx >= 0);
+    if (!indices.length) return;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await exportPdfStudioDocument(snapshot, sources, {
+        format: "pdf",
+        pageIndices: indices,
+        filename: `${primaryFilename.replace(/\.pdf$/i, "")}-extracted.pdf`,
+      });
+      downloadBlob(res.blob, res.filename);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Extract failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSplitRanges(rangeText: string) {
+    const ranges = parseSplitRanges(rangeText, pages.length);
+    if (!ranges.length) {
+      setError(`Enter valid ranges between 1 and ${pages.length}.`);
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const res = await exportPdfStudioDocument(snapshot, sources, {
+        format: "split-zip",
+        splitRanges: ranges,
+        filename: primaryFilename,
+      });
+      downloadBlob(res.blob, res.filename);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Split failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSplitAllZip() {
+    setBusy(true);
+    setError("");
+    try {
+      const res = await exportPdfStudioDocument(snapshot, sources, {
+        format: "split-zip",
+        filename: primaryFilename,
+      });
+      downloadBlob(res.blob, res.filename);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Split failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleExtractText() {
+    setExtractingText(true);
+    setError("");
+    try {
+      const pageTexts: string[] = [];
+      let totalChars = 0;
+
+      for (let i = 0; i < pages.length; i++) {
+        const pageItem = pages[i];
+        const parts: string[] = [];
+
+        if (pageItem.sourceId !== "blank") {
+          const proxy = proxiesRef.current.get(pageItem.sourceId);
+          if (proxy) {
+            const pdfPage = await proxy.getPage(pageItem.sourcePageIndex + 1);
+            const content = await pdfPage.getTextContent();
+            const rawText = content.items
+              .map((item) => {
+                if (!("str" in item)) return "";
+                return item.hasEOL ? `${item.str}\n` : item.str;
+              })
+              .join(" ")
+              .replace(/ *\n */g, "\n")
+              .replace(/[ \t]{2,}/g, " ")
+              .trim();
+            if (rawText) parts.push(rawText);
+          }
+        }
+
+        // Also include user-added text, direct text edits, and table text
+        for (const ann of pageItem.annotations) {
+          if (ann.kind === "text" && ann.text.trim()) {
+            parts.push(ann.text.trim());
+          } else if (ann.kind === "text-edit" && ann.text.trim()) {
+            parts.push(ann.text.trim());
+          } else if (ann.kind === "table") {
+            const rowsText = ann.rows
+              .map((r) => r.join(" | ").trim())
+              .filter(Boolean)
+              .join("\n");
+            if (rowsText) parts.push(rowsText);
+          }
+        }
+
+        const joined = parts.join("\n").trim();
+        totalChars += joined.length;
+        pageTexts.push(
+          `--- Page ${i + 1} ---\n${joined || "(No embedded text on this page)"}`,
+        );
+      }
+
+      if (totalChars === 0) {
+        setExtractedText(
+          "No selectable text layer was found in this PDF.\n\nThis usually means the PDF pages are raster images (for example, NotebookLM slide exports or scanned documents) rather than embedded text.",
+        );
+      } else {
+        setExtractedText(pageTexts.join("\n\n"));
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Text extraction failed.");
+    } finally {
+      setExtractingText(false);
+    }
+  }
+
+  async function handleCopyBase64() {
+    setBusy(true);
+    setError("");
+    try {
+      const bytes = await buildVectorPdfBytes(snapshot, sources);
+      const blob = new Blob([bytes as BlobPart], { type: "application/pdf" });
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+      await navigator.clipboard?.writeText(dataUrl);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Base64 encoding failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Create-from-scratch handlers (open directly into live studio!)
+  async function handleCreateBlank() {
+    const bytes = await createBlankPdfBytes();
+    const file = new File([bytes as BlobPart], "blank-document.pdf", {
+      type: "application/pdf",
+    });
+    await loadPdfFiles([file], "replace");
+    setActiveTool("text");
+    setStyle((s) => ({
+      ...s,
+      color: "#1c1813",
+      fontSize: 16,
+      bold: false,
+      italic: false,
+    }));
+  }
+
+  async function handleCreateFromImages(files: File[]) {
+    setBusy(true);
+    setError("");
+    try {
+      const out = await processPdf("images-to-pdf", files);
+      if (out.blob) {
+        const file = new File([out.blob], "images.pdf", {
+          type: "application/pdf",
+        });
+        await loadPdfFiles([file], "replace");
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not build PDF.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleCreateFromText(text: string, fontSize: number) {
+    setBusy(true);
+    setError("");
+    try {
+      const out = await processPdf("text-to-pdf", [], { fontSize }, text);
+      if (out.blob) {
+        const file = new File([out.blob], "document.pdf", {
+          type: "application/pdf",
+        });
+        await loadPdfFiles([file], "replace");
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not build PDF.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleCreateFromBase64(b64: string) {
+    setBusy(true);
+    setError("");
+    try {
+      const out = await processPdf("from-base64", [], {}, b64);
+      if (out.blob) {
+        const file = new File([out.blob], "decoded.pdf", {
+          type: "application/pdf",
+        });
+        await loadPdfFiles([file], "replace");
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Invalid Base64 PDF.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const assetDetail = hasDoc
+    ? `${pages.length} page${pages.length === 1 ? "" : "s"}${docInfo.totalBytes ? ` · ${formatBytes(docInfo.totalBytes)}` : ""}`
+    : undefined;
+
+  const stage = !hasDoc ? (
+    <div className="flex min-h-0 flex-1 flex-col p-3">
+      <StudioLanding
+        eyebrow="PDF studio"
+        title="Start with a PDF"
+        description="Annotate, sign, redact, organize, merge, crop and export — everything stays locally in this tab."
+        accept="one or more PDFs"
+        features={[
+          {
+            icon: PenTool,
+            title: "Annotate & sign",
+            copy: "Text, freehand ink, highlights, arrows, stamps and signatures.",
+          },
+          {
+            icon: ShieldAlert,
+            title: "Redact & forms",
+            copy: "Permanent black-out redaction, whiteout and AcroForm filling.",
+          },
+          {
+            icon: ArrowUpDown,
+            title: "Organize & export",
+            copy: "Reorder, rotate, crop, merge, split and export PDF or images.",
+          },
+        ]}
+        icon={FileText}
+        iconBadge={Plus}
+        chooseLabel="Open PDF"
+        onChoose={() => replaceInputRef.current?.click()}
+        onDrop={(files) => void loadPdfFiles(files, "replace")}
+        dragging={stageDragging}
+        onDraggingChange={setStageDragging}
+        secondary={
           <button
             type="button"
-            onClick={() => setPageNumber((current) => Math.max(1, current - 1))}
-            disabled={pageNumber <= 1}
-            className="rounded-md border border-line bg-card p-1 text-muted transition hover:text-ink disabled:opacity-30"
+            onClick={() => void handleCreateBlank()}
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-2 text-[11px] font-medium text-muted transition hover:border-ink/30 hover:text-ink"
+          >
+            <FilePlus2 className="h-3.5 w-3.5" /> Start blank PDF
+          </button>
+        }
+      />
+    </div>
+  ) : (
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-card">
+      {/* Top Canvas Toolbar */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-line bg-paper/70 px-3 py-2">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
+            disabled={safeIndex <= 0}
             aria-label="Previous page"
+            className="rounded-md border border-line bg-card p-1 text-muted hover:text-ink"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
           </button>
+          <span className="min-w-[54px] text-center font-mono text-[10px] text-ink">
+            {safeIndex + 1} / {pages.length}
+          </span>
           <button
             type="button"
             onClick={() =>
-              setPageNumber((current) => Math.min(pageCount, current + 1))
+              setActiveIndex((i) => Math.min(pages.length - 1, i + 1))
             }
-            disabled={pageNumber >= pageCount}
-            className="rounded-md border border-line bg-card p-1 text-muted transition hover:text-ink disabled:opacity-30"
+            disabled={safeIndex >= pages.length - 1}
             aria-label="Next page"
+            className="rounded-md border border-line bg-card p-1 text-muted hover:text-ink"
           >
             <ChevronRight className="h-3.5 w-3.5" />
           </button>
+
+          {selectedIds.size > 0 && (
+            <span className="ml-1 rounded-full bg-lime px-2 py-0.5 font-mono text-[9px] font-medium text-ink">
+              {selectedIds.size} selected
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1">
           <button
             type="button"
-            onClick={() => togglePage(pageNumber)}
+            onClick={() => rotatePage(safeIndex)}
+            title="Rotate current page 90°"
+            className="inline-flex items-center gap-1 rounded-md border border-line bg-card px-2 py-1 text-[10px] text-muted hover:text-ink"
+          >
+            <RotateCw className="h-3 w-3" /> Rotate
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setGridView((v) => !v)}
+            aria-pressed={gridView}
             className={cn(
-              "rounded-md border px-2 py-1 text-[10px] transition",
-              selected.has(pageNumber)
+              "inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] transition",
+              gridView
                 ? "border-ink bg-ink text-paper"
                 : "border-line bg-card text-muted hover:text-ink",
             )}
           >
-            Select page
+            <Grid2x2 className="h-3 w-3" /> Pages grid
           </button>
+
           <span className="mx-1 h-4 w-px bg-line" />
+
           <button
             type="button"
-            onClick={() => setZoom((current) => Math.max(0.5, current - 0.25))}
-            className="rounded-md border border-line bg-card p-1 text-muted transition hover:text-ink"
+            onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))))}
             aria-label="Zoom out"
+            className="rounded-md border border-line bg-card p-1 text-muted hover:text-ink"
           >
             <ZoomOut className="h-3.5 w-3.5" />
           </button>
-          <span className="w-9 text-center font-mono text-[9px] text-muted">
+          <span className="w-10 text-center font-mono text-[10px] text-muted">
             {Math.round(zoom * 100)}%
           </span>
           <button
             type="button"
-            onClick={() => setZoom((current) => Math.min(3, current + 0.25))}
-            className="rounded-md border border-line bg-card p-1 text-muted transition hover:text-ink"
+            onClick={() => setZoom((z) => Math.min(2.5, Number((z + 0.25).toFixed(2))))}
             aria-label="Zoom in"
+            className="rounded-md border border-line bg-card p-1 text-muted hover:text-ink"
           >
             <ZoomIn className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
             onClick={() => setZoom(1)}
-            className="rounded-md border border-line bg-card p-1 text-muted transition hover:text-ink"
             aria-label="Fit page"
+            className="rounded-md border border-line bg-card p-1 text-muted hover:text-ink"
           >
             <Maximize2 className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
-      <div
-        ref={viewerRef}
-        className="relative min-h-0 flex-1 overflow-auto bg-paper-2/30 p-4"
-      >
-        <div className="relative mx-auto w-fit">
-          <canvas
-            ref={canvasRef}
-            onClick={handleCanvasClick}
-            className={cn(
-              "block max-w-none bg-white shadow-[0_12px_32px_-18px_rgba(28,24,19,0.4)]",
-              showMarker ? "cursor-crosshair" : "cursor-default",
-            )}
-            aria-label={`Page ${pageNumber}`}
-          />
-          {showMarker && marker && pageBase && (
-            <span
-              className="pointer-events-none absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand ring-2 ring-white"
-              style={{
-                left: marker.x * renderScale,
-                top: (pageBase.height - marker.y) * renderScale,
-              }}
-            />
-          )}
-        </div>
-        {pagesLoading && (
-          <p className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
-            Rendering PDF…
-          </p>
-        )}
-      </div>
-      {truncated && (
-        <p className="border-t border-line px-3 py-1.5 text-[10px] text-muted">
-          Showing the first 40 page thumbnails. All {pageCount} pages remain
-          available to actions and export.
-        </p>
-      )}
-    </div>
-  );
 
-  const creatorStage =
-    action === "images-to-pdf" ? (
-      <div className="flex h-full min-h-[520px] flex-col justify-center rounded-2xl border border-dashed border-ink/20 bg-card p-5">
-        <FileDrop
-          files={createFiles}
-          onFiles={setCreateFiles}
-          accept="image/*"
-          multiple
-          label="Drop images to build a PDF"
-          hint="PNG, JPEG or WebP · one image per page"
-        />
-      </div>
-    ) : (
-      <div className="flex h-full min-h-[520px] flex-col rounded-2xl border border-dashed border-ink/20 bg-card p-5">
-        <label className="text-[11px] font-medium text-ink/75">
-          {action === "from-base64" ? "Base64 PDF string" : "Text content"}
-        </label>
-        <textarea
-          value={textInput}
-          onChange={(event) => setTextInput(event.target.value)}
-          rows={18}
-          placeholder={
-            action === "from-base64"
-              ? "data:application/pdf;base64,JVBERi0xLjQ…"
-              : "Paste or write the text you want to turn into a PDF…"
-          }
-          className="mt-2 min-h-0 w-full flex-1 resize-none rounded-none border border-ink/15 bg-card px-4 py-3 font-mono text-[12px] leading-relaxed outline-none focus:border-ink/40"
-        />
-      </div>
-    );
-
-  const selectionSummary =
-    pageCount > 0 ? (
-      <div className="rounded-xl border border-line bg-paper/50 p-3">
-        <div className="flex items-end gap-1.5">
-          <span className="serif text-4xl leading-none tracking-[-0.03em]">
-            {selectedPages.length || pageCount}
-          </span>
-          <span className="pb-1 font-mono text-[10px] text-muted">
-            {selectedPages.length ? "selected" : "pages"}
-          </span>
-        </div>
-        <p className="mt-1.5 font-mono text-[10px] text-muted">
-          {selectedPages.length ? selectionRange : `all ${pageCount} pages`}
-        </p>
-        {selectedPages.length > 0 && (
-          <p className="mt-1 text-[10px] leading-relaxed text-muted">
-            Selection overrides the range field for rotate, extract, delete and
-            split.
-          </p>
-        )}
-      </div>
-    ) : null;
-
-  const reorderControls =
-    action === "reorder" ? (
-      <div className="rounded-xl border border-line bg-paper/50 p-3">
-        <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
-          Current order
-        </p>
-        <p className="mt-1.5 break-words font-mono text-[11px] text-ink">
-          {order.join(", ")}
-        </p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={() => setOrder((current) => [...current].reverse())}
-            className="rounded-full border border-line bg-card px-2.5 py-1 text-[10px] text-muted transition hover:border-ink/30 hover:text-ink"
-          >
-            Reverse
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              setOrder(
-                Array.from({ length: pageCount }, (_, index) => index + 1),
-              )
-            }
-            className="rounded-full border border-line bg-card px-2.5 py-1 text-[10px] text-muted transition hover:border-ink/30 hover:text-ink"
-          >
-            Reset order
-          </button>
-        </div>
-      </div>
-    ) : null;
-
-  const signaturePicker = supportsSignature ? (
-    <div className="mt-3">
-      <FileDrop
-        files={signature ? [signature] : []}
-        onFiles={(files) => setSignature(files[0] ?? null)}
-        accept="image/*"
-        compact
-        label="Drop a signature image"
-        hint="transparent PNG works best"
-      />
-      <p className="mt-2 text-[10px] leading-relaxed text-muted">
-        After adding the image, click the page to place it.
-      </p>
-    </div>
-  ) : null;
-
-  const inspector = (
-    <div className="flex min-h-0 flex-col gap-3 overflow-y-auto pr-0.5">
-      <StudioPanel
-        eyebrow={
-          ACTIONS.find((item) => item.id === action)?.group ?? "Organize"
-        }
-        title={details.title}
-        description={details.description}
-      >
-        {activeDoc && (
-          <>
-            {selectionSummary}
-            {reorderControls}
-          </>
-        )}
-
-        {fields.length > 0 &&
-          action !== "reorder" &&
-          (activeDoc || isCreator) && (
-            <div className="mt-3 grid gap-3">
-              {fields.map((field) => (
-                <FieldInput
-                  key={field.key}
-                  field={field}
-                  value={activeValues[field.key]}
-                  onChange={(value) => setValue(field.key, value)}
-                />
-              ))}
-            </div>
-          )}
-
-        {signaturePicker}
-
-        {showMarker && activeDoc && (
-          <p className="mt-3 rounded-lg border border-line bg-paper/60 px-3 py-2 text-[10px] leading-relaxed text-muted">
-            Click anywhere on the page to set the placement. Current position:{" "}
-            {Math.round(Number(activeValues.x ?? 0))},{" "}
-            {Math.round(Number(activeValues.y ?? 0))} pt.
-          </p>
-        )}
-
-        {isCreator && (
-          <p className="mt-3 text-[10px] leading-relaxed text-muted">
-            Use the large editor in the middle to provide the content, then run
-            the action.
-          </p>
-        )}
-
-        <div className="mt-4">
-          <RunButton
-            onClick={() => void run()}
-            loading={loading}
-            disabled={!canRun}
-          >
-            {details.run}
-          </RunButton>
-        </div>
-        <div className="mt-2">
-          <StatusLine
-            loading={loading}
-            error={error}
-            success={result ? "Finished locally in this tab." : undefined}
-          />
-        </div>
-        <div className="mt-2">
-          <StudioHint>{details.tip}</StudioHint>
-        </div>
-
-        {result && (
-          <div className="mt-3">
-            <StudioOutputCard
-              output={result}
-              onUseAsSource={(blob, filename) => useAsSource(blob, filename)}
-            />
-          </div>
-        )}
-      </StudioPanel>
-    </div>
-  );
-
-  const overview = (
-    <div className="space-y-3">
-      <StudioPanel
-        eyebrow="Documents"
-        title={
-          docs.length
-            ? `${docs.length} PDF${docs.length === 1 ? "" : "s"}`
-            : "No documents"
-        }
-        actions={documentPicker}
-      >
-        {docs.length ? (
-          <ul className="space-y-1.5">
-            {docs.map((doc) => (
-              <li key={doc.id}>
-                <div
-                  className={cn(
-                    "flex items-center gap-2 rounded-lg border px-2.5 py-2 text-[11px]",
-                    doc.id === activeId
-                      ? "border-ink/20 bg-paper-2/60 text-ink"
-                      : "border-line bg-card text-muted",
-                  )}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setActiveId(doc.id)}
-                    className="flex min-w-0 flex-1 items-center gap-2 text-left"
-                  >
-                    <FileText className="h-3.5 w-3.5 shrink-0" />
-                    <span className="min-w-0 flex-1 truncate">
-                      {doc.file.name}
-                    </span>
-                    <span className="shrink-0 font-mono text-[9px] text-muted/60">
-                      {formatBytes(doc.file.size)}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => removeDoc(doc.id)}
-                    className="rounded p-0.5 text-muted/60 hover:text-ink"
-                    aria-label={`Remove ${doc.file.name}`}
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-[11px] leading-relaxed text-muted">
-            Add one or more PDFs to start. Use the merge action to combine them.
-          </p>
-        )}
-      </StudioPanel>
-
-      {pageCount > 0 && (
-        <StudioPanel
-          eyebrow="Pages"
-          title={`${pageCount} page${pageCount === 1 ? "" : "s"}`}
+      {error && (
+        <div
+          role="alert"
+          className="shrink-0 border-b border-coral/30 bg-coral/10 px-3 py-1.5 text-xs text-coral"
         >
-          <div className="grid max-h-[360px] grid-cols-2 gap-2 overflow-y-auto pr-1">
-            {thumbnails.map((thumb) => {
-              const isSelected = selected.has(thumb.page);
+          {error}
+        </div>
+      )}
+
+      {/* Main Canvas OR All-Pages Grid View */}
+      {gridView ? (
+        <div className="min-h-0 flex-1 overflow-y-auto bg-paper-2/40 p-5">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
+            {pages.map((p, idx) => {
+              const thumbUrl =
+                p.sourceId === "blank"
+                  ? null
+                  : thumbs[`${p.sourceId}:${p.sourcePageIndex}`];
+              const isSelected = selectedIds.has(p.id);
               return (
                 <div
-                  key={thumb.page}
+                  key={p.id}
                   className={cn(
-                    "relative overflow-hidden rounded-lg border bg-card",
-                    thumb.page === pageNumber ? "border-ink/40" : "border-line",
+                    "group relative flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition",
+                    idx === safeIndex
+                      ? "border-brand ring-1 ring-brand/40"
+                      : "border-line hover:border-ink/40",
                   )}
                 >
                   <button
                     type="button"
-                    onClick={() => setPageNumber(thumb.page)}
-                    className="block w-full bg-white p-1"
-                    aria-label={`Open page ${thumb.page}`}
+                    onClick={() => {
+                      setActiveIndex(idx);
+                      setGridView(false);
+                    }}
+                    className="flex h-[200px] items-center justify-center bg-paper-2/40 p-3"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={thumb.url}
-                      alt={`Page ${thumb.page}`}
-                      className="mx-auto max-h-[120px] w-auto max-w-full object-contain"
-                    />
+                    {thumbUrl ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={thumbUrl}
+                        alt={`Page ${idx + 1}`}
+                        style={{
+                          transform: p.rotation
+                            ? `rotate(${p.rotation}deg)`
+                            : undefined,
+                        }}
+                        className="max-h-full max-w-full bg-white object-contain shadow"
+                      />
+                    ) : (
+                      <span className="flex h-[150px] w-[110px] items-center justify-center border border-line bg-white font-mono text-[10px] text-muted">
+                        Blank page
+                      </span>
+                    )}
                   </button>
                   <button
                     type="button"
-                    onClick={() => togglePage(thumb.page)}
+                    onClick={() => togglePageSelect(p.id)}
                     aria-pressed={isSelected}
                     className={cn(
-                      "absolute left-1 top-1 flex h-5 w-5 items-center justify-center rounded border text-[9px]",
+                      "absolute top-2 left-2 flex h-5 w-5 items-center justify-center rounded border text-[10px]",
                       isSelected
                         ? "border-ink bg-ink text-paper"
                         : "border-line bg-card/90 text-muted",
                     )}
-                    aria-label={`Select page ${thumb.page}`}
                   >
                     {isSelected ? "✓" : ""}
                   </button>
-                  <div className="flex items-center justify-between border-t border-line px-1.5 py-1">
-                    <span className="font-mono text-[9px] text-muted">
-                      {thumb.page}
+                  <div className="flex items-center justify-between border-t border-line px-2.5 py-1.5">
+                    <span className="font-mono text-[10px] text-muted">
+                      Page {idx + 1}
                     </span>
-                    {action === "reorder" && (
-                      <span className="flex items-center gap-0.5">
-                        <button
-                          type="button"
-                          onClick={() => movePage(thumb.page, -1)}
-                          className="rounded p-0.5 text-muted hover:text-ink"
-                          aria-label={`Move page ${thumb.page} earlier`}
-                        >
-                          <ChevronUp className="h-3 w-3" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => movePage(thumb.page, 1)}
-                          className="rounded p-0.5 text-muted hover:text-ink"
-                          aria-label={`Move page ${thumb.page} later`}
-                        >
-                          <ChevronDown className="h-3 w-3" />
-                        </button>
-                      </span>
-                    )}
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => movePage(idx, -1)}
+                        className="rounded p-1 text-muted hover:text-ink"
+                        aria-label="Move earlier"
+                      >
+                        <ChevronLeft className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === pages.length - 1}
+                        onClick={() => movePage(idx, 1)}
+                        className="rounded p-1 text-muted hover:text-ink"
+                        aria-label="Move later"
+                      >
+                        <ChevronRight className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => rotatePage(idx)}
+                        className="rounded p-1 text-muted hover:text-ink"
+                        aria-label="Rotate"
+                      >
+                        <RotateCw className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => duplicatePage(idx)}
+                        className="rounded p-1 text-muted hover:text-ink"
+                        aria-label="Duplicate"
+                      >
+                        <Copy className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={pages.length <= 1}
+                        onClick={() => deletePage(idx)}
+                        className="rounded p-1 text-muted hover:text-coral"
+                        aria-label="Delete"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
             })}
           </div>
-          {truncated && (
-            <p className="mt-2 text-[10px] text-muted">
-              Showing the first 40 page thumbnails.
-            </p>
-          )}
-        </StudioPanel>
+        </div>
+      ) : (
+        activePage && (
+          <PdfCanvas
+            pdfProxy={activeProxy}
+            page={activePage}
+            pageIndex={safeIndex}
+            totalPages={pages.length}
+            zoom={zoom}
+            tool={activeTool}
+            style={style}
+            settings={settings}
+            selectedAnnId={selectedAnnId}
+            activeStamp={activeStamp}
+            onSelectAnn={setSelectedAnnId}
+            onAddAnnotation={addAnnotation}
+            onUpdateAnnotation={updateAnnotation}
+            onDeleteAnnotation={deleteAnnotation}
+            onUpdateCrop={updateCrop}
+            onSwitchToSelect={() => setActiveTool("select")}
+            onDetectedBlocks={setDetectedBlocks}
+          />
+        )
       )}
+
+      {/* Bottom Filmstrip (like Video Studio's VideoTimeline) */}
+      <PdfPageStrip
+        pages={pages}
+        activeIndex={safeIndex}
+        selectedIds={selectedIds}
+        thumbs={thumbs}
+        onSelectPage={(idx) => {
+          setActiveIndex(idx);
+          setSelectedAnnId(null);
+        }}
+        onToggleSelect={togglePageSelect}
+        onMovePage={movePage}
+        onRotatePage={rotatePage}
+        onDuplicatePage={duplicatePage}
+        onDeletePage={deletePage}
+        onAddBlankPage={() => insertBlankPage(pages.length - 1)}
+        onMergePdf={() => appendInputRef.current?.click()}
+      />
     </div>
   );
 
-  const stage = isCreator ? creatorStage : viewer;
+  const inspector = (
+    <PdfInspector
+      tool={activeTool}
+      hasDoc={hasDoc}
+      pages={pages}
+      activeIndex={safeIndex}
+      selectedIds={selectedIds}
+      sources={[...sources.values()]}
+      settings={settings}
+      style={style}
+      selectedAnn={selectedAnn}
+      activeStamp={activeStamp}
+      forms={forms}
+      docInfo={docInfo}
+      extractedText={extractedText}
+      extractingText={extractingText}
+      busy={busy}
+      onStyleChange={(patch) => setStyle((prev) => ({ ...prev, ...patch }))}
+      onSettingsChange={(updater) =>
+        commit((prev) => ({ ...prev, settings: updater(prev.settings) }))
+      }
+      onUpdateSelectedAnn={(updater) => {
+        if (!selectedAnnId) return;
+        updateAnnotation(selectedAnnId, updater, true);
+      }}
+      onDeleteSelectedAnn={() => {
+        if (!selectedAnnId) return;
+        deleteAnnotation(selectedAnnId);
+      }}
+      onClearPageAnnotations={(kind) => {
+        commit((prev) => ({
+          ...prev,
+          pages: prev.pages.map((p, idx) =>
+            idx === safeIndex
+              ? {
+                  ...p,
+                  annotations: kind
+                    ? p.annotations.filter((a) => a.kind !== kind)
+                    : [],
+                }
+              : p,
+          ),
+        }));
+        setSelectedAnnId(null);
+      }}
+      onClearAllRedactions={() => {
+        commit((prev) => ({
+          ...prev,
+          pages: prev.pages.map((p) => ({
+            ...p,
+            annotations: p.annotations.filter((a) => a.kind !== "redact"),
+          })),
+        }));
+      }}
+      onSelectStamp={(stamp) => setActiveStamp(stamp)}
+      onRotateSelected={rotateSelected}
+      onDuplicateCurrent={() => duplicatePage(safeIndex)}
+      onDeleteSelected={deleteSelected}
+      onInsertBlank={() => insertBlankPage(safeIndex)}
+      onReverseOrder={() =>
+        commit((prev) => ({ ...prev, pages: [...prev.pages].reverse() }))
+      }
+      onMergePdf={() => appendInputRef.current?.click()}
+      onUpdateCrop={updateCrop}
+      onApplyCropAll={applyCropAll}
+      onExtractSelected={() => void handleExtractSelected()}
+      onSplitRanges={(ranges) => void handleSplitRanges(ranges)}
+      onSplitAllZip={() => void handleSplitAllZip()}
+      onExtractText={() => void handleExtractText()}
+      onCopyBase64={() => void handleCopyBase64()}
+      onCreateBlank={() => void handleCreateBlank()}
+      onCreateFromImages={(files) => void handleCreateFromImages(files)}
+      onCreateFromText={(text, size) => void handleCreateFromText(text, size)}
+      onCreateFromBase64={(b64) => void handleCreateFromBase64(b64)}
+      detectedBlocksCount={detectedBlocks.length}
+      onFindReplacePage={handleFindReplacePage}
+      onRevertTextEdit={deleteAnnotation}
+      onSelectAnn={setSelectedAnnId}
+      onInsertBlock={handleInsertBlock}
+    />
+  );
 
   return (
     <>
       <input
-        ref={docsInputRef}
+        ref={replaceInputRef}
         type="file"
         accept="application/pdf"
         multiple
         className="sr-only"
-        onChange={(event) => {
-          addDocs(event.target.files);
-          event.target.value = "";
+        onChange={(e) => {
+          void loadPdfFiles(e.target.files, "replace");
+          e.target.value = "";
         }}
       />
-      <VisualStudioWorkspace
-        medium="pdf"
-        busy={loading}
-        exportConfig={{
-          title: "Export PDF",
-          description: "Download the current PDF result.",
-          formats: [{ id: "pdf", label: "PDF", detail: "Current result" }],
-          defaultFormat: "pdf",
+      <input
+        ref={appendInputRef}
+        type="file"
+        accept="application/pdf"
+        multiple
+        className="sr-only"
+        onChange={(e) => {
+          void loadPdfFiles(e.target.files, "append");
+          e.target.value = "";
         }}
-        onExport={async (_selection: StudioExportSelection) => {
-          if (!result?.blob) {
-            throw new Error("Run a PDF action before exporting.");
-          }
-          downloadBlob(result.blob, result.filename ?? "document.pdf");
-        }}
+      />
+
+      <PdfWorkspace
         label="PDF studio"
-        actionLabel={ACTIONS.find((item) => item.id === action)?.label}
-        hint="Open one or more PDFs, edit pages, merge documents — locally."
+        actionLabel={ACTIONS.find((a) => a.id === activeTool)?.label}
         variant={variant}
-        asset={
-          activeDoc
-            ? { name: activeDoc.file.name, detail: activeLabel }
-            : docs.length
-              ? {
-                  name: `${docs.length} PDFs loaded`,
-                  detail: "Select a document",
-                }
-              : null
-        }
+        busy={busy}
+        exportProgress={exportProgress}
+        canUndo={past.length > 0}
+        canRedo={future.length > 0}
+        onUndo={undo}
+        onRedo={redo}
+        onAddPdf={() => appendInputRef.current?.click()}
+        onReplace={() => replaceInputRef.current?.click()}
         onClear={clearAll}
+        asset={
+          hasDoc ? { name: primaryFilename, detail: assetDetail } : null
+        }
         actions={ACTIONS}
-        active={action}
+        active={activeTool}
         onSelect={(id) => {
-          setAction(id);
+          setActiveTool(id as PdfToolId);
           setError("");
-          setResult(null);
-          setMarker(null);
+          if (id === "highlight") {
+            setStyle((s) => ({ ...s, color: "#facc15" }));
+          } else if (id === "text") {
+            setStyle((s) => ({
+              ...s,
+              color: s.color === "#facc15" ? "#1c1813" : s.color,
+            }));
+          } else if (id === "rect" || id === "ellipse" || id === "arrow") {
+            setStyle((s) => ({
+              ...s,
+              color: s.color === "#facc15" ? "#dc2626" : s.color,
+            }));
+          }
         }}
         stage={stage}
         inspector={inspector}
-        overview={overview}
+        exportConfig={{
+          title: "Export PDF",
+          description:
+            "Save your edited PDF with all annotations, signatures, page edits and overlays — or export pages as images, split PDFs or text.",
+          formats: [
+            { id: "pdf", label: "PDF", detail: "Vector edits & annotations" },
+            {
+              id: "pdf-compressed",
+              label: "Compressed PDF",
+              detail: "Optimised object streams",
+            },
+            {
+              id: "pdf-flat",
+              label: "Flattened PDF",
+              detail: "Locks marks & redactions",
+            },
+            { id: "png-zip", label: "PNG pages", detail: "ZIP of lossless PNGs" },
+            { id: "jpeg-zip", label: "JPEG pages", detail: "ZIP of smaller JPEGs" },
+            { id: "split-zip", label: "Split PDFs", detail: "One PDF per page (ZIP)" },
+            { id: "txt", label: "Plain text", detail: "Extracted .txt file" },
+          ],
+          sizes: [
+            { id: "1", label: "1×", detail: "Screen (72 dpi)" },
+            { id: "2", label: "2×", detail: "Sharp (144 dpi)" },
+            { id: "3", label: "3×", detail: "Print (216 dpi)" },
+          ],
+          qualities: [
+            { id: "0.75", label: "Smaller", value: 0.75 },
+            { id: "0.9", label: "Balanced", value: 0.9 },
+            { id: "0.96", label: "High", value: 0.96 },
+          ],
+          defaultFormat: "pdf",
+          defaultSize: "2",
+          defaultQuality: "0.9",
+          supportsPassword: true,
+          defaultProtected: Boolean(protectedSource),
+          defaultPassword: protectedSource?.password ?? "",
+        }}
+        onExport={handleStudioExport}
       />
+
+      {/* Password prompt modal when opening a protected PDF */}
+      {passwordPrompt && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pdf-unlock-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-sm"
+        >
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!unlockInput) return;
+              void loadPdfFiles(
+                passwordPrompt.files,
+                passwordPrompt.mode,
+                unlockInput,
+              );
+            }}
+            className="w-full max-w-md rounded-2xl border border-line bg-paper p-6 text-ink shadow-2xl"
+          >
+            <div className="flex items-start gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-ink/10 bg-lime/30 text-brand">
+                <Lock size={18} />
+              </span>
+              <div className="min-w-0">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-brand">
+                  Protected PDF
+                </p>
+                <h2
+                  id="pdf-unlock-title"
+                  className="mt-0.5 font-serif text-2xl leading-tight"
+                >
+                  Enter password to unlock
+                </h2>
+                <p className="mt-1 truncate text-xs text-muted">
+                  {passwordPrompt.filename}
+                </p>
+              </div>
+            </div>
+
+            <div className="relative mt-4">
+              <input
+                type={showUnlockPassword ? "text" : "password"}
+                autoFocus
+                value={unlockInput}
+                onChange={(e) => setUnlockInput(e.target.value)}
+                placeholder="PDF password"
+                className="w-full rounded-xl border border-line bg-card py-2.5 pr-10 pl-3 text-sm text-ink outline-none focus:border-brand"
+              />
+              <button
+                type="button"
+                onClick={() => setShowUnlockPassword((v) => !v)}
+                aria-label={showUnlockPassword ? "Hide password" : "Show password"}
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-muted hover:text-ink"
+              >
+                {showUnlockPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+              </button>
+            </div>
+
+            {passwordPrompt.incorrect && (
+              <p
+                role="alert"
+                className="mt-2 rounded-lg border border-coral/30 bg-coral/10 px-3 py-1.5 text-xs text-coral"
+              >
+                Incorrect password. Please try again.
+              </p>
+            )}
+
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setPasswordPrompt(null);
+                  setUnlockInput("");
+                }}
+                className="rounded-lg px-3 py-2 text-xs text-muted hover:bg-paper-2 hover:text-ink"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={!unlockInput || busy}
+                className="depth-ink rounded-lg bg-ink px-4 py-2 text-xs font-medium text-paper hover:bg-ink-soft disabled:opacity-40"
+              >
+                {busy ? "Unlocking…" : "Unlock PDF"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </>
   );
 }

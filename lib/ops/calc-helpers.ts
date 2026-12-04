@@ -124,7 +124,7 @@ export function evaluate(expression: string): number {
     .replace(/\bmin\b/g, "Math.min")
     .replace(/\bmax\b/g, "Math.max")
     .replace(/\bpow\b/g, "Math.pow");
-  if (/[a-z]/i.test(expr.replace(/Math\.[A-Z]+/g, "")))
+  if (/[a-z]/i.test(expr.replace(/Math\.[A-Za-z0-9]+/g, "")))
     throw new Error("Unsupported characters in expression.");
   try {
     const result = new Function(`"use strict"; return (${expr});`)();
