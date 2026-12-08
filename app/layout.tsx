@@ -71,8 +71,19 @@ export const metadata: Metadata = {
   authors: [{ name: FOUNDER.name, url: "https://x.com/itstheanurag" }],
   creator: FOUNDER.name,
   publisher: "utils.sbs",
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
+      { url: "/icon.png", type: "image/png", sizes: "256x256" },
+    ],
+    shortcut: "/favicon-32x32.png",
+    apple: "/apple-icon.png",
+  },
   openGraph: {
     type: "website",
+    locale: "en_US",
+    url: siteUrl,
     siteName: "utils.sbs",
     title: "utils.sbs — tools for everything",
     description: `${TOOL_COUNT} private, browser-based tools — plus studios and players in progress. No uploads, no accounts.`,
@@ -84,6 +95,13 @@ export const metadata: Metadata = {
     site: "@itstheanurag",
     creator: "@itstheanurag",
   },
+  ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+    ? {
+        other: {
+          "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION,
+        },
+      }
+    : {}),
   robots: {
     index: true,
     follow: true,
