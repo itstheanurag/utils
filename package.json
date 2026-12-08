@@ -20,6 +20,7 @@
     "count": "bun scripts/count-tools.mjs",
     "seo:check": "bun scripts/seo-check.ts",
     "seo:audit": "bun scripts/seo-audit.ts",
+    "indexnow:submit": "bun scripts/submit-indexnow.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
