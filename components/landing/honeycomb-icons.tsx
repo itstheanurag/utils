@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { categories, TOOL_COUNT } from "@/lib/registry";
 import { categoryTheme } from "@/lib/site/category-theme";
 import { CategoryIcon } from "@/components/icon";
@@ -51,6 +54,14 @@ const COUNT_INDEX = (() => {
 })();
 
 export function HoneycombIcons({ className = "" }: { className?: string }) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
+
   const center = SIZE / 2;
 
   return (
