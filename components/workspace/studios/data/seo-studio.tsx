@@ -37,7 +37,7 @@ const STARTER: SeoConfig = {
   url: "https://utils.sbs/studio/pdf",
   site: "utils.sbs",
   author: "utils.sbs",
-  image: "https://utils.sbs/opengraph-image",
+  image: "https://utils.sbs/og/home.png",
   schemaType: "Article",
   price: "0",
   brand: "utils.sbs",
