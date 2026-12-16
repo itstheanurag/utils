@@ -10,6 +10,9 @@ import { TOOL_COUNT } from "@/lib/registry";
 import { FOUNDER, SOCIAL_SAME_AS } from "@/lib/site/identity";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://utils.sbs";
+const googleTagId =
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || "GTM-MX2WHXN7";
+const isGtmTag = googleTagId.startsWith("GTM-");
 
 const siteJsonLd = {
   "@context": "https://schema.org",
@@ -71,15 +74,6 @@ export const metadata: Metadata = {
   authors: [{ name: FOUNDER.name, url: "https://x.com/itstheanurag" }],
   creator: FOUNDER.name,
   publisher: "utils.sbs",
-  icons: {
-    icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
-      { url: "/icon.png", type: "image/png", sizes: "256x256" },
-    ],
-    shortcut: "/favicon-32x32.png",
-    apple: "/apple-icon.png",
-  },
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -134,6 +128,24 @@ export default function RootLayout({
           data-website-id="79aa04ff-286b-4b65-810c-16132205e581"
           strategy="afterInteractive"
         />
+        {googleTagId && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/${isGtmTag ? "gtm.js" : "gtag/js"}?id=${encodeURIComponent(googleTagId)}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {isGtmTag
+                ? `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`
+                : `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', ${JSON.stringify(googleTagId)});`}
+            </Script>
+          </>
+        )}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
