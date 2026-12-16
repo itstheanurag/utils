@@ -258,4 +258,25 @@ export const image: Row[] = [
       badge: "new",
     },
   ],
+  [
+    "image-redactor",
+    "Image Redactor",
+    "Redact emails, faces and sensitive details with solid bars, blur or pixelation.",
+    "image",
+    "redact",
+    {
+      badge: "new",
+      keywords: [
+        "redact",
+        "blur",
+        "pixelate",
+        "censor",
+        "hide",
+        "face",
+        "email",
+        "privacy",
+        "mask",
+      ],
+    },
+  ],
 ];

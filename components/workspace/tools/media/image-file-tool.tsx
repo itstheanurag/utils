@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import {
   Download,
@@ -16,9 +17,18 @@ import { FileDrop } from "@/components/workspace/shared/ui";
 import { ToolEditorModal } from "@/components/workspace/shared/tool-editor-modal";
 import { StudioOutputCard } from "@/components/studio/studio-output";
 import { formatBytes, loadImage } from "@/lib/utils";
-import { ImageTool } from "./image-tool";
-import { ImageCropTool } from "./image-crop-tool";
-import { ImageResizeTool } from "./image-resize-tool";
+const ImageTool = dynamic(() =>
+  import("./image-tool").then((m) => m.ImageTool),
+);
+const ImageCropTool = dynamic(() =>
+  import("./image-crop-tool").then((m) => m.ImageCropTool),
+);
+const ImageResizeTool = dynamic(() =>
+  import("./image-resize-tool").then((m) => m.ImageResizeTool),
+);
+const ImageRedactorTool = dynamic(() =>
+  import("./image-redactor-tool").then((m) => m.ImageRedactorTool),
+);
 
 type ImageMeta = { width: number; height: number };
 
@@ -242,6 +252,12 @@ export function ImageFileTool({ tool }: { tool: Tool }) {
         ) : tool.op === "resize" ? (
           <ImageResizeTool
             tool={tool}
+            initialFile={first}
+            hideUpload
+            onResult={setResult}
+          />
+        ) : tool.op === "redact" ? (
+          <ImageRedactorTool
             initialFile={first}
             hideUpload
             onResult={setResult}

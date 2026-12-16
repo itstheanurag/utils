@@ -18,6 +18,7 @@
     "build": "next build && rm -f out/_next/static/media/ort-wasm*.wasm",
     "start": "next start",
     "count": "bun scripts/count-tools.mjs",
+    "og:generate": "bun scripts/generate-og.ts",
     "seo:check": "bun scripts/seo-check.ts",
     "seo:audit": "bun scripts/seo-audit.ts",
     "indexnow:submit": "bun scripts/submit-indexnow.ts",

@@ -50,8 +50,14 @@ export async function generateMetadata({
       title,
       description,
       url: `${BASE}/category/${slug}`,
+      images: [{ url: `/og/category/${slug}.png`, width: 1200, height: 630 }],
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [`/og/category/${slug}.png`],
+    },
     robots: {
       index: true,
       follow: true,
