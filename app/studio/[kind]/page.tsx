@@ -45,6 +45,13 @@ export async function generateMetadata({
   return {
     title: studio,
     description: `${studio} — a focused browser workspace for editing files locally. Work in progress.`,
+    openGraph: {
+      images: [{ url: `/og/studio/${kind}.png`, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      images: [`/og/studio/${kind}.png`],
+    },
     robots: { index: false, follow: true },
   };
 }

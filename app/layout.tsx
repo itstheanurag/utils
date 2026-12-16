@@ -81,11 +81,13 @@ export const metadata: Metadata = {
     siteName: "utils.sbs",
     title: "utils.sbs — tools for everything",
     description: `${TOOL_COUNT} private, browser-based tools — plus studios and players in progress. No uploads, no accounts.`,
+    images: [{ url: "/og/home.png", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
     title: "utils.sbs — tools for everything",
     description: `${TOOL_COUNT} private, browser-based tools — plus studios and players in progress. No uploads, no accounts.`,
+    images: ["/og/home.png"],
     site: "@itstheanurag",
     creator: "@itstheanurag",
   },
